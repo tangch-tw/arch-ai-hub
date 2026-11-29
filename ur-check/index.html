@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a419a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>都市更新容積獎勵檢核工具｜事務所教育訓練使用</title>
+<style>
+:root{--bg:#f7f5f0;--card:#ffffff;--ink:#272521;--dim:#6b655c;--line:#e0dbd1;
+--navy:#0a419a;--navy2:#2a5fae;--amber:#8a6000;--amberbg:#fdf6e3;
+--rose:#8c2f39;--rosebg:#fbeef0;--sky:#1b4f72;--skybg:#eaf2f8;--mark:#ffe9a8;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--ink);
+font:16px/1.75 "Microsoft JhengHei","微軟正黑體","Noto Sans TC","PingFang TC",system-ui,sans-serif;
+-webkit-text-size-adjust:100%;}
+a{color:var(--navy2);}
+header{background:var(--navy);color:#fff;padding:18px 16px 15px;}
+header .inner{max-width:1040px;margin:0 auto;}
+header h1{margin:0;font-size:21.8px;letter-spacing:.4px;}
+header .sub{font-size:14.9px;opacity:.9;margin:4px 0 0;}
+header .org{font-size:13.8px;opacity:.82;margin-top:7px;line-height:1.7;}
+header .org a{color:#dce8f7;}
+.badge{display:inline-block;background:#ffe9a8;color:#6b4a00;font-size:13.2px;font-weight:700;
+border-radius:999px;padding:2px 11px;margin-left:8px;vertical-align:2px;letter-spacing:.3px;}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px 40px;}
+.who{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:16px 0 10px;
+display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;}
+.who .f{display:flex;flex-direction:column;}
+.who label{font-size:13.2px;color:var(--dim);margin-bottom:3px;}
+.who input{font:inherit;font-size:14.9px;padding:6px 8px;border:1px solid var(--line);border-radius:5px;}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 6px;}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 10px;text-align:center;}
+.stat b{display:block;font-size:19.5px;color:var(--navy);line-height:1.35;}
+.stat span{font-size:13.2px;color:var(--dim);}
+.bar{height:7px;background:#e6e2d9;border-radius:99px;overflow:hidden;margin-bottom:14px;}
+.bar i{display:block;height:100%;background:var(--navy2);width:0;transition:width .25s;}
+.toolbar{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0;}
+button{font:inherit;font-size:14.4px;padding:7px 12px;border-radius:6px;border:1px solid var(--line);
+background:var(--card);color:var(--ink);cursor:pointer;}
+button:hover{border-color:var(--navy2);}
+button.p{background:var(--navy);color:#fff;border-color:var(--navy);}
+button.o{background:var(--amberbg);color:var(--amber);border-color:#e0cfa0;}
+.sbtn.on{background:#e9f0f9;border-color:var(--navy2);color:var(--navy);font-weight:700;}
+.note{background:var(--amberbg);border-left:4px solid var(--amber);border-radius:0 6px 6px 0;
+padding:11px 13px;margin:14px 0 18px;font-size:14.9px;line-height:1.8;}
+.note b{display:block;margin-bottom:3px;color:var(--amber);}
+.note.blue{background:var(--skybg);border-left-color:var(--sky);}
+.note.blue b{color:var(--sky);}
+h2.sec{font-size:17.8px;margin:26px 0 10px;padding-left:10px;border-left:5px solid var(--navy);line-height:1.5;}
+.item{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:13px 14px;margin-bottom:12px;}
+.item.done{border-color:#bcd0ea;background:#fbfcfe;}
+.head{display:flex;gap:9px;align-items:flex-start;margin-bottom:5px;}
+.chk{display:flex;align-items:center;gap:6px;cursor:pointer;padding-top:2px;}
+.chk input{width:19px;height:19px;accent-color:var(--navy);}
+.no{font-size:13.2px;color:var(--dim);font-variant-numeric:tabular-nums;}
+.head h3{margin:0;font-size:16.7px;line-height:1.6;}
+.desc{margin:0 0 7px;font-size:15.5px;line-height:1.85;}
+.laws{margin:0 0 10px;font-size:14.4px;color:var(--dim);line-height:1.8;}
+.tag{display:inline-block;background:var(--skybg);color:var(--sky);border:1px solid #c6d9e8;
+border-radius:4px;padding:0 6px;margin-right:6px;font-size:13.2px;}
+.verify{display:grid;grid-template-columns:1fr 1fr;gap:9px;border-top:1px dashed var(--line);padding-top:10px;}
+.verify .f{display:flex;flex-direction:column;}
+.verify .wide{grid-column:1 / -1;}
+.verify label{font-size:13.2px;color:var(--dim);margin-bottom:3px;}
+.verify select,.verify input,.verify textarea{font:inherit;font-size:14.4px;padding:6px 8px;
+border:1px solid var(--line);border-radius:5px;background:#fff;width:100%;resize:vertical;color:var(--ink);}
+.verify select[data-v="相符"]{border-color:var(--navy2);}
+.verify select[data-v="有誤"]{border-color:var(--rose);color:var(--rose);background:var(--rosebg);}
+.verify select[data-v="查無"]{border-color:var(--amber);background:var(--amberbg);}
+@media (max-width:640px){.stats{grid-template-columns:repeat(2,1fr);} .verify{grid-template-columns:1fr;}}
+footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);font-size:13.2px;color:var(--dim);line-height:1.8;}
+@media print{button,.toolbar{display:none;} .item{page-break-inside:avoid;} body{background:#fff;}}
+</style>
+</head>
+<body>
+<header><div class="inner">
+  <h1>都市更新容積獎勵檢核工具<span class="badge">事務所教育訓練使用</span></h1>
+  <p class="sub">建築師事務所　都市更新事業計畫報核前內部檢核　｜　共 47 項</p>
+  <div class="org">中國科技大學　規劃與設計學院　建築系　｜　法規查證基準日 2026-11-29　｜
+    <a href="https://tangch-tw.github.io/arch-ai-hub/">AI 教學工具入口</a></div>
+</div></header>
+
+<div class="wrap">
+
+  <div class="note">
+    <b>本頁為教育訓練教材，不得作為送件文件</b>
+    這份清單由 Antigravity 2.0 代理起草、再由承辦人逐條查證後整理而成，供事務所內部教育訓練演練使用。實際案件的獎勵申請，仍須由承辦建築師依個案基地條件、現行法規與該直轄市、縣（市）自治法規重新核算。
+  </div>
+
+  <div class="who">
+    <div class="f"><label>案件名稱</label><input type="text" id="sname" placeholder="請填寫"></div>
+    <div class="f"><label>更新單元位置／地號</label><input type="text" id="sid" placeholder="請填寫"></div>
+    <div class="f"><label>基準容積（㎡）</label><input type="text" id="sbase" placeholder="請填寫"></div>
+    <div class="f"><label>原建築容積（㎡）</label><input type="text" id="sorig" placeholder="請填寫"></div>
+    <div class="f"><label>承辦建築師／專案人員</label><input type="text" id="stopic" placeholder="請填寫"></div>
+    <div class="f"><label>內部檢核日期</label><input type="text" id="sdate" placeholder="例：2026-12-05"></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="n1">47</b><span>檢核總項數</span></div>
+    <div class="stat"><b id="n2">0</b><span>已完成檢核</span></div>
+    <div class="stat"><b id="n3">0</b><span>已完成查證</span></div>
+    <div class="stat"><b id="n4">0</b><span>查證發現有誤</span></div>
+  </div>
+  <div class="bar"><i id="pbar"></i></div>
+
+  <div class="toolbar">
+    <button class="sbtn on" data-sec="all">全部顯示</button><button class="sbtn" data-sec="0">一、基本條件與獎勵上限</button><button class="sbtn" data-sec="1">二、原建築容積與危險建築</button><button class="sbtn" data-sec="2">三、公益設施與公共設施用地</button><button class="sbtn" data-sec="3">四、保存建築</button><button class="sbtn" data-sec="4">五、綠建築與智慧建築</button><button class="sbtn" data-sec="5">六、無障礙與耐震</button><button class="sbtn" data-sec="6">七、時程、規模與協議合建</button>
+  </div>
+  <div class="toolbar">
+    <button class="p" id="exp">匯出查證紀錄</button>
+    <button id="prt">列印／存成 PDF</button>
+    <button class="o" id="clr">清除本機填答</button>
+  </div>
+
+  <div class="note blue">
+    <b>兩件事比打勾更重要</b>
+    第一，每一項的「起草所列依據」只是參考，請點開法規連結核對，把實際查到的條號與版本日期填進去。第二，容積獎勵不能把各項百分比直接相加：獎勵辦法第6條兩款、第10條至第13條各等級、第15條面積規模兩款均不得累計；依條例第65條第2項第2款放寬至原建築容積 1.3 倍者，不得再申請其他任何獎勵項目；另依其他法令申請而與本辦法重複者，應予扣除。請在備註欄記下互斥與扣除的判斷。
+  </div>
+
+  <h2 class="sec" data-sec="0">一、基本條件與獎勵上限</h2>
+  <article class="item" data-sec="0" id="q01">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q01"><span class="no">01</span></label>
+    <h3>確認基地已實施容積率管制且屬重建區段</h3>
+  </div>
+  <p class="desc">若涉及整建、維護區段，僅於依都市更新事業計畫中保存或維護計畫處理之建築基地範圍內適用容積獎勵。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第2條</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q01">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q01" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q01" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q01" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q01" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="0" id="q02">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q02"><span class="no">02</span></label>
+    <h3>核對「基準容積」計算無誤</h3>
+  </div>
+  <p class="desc">即以都市計畫法令規定之容積率上限乘以土地面積所得之積數。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第3條第1款</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q02">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q02" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q02" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q02" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q02" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="0" id="q03">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q03"><span class="no">03</span></label>
+    <h3>核對「原建築容積」計算無誤</h3>
+  </div>
+  <p class="desc">確認屬實施容積管制前已興建完成或已申請建造執照之合法建築物，以其申請建築時主管機關核准之建築總樓地板面積，扣除事業計畫報核時《建築技術規則建築設計施工編》第161條第2項規定不計入樓地板面積部分後之樓地板面積。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第3條第2款；<a href="https://law.moj.gov.tw/" target="_blank" rel="noopener">《建築技術規則建築設計施工編》</a>第161條第2項</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q03">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q03" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q03" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q03" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q03" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="0" id="q04">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q04"><span class="no">04</span></label>
+    <h3>確認基地若另依其他法令規定申請建築容積獎勵</h3>
+  </div>
+  <p class="desc">已先向各該主管機關提出申請；如有獎勵項目重複情形，已確實予以扣除。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第4條</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q04">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q04" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q04" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q04" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q04" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="0" id="q05">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q05"><span class="no">05</span></label>
+    <h3>檢核一般建築基地容積上限</h3>
+  </div>
+  <p class="desc">獎勵後之建築基地總建築容積，不得超過各該建築基地 1.5 倍基準容積，且不得超過都市計畫法省（市）施行細則相關上限規定。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003598?type=0" target="_blank" rel="noopener">《都市更新條例》</a>第65條第1項</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q05">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q05" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q05" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q05" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q05" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="0" id="q06">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q06"><span class="no">06</span></label>
+    <h3>檢核原建築容積高於基準容積案件之擇優上限</h3>
+  </div>
+  <p class="desc">獎勵後建築容積不得超過「0.3 倍基準容積＋原建築容積」或「1.2 倍原建築容積」，二者擇優計算。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003598?type=0" target="_blank" rel="noopener">《都市更新條例》</a>第65條第2項第1款</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q06">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q06" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q06" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q06" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q06" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="0" id="q07">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q07"><span class="no">07</span></label>
+    <h3>檢核高氯離子鋼筋混凝土（海砂屋）或耐震能力不足且有明顯危害公…</h3>
+  </div>
+  <p class="desc">檢核高氯離子鋼筋混凝土（海砂屋）或耐震能力不足且有明顯危害公共安全建築物之上限與排他限制：得放寬至不超過「1.3 倍原建築容積」，惟依該額度建築者，不得再申請中央辦法、地方自治法規及其他法令所定之其他容積獎勵項目。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003598?type=0" target="_blank" rel="noopener">《都市更新條例》</a>第65條第2項第2款、第3項</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q07">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q07" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q07" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q07" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q07" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="0" id="q08">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q08"><span class="no">08</span></label>
+    <h3>檢核大面積策略性更新地區上限</h3>
+  </div>
+  <p class="desc">屬主管機關依第8條劃定或變更之策略性更新地區，採第12條第1項方式辦理且更新單元面積達 10,000 平方公尺以上者，獎勵後容積不得超過「2 倍基準容積」或「0.5 倍基準容積＋原建築容積」。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003598?type=0" target="_blank" rel="noopener">《都市更新條例》</a>第65條第2項第3款、第8條、第12條第1項</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q08">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q08" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q08" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q08" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q08" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="0" id="q09">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q09"><span class="no">09</span></label>
+    <h3>檢核地方自治法規另訂容積獎勵之總量限制</h3>
+  </div>
+  <p class="desc">依直轄市、縣（市）自治法規給予之容積獎勵，一般地區不得超過 0.2 倍基準容積；符合大面積策略性更新地區規定者，不得超過 0.4 倍基準容積。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003598?type=0" target="_blank" rel="noopener">《都市更新條例》</a>第65條第5項、第6項</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q09">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q09" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q09" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q09" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q09" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="0" id="q10">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q10"><span class="no">10</span></label>
+    <h3>確認若擬申請高度或建蔽率放寬</h3>
+  </div>
+  <p class="desc">基地須屬依第7條（迅行劃定）或第8條（策略性更新）劃定或變更之更新地區；且建蔽率放寬僅限住宅區基地並不得超過原建蔽率。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003598?type=0" target="_blank" rel="noopener">《都市更新條例》</a>第65條第4項、第7條、第8條</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q10">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q10" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q10" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q10" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q10" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="0" id="q11">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q11"><span class="no">11</span></label>
+    <h3>確認是否涉及「處理占有他人土地之舊違章建築戶」獎勵</h3>
+  </div>
+  <p class="desc">已由直轄市、縣（市）主管機關認定，依報核前實測面積計算，每戶不超過最近一次行政院主計總處人口及住宅普查報告各該縣市平均每戶住宅樓地板面積，且總獎勵額度以基準容積 20% 為上限。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第17條第1項、第2項</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q11">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q11" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q11" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q11" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q11" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="0" id="q12">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q12"><span class="no">12</span></label>
+    <h3>確認案件是否適用新舊法規過渡條款或舊制策略性再開發地區規定（…</h3>
+  </div>
+  <p class="desc">確認案件是否適用新舊法規過渡條款或舊制策略性再開發地區規定（108年1月30日前報核者得適用修正前規定；113年10月25日修正條文施行前報核者得適用修正後原建築容積規定；104年7月1日前指定之策略性再開發地區須檢核集中留設開放空間達 50% 以上及收益捐贈協議書）。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003598?type=0" target="_blank" rel="noopener">《都市更新條例》</a>第65條第9項；<a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第19條、第20條</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q12">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q12" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q12" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q12" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q12" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><h2 class="sec" data-sec="1">二、原建築容積與危險建築</h2>
+  <article class="item" data-sec="1" id="q13">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q13"><span class="no">13</span></label>
+    <h3>清查更新單元內所有既有建物之建照／使照核發時間與原核准圖說</h3>
+  </div>
+  <p class="desc">確認是否符合「實施容積管制前已興建完成或已申請建造執照之合法建築物」且原建築容積高於基準容積之要件。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003598?type=0" target="_blank" rel="noopener">《都市更新條例》</a>第65條第2項第1款；<a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第3條第2款、第5條</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q13">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q13" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q13" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q13" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q13" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="1" id="q14">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q14"><span class="no">14</span></label>
+    <h3>針對原建築容積高於基準容積之合法建築物</h3>
+  </div>
+  <p class="desc">完成效益試算並擇一載明申請方式：「依原建築容積建築」或「依原建築基地基準容積 10% 給予獎勵容積」。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第5條</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q14">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q14" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q14" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q14" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q14" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="1" id="q15">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q15"><span class="no">15</span></label>
+    <h3>確認既有建築物是否經建築主管機關依建築法規、災害防救法規通知…</h3>
+  </div>
+  <p class="desc">確認既有建築物是否經建築主管機關依建築法規、災害防救法規通知限期拆除、逕予強制拆除，或評估有危險之虞應限期補強或拆除，符合者得申請原建築基地基準容積 10% 獎勵並檢附主管機關公文或認定證明。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第6條第1項第1款</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q15">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q15" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q15" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q15" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q15" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="1" id="q16">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q16"><span class="no">16</span></label>
+    <h3>確認既有建築物是否經結構安全性能評估結果未達最低等級</h3>
+  </div>
+  <p class="desc">符合者得申請原建築基地基準容積 8% 獎勵並檢附結構安全性能評估報告。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第6條第1項第2款</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q16">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q16" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q16" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q16" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q16" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="1" id="q17">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q17"><span class="no">17</span></label>
+    <h3>確認前二款危險建築物（10%）與結構安全性能未達最低等級（8…</h3>
+  </div>
+  <p class="desc">確認前二款危險建築物（10%）與結構安全性能未達最低等級（8%）獎勵額度未重複累計申請。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第6條第2項</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q17">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q17" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q17" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q17" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q17" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="1" id="q18">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q18"><span class="no">18</span></label>
+    <h3>如擬主張屬高氯離子鋼筋混凝土（海砂屋）或耐震能力不足且有明顯…</h3>
+  </div>
+  <p class="desc">如擬主張屬高氯離子鋼筋混凝土（海砂屋）或耐震能力不足且有明顯危害公共安全之建築物，確認已依規定完成評估指標（如初步評估或詳細評估基準）及主管機關認定程序，並已審慎比較適用「1.3 倍原建築容積上限（排他不得再申請其他容獎）」與一般獎勵方案之總量效益。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003598?type=0" target="_blank" rel="noopener">《都市更新條例》</a>第65條第2項第2款、第3項、第8項；<a href="https://law.moj.gov.tw/" target="_blank" rel="noopener">《都市更新耐震能力不足建築物而有明顯危害公共安全認定辦法》</a>第2條、第3條</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q18">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q18" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q18" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q18" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q18" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><h2 class="sec" data-sec="2">三、公益設施與公共設施用地</h2>
+  <article class="item" data-sec="2" id="q19">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q19"><span class="no">19</span></label>
+    <h3>查核當地直轄市、縣（市）主管機關最新公告（每 4 年至少檢討…</h3>
+  </div>
+  <p class="desc">查核當地直轄市、縣（市）主管機關最新公告（每 4 年至少檢討一次）之指定社會福利設施或其他公益設施項目、最小面積、區位及其他規定；若主管機關未於法定期間內公告，確認得於事業計畫逕載明提供社會福利設施。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第7條第1項、第3項</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q19">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q19" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q19" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q19" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q19" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="2" id="q20">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q20"><span class="no">20</span></label>
+    <h3>確認提供指定公益設施之建築物及其土地產權皆承諾無償登記為公有</h3>
+  </div>
+  <p class="desc">並核對除該設施不計入容積外，獎勵容積公式計算正確：`（公益設施建築總樓地板面積 − 建築技術規則建築設計施工編第161條第2項不計入樓地板面積部分）× 獎勵係數`（獎勵係數原則為 1，或依地方主管機關公告提高之係數）。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第7條第1項、第2項；<a href="https://law.moj.gov.tw/" target="_blank" rel="noopener">《建築技術規則建築設計施工編》</a>第161條第2項</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q20">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q20" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q20" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q20" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q20" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="2" id="q21">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q21"><span class="no">21</span></label>
+    <h3>確認提供指定社會福利設施或其他公益設施所申請之獎勵容積額度</h3>
+  </div>
+  <p class="desc">未超過基準容積 30% 之上限。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第7條第1項</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q21">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q21" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q21" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q21" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q21" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="2" id="q22">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q22"><span class="no">22</span></label>
+    <h3>確認協助取得及開闢更新單元內或其周邊公共設施用地之規劃內容與…</h3>
+  </div>
+  <p class="desc">確認協助取得及開闢更新單元內或其周邊公共設施用地之規劃內容與工程期程，並確認將開闢完成且將土地產權無償移轉登記為直轄市、縣（市）有或鄉（鎮、市）有。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第8條第1項、第2項</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q22">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q22" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q22" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q22" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q22" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="2" id="q23">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q23"><span class="no">23</span></label>
+    <h3>核對公共設施用地獎勵公式計算無誤</h3>
+  </div>
+  <p class="desc">`公共設施用地面積 ×（報核日當期公設用地公告土地現值 ÷ 報核日當期建築基地公告土地現值）× 建築基地容積率`；倘公設用地或建築基地有二筆以上，確認已按面積比率加權平均計算公告土地現值及容積率，且總獎勵額度未超過基準容積 15% 之上限。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第8條第1項、第3項</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q23">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q23" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q23" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q23" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q23" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="2" id="q24">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q24"><span class="no">24</span></label>
+    <h3>確認該協助取得及開闢之公共設施用地未同時循「容積移轉」方式辦理</h3>
+  </div>
+  <p class="desc">避免違反排他規定。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第8條第4項</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q24">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q24" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q24" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q24" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q24" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><h2 class="sec" data-sec="3">四、保存建築</h2>
+  <article class="item" data-sec="3" id="q25">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q25"><span class="no">25</span></label>
+    <h3>盤點更新單元內之古蹟、歷史建築、紀念建築及聚落建築群</h3>
+  </div>
+  <p class="desc">若辦理整體性保存、修復、再利用及管理維護，確認該建築物不計入容積，並依其「實際面積之 1.5 倍」核計獎勵容積。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第9條第1項</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q25">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q25" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q25" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q25" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q25" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="3" id="q26">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q26"><span class="no">26</span></label>
+    <h3>盤點更新單元內依都市計畫表明應予保存或有保存價值之建築物</h3>
+  </div>
+  <p class="desc">若依事業計畫保存或維護計畫辦理，確認該建築物不計入容積，並依其「實際面積」核計獎勵容積。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第9條第2項；<a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003598?type=0" target="_blank" rel="noopener">《都市更新條例》</a>第36條第1項第11款</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q26">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q26" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q26" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q26" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q26" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="3" id="q27">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q27"><span class="no">27</span></label>
+    <h3>核對保存建築「實際面積」計算憑據</h3>
+  </div>
+  <p class="desc">確認係以文化資產或都市計畫主管機關核准之保存、修復、再利用及管理維護等計畫所載各層樓地板面積總和，或以事業計畫實測各層樓地板面積總和為準。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第9條第3項</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q27">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q27" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q27" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q27" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q27" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="3" id="q28">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q28"><span class="no">28</span></label>
+    <h3>檢核古蹟、歷史建築、紀念建築及聚落建築群之整體性保存、修復、…</h3>
+  </div>
+  <p class="desc">檢核古蹟、歷史建築、紀念建築及聚落建築群之整體性保存、修復、再利用及管理維護實施進度，確保得於「領得使用執照前」完成。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第9條第4項</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q28">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q28" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q28" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q28" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q28" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="3" id="q29">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q29"><span class="no">29</span></label>
+    <h3>確認申請古蹟、歷史建築、紀念建築及聚落建築群獎勵時</h3>
+  </div>
+  <p class="desc">已備妥實施者與該建物所有權人簽訂並載明相關內容之協議文件。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第9條第5項</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q29">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q29" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q29" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q29" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q29" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="3" id="q30">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q30"><span class="no">30</span></label>
+    <h3>確認上述保存建築未同時以「容積移轉」方式辦理（已採容積移轉者…</h3>
+  </div>
+  <p class="desc">確認上述保存建築未同時以「容積移轉」方式辦理（已採容積移轉者不得重複適用本條容積獎勵）。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第9條第6項</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q30">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q30" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q30" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q30" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q30" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="3" id="q31">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q31"><span class="no">31</span></label>
+    <h3>若保存建築位於整建、維護區段</h3>
+  </div>
+  <p class="desc">確認其係依都市更新事業計畫中保存或維護計畫處理，始得適用本辦法獎勵規定。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第2條但書</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q31">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q31" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q31" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q31" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q31" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><h2 class="sec" data-sec="4">五、綠建築與智慧建築</h2>
+  <article class="item" data-sec="4" id="q32">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q32"><span class="no">32</span></label>
+    <h3>確認擬申請之候選綠建築證書等級與對應獎勵額度（鑽石級</h3>
+  </div>
+  <p class="desc">基準容積 10%；黃金級：8%；銀級：6%；銅級：4%；合格級：2%），且各等級未重複累計申請。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第10條第1項、第2項</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q32">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q32" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q32" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q32" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q32" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="4" id="q33">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q33"><span class="no">33</span></label>
+    <h3>若擬申請綠建築「銅級」或「合格級」</h3>
+  </div>
+  <p class="desc">確認本案同時符合「依《都市更新條例》第7條第1項第3款實施之都市更新事業」及「基地面積未達 500 平方公尺」之適用條件。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第10條第3項；<a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003598?type=0" target="_blank" rel="noopener">《都市更新條例》</a>第7條第1項第3款</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q33">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q33" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q33" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q33" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q33" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="4" id="q34">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q34"><span class="no">34</span></label>
+    <h3>查核當地依《都市計畫法》第85條訂定之都市計畫法施行細則是否…</h3>
+  </div>
+  <p class="desc">查核當地依《都市計畫法》第85條訂定之都市計畫法施行細則是否另定綠建築最低等級，確認本案申請等級「高於」該法定最低等級，始得請領獎勵容積。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第10條第4項；<a href="https://law.moj.gov.tw/" target="_blank" rel="noopener">《都市計畫法》</a>第85條</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q34">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q34" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q34" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q34" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q34" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="4" id="q35">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q35"><span class="no">35</span></label>
+    <h3>確認擬申請之候選智慧建築證書等級與對應獎勵額度（鑽石級</h3>
+  </div>
+  <p class="desc">基準容積 10%；黃金級：8%；銀級：6%；銅級：4%；合格級：2%），且各等級未重複累計申請。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第11條第1項、第2項</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q35">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q35" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q35" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q35" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q35" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="4" id="q36">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q36"><span class="no">36</span></label>
+    <h3>若擬申請智慧建築「銅級」或「合格級」</h3>
+  </div>
+  <p class="desc">確認本案同時符合「依《都市更新條例》第7條第1項第3款實施之都市更新事業」及「基地面積未達 500 平方公尺」之適用條件。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第11條第3項；<a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003598?type=0" target="_blank" rel="noopener">《都市更新條例》</a>第7條第1項第3款</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q36">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q36" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q36" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q36" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q36" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="4" id="q37">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q37"><span class="no">37</span></label>
+    <h3>確認綠建築與智慧建築之協議書草案已納入事業計畫書</h3>
+  </div>
+  <p class="desc">財務計畫已編列於「領得使用執照前」應繳納之保證金（`報核時土地面積加權平均公告土地現值 × 0.7 × 申請獎勵容積樓地板面積`），並確認保證金擔保方式（現金、等值政府公債、定存單、本行支票或加註拋棄抵銷權及先訴抗辯權之金融機構書面保證）與「領得使用執照後 2 年內取得標章」之履約控管。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第18條第1項至第5項</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q37">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q37" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q37" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q37" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q37" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><h2 class="sec" data-sec="5">六、無障礙與耐震</h2>
+  <article class="item" data-sec="5" id="q38">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q38"><span class="no">38</span></label>
+    <h3>確認無障礙環境設計獎勵擇一申請項目及額度</h3>
+  </div>
+  <p class="desc">取得「無障礙住宅建築標章」（基準容積 5%），或依《住宅性能評估實施辦法》辦理新建住宅性能評估之無障礙環境（第一級：基準容積 4%；第二級：基準容積 3%），且各款獎勵額度未重複累計申請。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第12條第1項、第2項；<a href="https://law.moj.gov.tw/" target="_blank" rel="noopener">《住宅性能評估實施辦法》</a></p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q38">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q38" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q38" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q38" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q38" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="5" id="q39">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q39"><span class="no">39</span></label>
+    <h3>確認建築物耐震設計獎勵擇一申請項目及額度</h3>
+  </div>
+  <p class="desc">取得「耐震設計標章」（基準容積 10%），或依《住宅性能評估實施辦法》辦理新建住宅性能評估之結構安全性能（第一級：基準容積 6%；第二級：基準容積 4%；第三級：基準容積 2%），且各款獎勵額度未重複累計申請。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第13條第1項、第2項；<a href="https://law.moj.gov.tw/" target="_blank" rel="noopener">《住宅性能評估實施辦法》</a></p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q39">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q39" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q39" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q39" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q39" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="5" id="q40">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q40"><span class="no">40</span></label>
+    <h3>核對事業計畫建築設計圖說及結構系統配置（含無障礙通路、昇降設…</h3>
+  </div>
+  <p class="desc">核對事業計畫建築設計圖說及結構系統配置（含無障礙通路、昇降設備、居室衛浴尺度或耐震特別監督／結構性能設計條件）已對應擬申請等級，降低後續標章審查或評定階段變更設計風險。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第12條第1項、第13條第1項</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q40">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q40" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q40" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q40" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q40" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="5" id="q41">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q41"><span class="no">41</span></label>
+    <h3>確認無障礙與耐震設計之協議書草案已納入事業計畫書</h3>
+  </div>
+  <p class="desc">財務計畫已編列於「領得使用執照前」應繳納之保證金（`報核時土地面積加權平均公告土地現值 × 0.7 × 申請獎勵容積樓地板面積`），確認金融機構書面保證或質權設定定存單已加註拋棄抵銷權及先訴抗辯權且存續期間不少於 2 年，並控管於「領得使用執照後 2 年內」取得標章或通過評估。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第18條第1項至第5項</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q41">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q41" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q41" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q41" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q41" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><h2 class="sec" data-sec="6">七、時程、規模與協議合建</h2>
+  <article class="item" data-sec="6" id="q42">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q42"><span class="no">42</span></label>
+    <h3>確認基地是否屬主管機關「劃定應實施更新之地區」或「未經劃定應…</h3>
+  </div>
+  <p class="desc">確認基地是否屬主管機關「劃定應實施更新之地區」或「未經劃定應實施更新之地區」，並核對預定報核日適用之時程獎勵比率：自本辦法108年5月15日修正施行日起 5 年內（劃定地區 10%、未劃定地區 7%）；前目期間屆滿之次日起 5 年內（劃定地區 5%、未劃定地區 3.5%）。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第14條第1款、第2款</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q42">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q42" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q42" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q42" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q42" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="6" id="q43">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q43"><span class="no">43</span></label>
+    <h3>確認事業計畫重建區段是否含一個以上「完整計畫街廓」（給予基準…</h3>
+  </div>
+  <p class="desc">確認事業計畫重建區段是否含一個以上「完整計畫街廓」（給予基準容積 5% 獎勵），並確認已向直轄市、縣（市）主管機關辦理完整計畫街廓之認定。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第15條第1項第1款、第2項</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q43">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q43" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q43" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q43" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q43" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="6" id="q44">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q44"><span class="no">44</span></label>
+    <h3>核對事業計畫重建區段土地面積規模及對應獎勵比率</h3>
+  </div>
+  <p class="desc">土地面積達 3,000 平方公尺以上未滿 10,000 平方公尺者，給予基準容積 5%，每增加 100 平方公尺另給予 0.3%；土地面積達 10,000 平方公尺以上者，給予基準容積 30%。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第15條第1項第2款、第3款</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q44">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q44" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q44" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q44" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q44" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="6" id="q45">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q45"><span class="no">45</span></label>
+    <h3>確認規模獎勵累計規則</h3>
+  </div>
+  <p class="desc">面積規模（第2款與第3款）不得重複累計申請；若同時符合「完整計畫街廓（第1款）」及面積規模（第2款或第3款）者，確認已正確累計計算。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第15條第3項</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q45">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q45" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q45" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q45" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q45" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="6" id="q46">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q46"><span class="no">46</span></label>
+    <h3>確認協議合建獎勵資格</h3>
+  </div>
+  <p class="desc">重建區段內更新前門牌戶數達 20 戶以上，且於都市更新事業計畫報核時，已取得「全體土地及合法建築物所有權人」同意以協議合建方式實施（給予基準容積 5% 獎勵），並檢附門牌戶數佐證及全體同意書。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003615?type=0" target="_blank" rel="noopener">《都市更新建築容積獎勵辦法》</a>第16條；<a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003598?type=0" target="_blank" rel="noopener">《都市更新條例》</a>第43條第1項但書</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q46">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q46" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q46" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q46" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q46" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article><article class="item" data-sec="6" id="q47">
+  <div class="head">
+    <label class="chk"><input type="checkbox" data-f="done" data-id="q47"><span class="no">47</span></label>
+    <h3>完成報核前總複核</h3>
+  </div>
+  <p class="desc">確認各項申請獎勵容積之計算表、圖說、同意書、協議書及佐證附件均已納入都市更新事業計畫書，且中央與地方各項獎勵合計未逾法定容積上限。</p>
+  <p class="laws"><span class="tag">起草所列依據</span><a href="https://laws.gov.taipei/law/LawSearch/LawExport/FL003598?type=0" target="_blank" rel="noopener">《都市更新條例》</a>第36條第1項、第65條第1項、第2項、第5項、第6項</p>
+  <div class="verify">
+    <div class="f"><label>查證結果</label>
+      <select data-f="res" data-id="q47">
+        <option value="">尚未查證</option>
+        <option value="相符">相符</option>
+        <option value="有誤">有誤，已更正</option>
+        <option value="查無">查無此條</option>
+        <option value="不適用">本案不適用</option>
+      </select></div>
+    <div class="f"><label>查到的條號</label>
+      <input type="text" data-f="art" data-id="q47" placeholder="例：都市更新建築容積獎勵辦法第10條第1項"></div>
+    <div class="f"><label>版本日期</label>
+      <input type="text" data-f="ver" data-id="q47" placeholder="例：114.01.13 修正發布"></div>
+    <div class="f"><label>擬申請額度（％）</label>
+      <input type="text" data-f="pct" data-id="q47" placeholder="例：8"></div>
+    <div class="f wide"><label>本案對應與備註</label>
+      <textarea data-f="note" data-id="q47" rows="2" placeholder="本案如何符合此項、互斥與扣除關係，或待確認之處"></textarea></div>
+  </div>
+</article>
+
+  <footer>
+    填答內容只存在這台裝置的瀏覽器中，不會上傳。換裝置或清除瀏覽器資料後會消失，請先用「匯出查證紀錄」保存。<br>
+    本頁法規連結指向臺北市法規查詢系統所收錄之條文全文，為本次查證所使用之來源；正式引用請另至全國法規資料庫確認。<br>
+    查證基準日 2026-11-29。《都市更新條例》113年11月13日修正公布，《都市更新建築容積獎勵辦法》114年1月13日修正發布第1、3、5條。<br>
+    尚未查證項目：耐震能力不足建築物認定辦法之正式名稱與條號、條例第43條第1項但書、各地方自治條例獎勵項目、都市計畫法第85條施行細則之容積上限。<br>
+    中國科技大學　規劃與設計學院　建築系　｜　事務所教育訓練教材
+  </footer>
+</div>
+
+<script>
+(function(){
+  var KEY='ur-check-v1';
+  var ITEMS=[{"id": "q01", "no": 1, "sec": 0, "secName": "一、基本條件與獎勵上限", "t": "確認基地已實施容積率管制且屬重建區段", "l": "《都市更新建築容積獎勵辦法》第2條"}, {"id": "q02", "no": 2, "sec": 0, "secName": "一、基本條件與獎勵上限", "t": "核對「基準容積」計算無誤", "l": "《都市更新建築容積獎勵辦法》第3條第1款"}, {"id": "q03", "no": 3, "sec": 0, "secName": "一、基本條件與獎勵上限", "t": "核對「原建築容積」計算無誤", "l": "《都市更新建築容積獎勵辦法》第3條第2款；《建築技術規則建築設計施工編》第161條第2項"}, {"id": "q04", "no": 4, "sec": 0, "secName": "一、基本條件與獎勵上限", "t": "確認基地若另依其他法令規定申請建築容積獎勵", "l": "《都市更新建築容積獎勵辦法》第4條"}, {"id": "q05", "no": 5, "sec": 0, "secName": "一、基本條件與獎勵上限", "t": "檢核一般建築基地容積上限", "l": "《都市更新條例》第65條第1項"}, {"id": "q06", "no": 6, "sec": 0, "secName": "一、基本條件與獎勵上限", "t": "檢核原建築容積高於基準容積案件之擇優上限", "l": "《都市更新條例》第65條第2項第1款"}, {"id": "q07", "no": 7, "sec": 0, "secName": "一、基本條件與獎勵上限", "t": "檢核高氯離子鋼筋混凝土（海砂屋）或耐震能力不足且有明顯危害公…", "l": "《都市更新條例》第65條第2項第2款、第3項"}, {"id": "q08", "no": 8, "sec": 0, "secName": "一、基本條件與獎勵上限", "t": "檢核大面積策略性更新地區上限", "l": "《都市更新條例》第65條第2項第3款、第8條、第12條第1項"}, {"id": "q09", "no": 9, "sec": 0, "secName": "一、基本條件與獎勵上限", "t": "檢核地方自治法規另訂容積獎勵之總量限制", "l": "《都市更新條例》第65條第5項、第6項"}, {"id": "q10", "no": 10, "sec": 0, "secName": "一、基本條件與獎勵上限", "t": "確認若擬申請高度或建蔽率放寬", "l": "《都市更新條例》第65條第4項、第7條、第8條"}, {"id": "q11", "no": 11, "sec": 0, "secName": "一、基本條件與獎勵上限", "t": "確認是否涉及「處理占有他人土地之舊違章建築戶」獎勵", "l": "《都市更新建築容積獎勵辦法》第17條第1項、第2項"}, {"id": "q12", "no": 12, "sec": 0, "secName": "一、基本條件與獎勵上限", "t": "確認案件是否適用新舊法規過渡條款或舊制策略性再開發地區規定（…", "l": "《都市更新條例》第65條第9項；《都市更新建築容積獎勵辦法》第19條、第20條"}, {"id": "q13", "no": 13, "sec": 1, "secName": "二、原建築容積與危險建築", "t": "清查更新單元內所有既有建物之建照／使照核發時間與原核准圖說", "l": "《都市更新條例》第65條第2項第1款；《都市更新建築容積獎勵辦法》第3條第2款、第5條"}, {"id": "q14", "no": 14, "sec": 1, "secName": "二、原建築容積與危險建築", "t": "針對原建築容積高於基準容積之合法建築物", "l": "《都市更新建築容積獎勵辦法》第5條"}, {"id": "q15", "no": 15, "sec": 1, "secName": "二、原建築容積與危險建築", "t": "確認既有建築物是否經建築主管機關依建築法規、災害防救法規通知…", "l": "《都市更新建築容積獎勵辦法》第6條第1項第1款"}, {"id": "q16", "no": 16, "sec": 1, "secName": "二、原建築容積與危險建築", "t": "確認既有建築物是否經結構安全性能評估結果未達最低等級", "l": "《都市更新建築容積獎勵辦法》第6條第1項第2款"}, {"id": "q17", "no": 17, "sec": 1, "secName": "二、原建築容積與危險建築", "t": "確認前二款危險建築物（10%）與結構安全性能未達最低等級（8…", "l": "《都市更新建築容積獎勵辦法》第6條第2項"}, {"id": "q18", "no": 18, "sec": 1, "secName": "二、原建築容積與危險建築", "t": "如擬主張屬高氯離子鋼筋混凝土（海砂屋）或耐震能力不足且有明顯…", "l": "《都市更新條例》第65條第2項第2款、第3項、第8項；《都市更新耐震能力不足建築物而有明顯危害公共安全認定辦法》第2條、第3條"}, {"id": "q19", "no": 19, "sec": 2, "secName": "三、公益設施與公共設施用地", "t": "查核當地直轄市、縣（市）主管機關最新公告（每 4 年至少檢討…", "l": "《都市更新建築容積獎勵辦法》第7條第1項、第3項"}, {"id": "q20", "no": 20, "sec": 2, "secName": "三、公益設施與公共設施用地", "t": "確認提供指定公益設施之建築物及其土地產權皆承諾無償登記為公有", "l": "《都市更新建築容積獎勵辦法》第7條第1項、第2項；《建築技術規則建築設計施工編》第161條第2項"}, {"id": "q21", "no": 21, "sec": 2, "secName": "三、公益設施與公共設施用地", "t": "確認提供指定社會福利設施或其他公益設施所申請之獎勵容積額度", "l": "《都市更新建築容積獎勵辦法》第7條第1項"}, {"id": "q22", "no": 22, "sec": 2, "secName": "三、公益設施與公共設施用地", "t": "確認協助取得及開闢更新單元內或其周邊公共設施用地之規劃內容與…", "l": "《都市更新建築容積獎勵辦法》第8條第1項、第2項"}, {"id": "q23", "no": 23, "sec": 2, "secName": "三、公益設施與公共設施用地", "t": "核對公共設施用地獎勵公式計算無誤", "l": "《都市更新建築容積獎勵辦法》第8條第1項、第3項"}, {"id": "q24", "no": 24, "sec": 2, "secName": "三、公益設施與公共設施用地", "t": "確認該協助取得及開闢之公共設施用地未同時循「容積移轉」方式辦理", "l": "《都市更新建築容積獎勵辦法》第8條第4項"}, {"id": "q25", "no": 25, "sec": 3, "secName": "四、保存建築", "t": "盤點更新單元內之古蹟、歷史建築、紀念建築及聚落建築群", "l": "《都市更新建築容積獎勵辦法》第9條第1項"}, {"id": "q26", "no": 26, "sec": 3, "secName": "四、保存建築", "t": "盤點更新單元內依都市計畫表明應予保存或有保存價值之建築物", "l": "《都市更新建築容積獎勵辦法》第9條第2項；《都市更新條例》第36條第1項第11款"}, {"id": "q27", "no": 27, "sec": 3, "secName": "四、保存建築", "t": "核對保存建築「實際面積」計算憑據", "l": "《都市更新建築容積獎勵辦法》第9條第3項"}, {"id": "q28", "no": 28, "sec": 3, "secName": "四、保存建築", "t": "檢核古蹟、歷史建築、紀念建築及聚落建築群之整體性保存、修復、…", "l": "《都市更新建築容積獎勵辦法》第9條第4項"}, {"id": "q29", "no": 29, "sec": 3, "secName": "四、保存建築", "t": "確認申請古蹟、歷史建築、紀念建築及聚落建築群獎勵時", "l": "《都市更新建築容積獎勵辦法》第9條第5項"}, {"id": "q30", "no": 30, "sec": 3, "secName": "四、保存建築", "t": "確認上述保存建築未同時以「容積移轉」方式辦理（已採容積移轉者…", "l": "《都市更新建築容積獎勵辦法》第9條第6項"}, {"id": "q31", "no": 31, "sec": 3, "secName": "四、保存建築", "t": "若保存建築位於整建、維護區段", "l": "《都市更新建築容積獎勵辦法》第2條但書"}, {"id": "q32", "no": 32, "sec": 4, "secName": "五、綠建築與智慧建築", "t": "確認擬申請之候選綠建築證書等級與對應獎勵額度（鑽石級", "l": "《都市更新建築容積獎勵辦法》第10條第1項、第2項"}, {"id": "q33", "no": 33, "sec": 4, "secName": "五、綠建築與智慧建築", "t": "若擬申請綠建築「銅級」或「合格級」", "l": "《都市更新建築容積獎勵辦法》第10條第3項；《都市更新條例》第7條第1項第3款"}, {"id": "q34", "no": 34, "sec": 4, "secName": "五、綠建築與智慧建築", "t": "查核當地依《都市計畫法》第85條訂定之都市計畫法施行細則是否…", "l": "《都市更新建築容積獎勵辦法》第10條第4項；《都市計畫法》第85條"}, {"id": "q35", "no": 35, "sec": 4, "secName": "五、綠建築與智慧建築", "t": "確認擬申請之候選智慧建築證書等級與對應獎勵額度（鑽石級", "l": "《都市更新建築容積獎勵辦法》第11條第1項、第2項"}, {"id": "q36", "no": 36, "sec": 4, "secName": "五、綠建築與智慧建築", "t": "若擬申請智慧建築「銅級」或「合格級」", "l": "《都市更新建築容積獎勵辦法》第11條第3項；《都市更新條例》第7條第1項第3款"}, {"id": "q37", "no": 37, "sec": 4, "secName": "五、綠建築與智慧建築", "t": "確認綠建築與智慧建築之協議書草案已納入事業計畫書", "l": "《都市更新建築容積獎勵辦法》第18條第1項至第5項"}, {"id": "q38", "no": 38, "sec": 5, "secName": "六、無障礙與耐震", "t": "確認無障礙環境設計獎勵擇一申請項目及額度", "l": "《都市更新建築容積獎勵辦法》第12條第1項、第2項；《住宅性能評估實施辦法》"}, {"id": "q39", "no": 39, "sec": 5, "secName": "六、無障礙與耐震", "t": "確認建築物耐震設計獎勵擇一申請項目及額度", "l": "《都市更新建築容積獎勵辦法》第13條第1項、第2項；《住宅性能評估實施辦法》"}, {"id": "q40", "no": 40, "sec": 5, "secName": "六、無障礙與耐震", "t": "核對事業計畫建築設計圖說及結構系統配置（含無障礙通路、昇降設…", "l": "《都市更新建築容積獎勵辦法》第12條第1項、第13條第1項"}, {"id": "q41", "no": 41, "sec": 5, "secName": "六、無障礙與耐震", "t": "確認無障礙與耐震設計之協議書草案已納入事業計畫書", "l": "《都市更新建築容積獎勵辦法》第18條第1項至第5項"}, {"id": "q42", "no": 42, "sec": 6, "secName": "七、時程、規模與協議合建", "t": "確認基地是否屬主管機關「劃定應實施更新之地區」或「未經劃定應…", "l": "《都市更新建築容積獎勵辦法》第14條第1款、第2款"}, {"id": "q43", "no": 43, "sec": 6, "secName": "七、時程、規模與協議合建", "t": "確認事業計畫重建區段是否含一個以上「完整計畫街廓」（給予基準…", "l": "《都市更新建築容積獎勵辦法》第15條第1項第1款、第2項"}, {"id": "q44", "no": 44, "sec": 6, "secName": "七、時程、規模與協議合建", "t": "核對事業計畫重建區段土地面積規模及對應獎勵比率", "l": "《都市更新建築容積獎勵辦法》第15條第1項第2款、第3款"}, {"id": "q45", "no": 45, "sec": 6, "secName": "七、時程、規模與協議合建", "t": "確認規模獎勵累計規則", "l": "《都市更新建築容積獎勵辦法》第15條第3項"}, {"id": "q46", "no": 46, "sec": 6, "secName": "七、時程、規模與協議合建", "t": "確認協議合建獎勵資格", "l": "《都市更新建築容積獎勵辦法》第16條；《都市更新條例》第43條第1項但書"}, {"id": "q47", "no": 47, "sec": 6, "secName": "七、時程、規模與協議合建", "t": "完成報核前總複核", "l": "《都市更新條例》第36條第1項、第65條第1項、第2項、第5項、第6項"}];
+  var META=['sname','sid','sbase','sorig','stopic','sdate'];
+  var data=load();
+
+  function load(){ try{ return JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ return {}; } }
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(data)); }catch(e){} }
+  function val(id,f){ return (data[id]&&data[id][f])||''; }
+  function set(id,f,v){ if(!data[id]) data[id]={}; data[id][f]=v; save(); }
+
+  META.forEach(function(k){ var el=document.getElementById(k); if(!el) return; el.value=data['_'+k]||'';
+    el.addEventListener('input',function(){ data['_'+k]=el.value; save(); }); });
+
+  document.querySelectorAll('[data-id]').forEach(function(el){
+    var id=el.dataset.id, f=el.dataset.f;
+    if(f==='done'){ el.checked = val(id,'done')==='1'; }
+    else { el.value = val(id,f); if(f==='res') el.setAttribute('data-v',el.value); }
+    el.addEventListener(el.tagName==='SELECT'||el.type==='checkbox'?'change':'input',function(){
+      if(f==='done'){ set(id,'done',el.checked?'1':'0'); }
+      else { set(id,f,el.value); if(f==='res') el.setAttribute('data-v',el.value); }
+      refresh();
+    });
+  });
+
+  function refresh(){
+    var done=0,ver=0,bad=0;
+    ITEMS.forEach(function(it){
+      var d=data[it.id]||{};
+      if(d.done==='1') done++;
+      if(d.res && d.res!=='') ver++;
+      if(d.res==='有誤') bad++;
+      var card=document.getElementById(it.id);
+      if(card) card.classList.toggle('done', d.done==='1');
+    });
+    document.getElementById('n2').textContent=done;
+    document.getElementById('n3').textContent=ver;
+    document.getElementById('n4').textContent=bad;
+    document.getElementById('pbar').style.width=(ITEMS.length?Math.round(done/ITEMS.length*100):0)+'%';
+  }
+  refresh();
+
+  document.querySelectorAll('.sbtn').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('.sbtn').forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on');
+      var s=b.dataset.sec;
+      document.querySelectorAll('.item').forEach(function(c){
+        c.style.display=(s==='all'||c.dataset.sec===s)?'':'none';
+      });
+      document.querySelectorAll('h2.sec').forEach(function(h){
+        h.style.display=(s==='all'||h.dataset.sec===s)?'':'none';
+      });
+    });
+  });
+
+  document.getElementById('exp').addEventListener('click',function(){
+    var L=[];
+    L.push('# 都市更新容積獎勵檢核　查證紀錄（事務所教育訓練使用）');
+    L.push('');
+    L.push('- 案件名稱：'+(data._sname||''));
+    L.push('- 更新單元位置／地號：'+(data._sid||''));
+    L.push('- 基準容積：'+(data._sbase||'')+' ㎡　原建築容積：'+(data._sorig||'')+' ㎡');
+    L.push('- 承辦建築師／專案人員：'+(data._stopic||''));
+    L.push('- 內部檢核日期：'+(data._sdate||''));
+    L.push('- 匯出時間：'+new Date().toLocaleString('zh-TW'));
+    var done=0,ver=0,bad=0;
+    ITEMS.forEach(function(it){var d=data[it.id]||{};if(d.done==='1')done++;if(d.res)ver++;if(d.res==='有誤')bad++;});
+    L.push('- 完成檢核 '+done+' / '+ITEMS.length+'　已查證 '+ver+'　發現有誤 '+bad);
+    L.push('');
+    var lastSec=null;
+    ITEMS.forEach(function(it){
+      var d=data[it.id]||{};
+      if(it.secName!==lastSec){ L.push(''); L.push('## '+it.secName); L.push(''); lastSec=it.secName; }
+      L.push('### '+('0'+it.no).slice(-2)+'　'+it.t);
+      L.push('- 檢核：'+(d.done==='1'?'已完成':'未完成'));
+      L.push('- 起草所列依據：'+it.l);
+      L.push('- 查證結果：'+(d.res||'尚未查證'));
+      L.push('- 查到的條號：'+(d.art||''));
+      L.push('- 版本日期：'+(d.ver||''));
+      L.push('- 擬申請額度：'+(d.pct||'')+' %');
+      L.push('- 本案對應與備註：'+(d.note||''));
+      L.push('');
+    });
+    L.push('---');
+    L.push('本紀錄為教育訓練演練成果，不得作為送件文件。');
+    deliver('都更獎勵查證紀錄_'+((data._sname||'案件')+'_'+(data._sdate||''))+'.md', L.join('\n'));
+  });
+
+  var DL=null;
+  try{ if(window.claude&&claude.use){ claude.use('downloads').then(function(d){DL=d;},function(){}); } }catch(e){}
+  function blobSave(name,text){
+    try{
+      var b=new Blob([text],{type:'text/markdown;charset=utf-8'});
+      var a=document.createElement('a');
+      a.href=URL.createObjectURL(b); a.download=name; a.click();
+      setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+    }catch(e){ alert('此環境無法直接下載，請改用「列印／存成 PDF」。'); }
+  }
+  function deliver(name,text){
+    if(DL&&DL.save){
+      try{ DL.save({filename:name,data:text}).then(null,function(){blobSave(name,text);}); return; }catch(e){}
+    }
+    blobSave(name,text);
+  }
+
+  document.getElementById('prt').addEventListener('click',function(){ window.print(); });
+  document.getElementById('clr').addEventListener('click',function(){
+    if(!confirm('確定清除這台裝置上的全部填答？此動作無法復原，建議先匯出。')) return;
+    try{ localStorage.removeItem(KEY); }catch(e){}
+    location.reload();
+  });
+})();
+</script>
+</body>
+</html>
