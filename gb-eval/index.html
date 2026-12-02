@@ -30,6 +30,10 @@ body{
 header{background:var(--green);color:#fff;padding:22px 14px 18px;padding-top:calc(22px + env(safe-area-inset-top))}
 header .inner{max-width:880px;margin:0 auto}
 header .org{font-size:14px;opacity:.85;letter-spacing:.08em;margin-bottom:6px}
+header .org a.hub{color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:3px 12px;margin-left:10px;font-size:13px;letter-spacing:.04em;white-space:nowrap;display:inline-block}
+header .org a.hub:hover{background:rgba(255,255,255,.16)}
+footer a.hub{display:inline-block;margin-top:16px;color:var(--green);text-decoration:none;border:1px solid currentColor;border-radius:999px;padding:7px 18px;font-size:14px;letter-spacing:.04em}
+footer a.hub:hover{background:rgba(31,77,61,.08)}
 header h1{margin:0;font-size:25px;font-weight:700;letter-spacing:.02em}
 header p{margin:6px 0 0;font-size:15px;opacity:.9}
 
@@ -146,7 +150,7 @@ footer{text-align:center;font-size:13.5px;color:var(--mute);padding:26px 14px 36
 
 <header>
   <div class="inner">
-    <div class="org">中國科技大學　規劃與設計學院</div>
+    <div class="org">中國科技大學　規劃與設計學院<a class="hub" href="https://tangch-tw.github.io/arch-ai-hub/">← AI 教學工具入口</a></div>
     <h1>綠建築前期評估系統</h1>
     <p>依基地條件判定適用手冊、目標等級與指標優先序</p>
   </div>
@@ -161,7 +165,8 @@ footer{text-align:center;font-size:13.5px;color:var(--mute);padding:26px 14px 36
     本系統為前期規劃參考，不具評定效力，亦非簽證依據。<br>
     實際等級以評定專業機構審查結果為準。<br>
     指標配分、計分公式與等級界線依現行適用版本：基本型與住宿類 2023 年版，廠房類與社區類 2025 年版。<br>
-    <span id="dbinfo"></span>
+    <span id="dbinfo"></span><br>
+    <a class="hub" href="https://tangch-tw.github.io/arch-ai-hub/">← 回到 AI 教學工具入口</a>
   </footer>
 </div>
 
