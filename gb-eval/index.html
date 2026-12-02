@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>綠建築前期評估系統</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4d3d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="綠建築評估">
+<meta name="description" content="中國科技大學規劃與設計學院　綠建築前期評估系統　依基地條件判定適用手冊、目標等級與指標優先序">
+<style>
+:root{
+  --green:#1f4d3d; --green-d:#143428; --green-l:#2d6b54; --green-pale:#e8f0ec;
+  --orange:#d97706; --orange-pale:#fef3e2;
+  --red:#b91c1c; --red-pale:#fde8e8;
+  --yellow:#a16207; --yellow-pale:#fef9e7;
+  --ink:#1a1a1a; --mute:#5a6460; --line:#d8dedb; --bg:#f4f6f5; --card:#fff;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"微軟正黑體","Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;
+  background:var(--bg); color:var(--ink); font-size:17px; line-height:1.75;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.wrap{max-width:880px;margin:0 auto;padding:0 14px 60px}
+
+/* header */
+header{background:var(--green);color:#fff;padding:22px 14px 18px;padding-top:calc(22px + env(safe-area-inset-top))}
+header .inner{max-width:880px;margin:0 auto}
+header .org{font-size:14px;opacity:.85;letter-spacing:.08em;margin-bottom:6px}
+header h1{margin:0;font-size:25px;font-weight:700;letter-spacing:.02em}
+header p{margin:6px 0 0;font-size:15px;opacity:.9}
+
+/* progress */
+.bar{background:var(--green-d);height:5px}
+.bar i{display:block;height:100%;background:#8fd3b6;width:0;transition:width .3s}
+
+/* steps nav */
+.steps{display:flex;gap:6px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
+.steps::-webkit-scrollbar{display:none}
+.steps button{
+  flex:0 0 auto;border:1px solid var(--line);background:#fff;color:var(--mute);
+  border-radius:999px;padding:5px 13px;font-size:14px;font-family:inherit;cursor:pointer;
+}
+.steps button.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+.steps button.done{border-color:var(--green-l);color:var(--green)}
+
+/* card */
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:14px 0;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.card h2{margin:0 0 4px;font-size:20px;color:var(--green);font-weight:700}
+.card .sub{margin:0 0 16px;font-size:15px;color:var(--mute)}
+
+/* ask block */
+.ask{margin:0 0 20px;padding:0 0 18px;border-bottom:1px dashed var(--line)}
+.ask:last-of-type{border-bottom:0;padding-bottom:0;margin-bottom:0}
+.ask .q{font-size:16px;font-weight:600;margin-bottom:4px}
+.ask .hint{font-size:14px;color:var(--mute);margin-bottom:9px;line-height:1.6}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{
+  border:1px solid var(--line);border-radius:9px;padding:8px 13px;font-size:15px;cursor:pointer;
+  background:#fff;transition:.12s;user-select:none;
+}
+.opts label:hover{border-color:var(--green-l)}
+.opts input{display:none}
+.opts input:checked + span{color:#fff}
+.opts label:has(input:checked){background:var(--green);border-color:var(--green)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.fld{flex:1 1 150px}
+.fld label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+input[type=number],input[type=date],input[type=text],select{
+  width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;
+  font-size:16px;font-family:inherit;background:#fff;color:var(--ink);
+}
+input:focus,select:focus{outline:2px solid var(--green-l);outline-offset:-1px}
+
+/* buttons */
+.nav{display:flex;gap:10px;margin-top:20px}
+.btn{
+  border:0;border-radius:9px;padding:12px 22px;font-size:16px;font-family:inherit;
+  font-weight:600;cursor:pointer;background:var(--green);color:#fff;
+}
+.btn:hover{background:var(--green-l)}
+.btn.ghost{background:#fff;color:var(--green);border:1px solid var(--green)}
+.btn.orange{background:var(--orange)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.sm{padding:7px 14px;font-size:14px}
+
+/* result */
+.res h3{font-size:17px;color:var(--green);margin:22px 0 8px;padding-left:10px;border-left:4px solid var(--green)}
+.res h3:first-child{margin-top:0}
+.kv{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #eef1f0;font-size:15px;flex-wrap:wrap}
+.kv b{flex:0 0 150px;font-weight:600;color:var(--mute)}
+.kv span{flex:1 1 200px}
+.note{border-radius:9px;padding:12px 14px;font-size:15px;margin:12px 0;line-height:1.7}
+.note.g{background:var(--green-pale);border-left:4px solid var(--green)}
+.note.o{background:var(--orange-pale);border-left:4px solid var(--orange)}
+.note.r{background:var(--red-pale);border-left:4px solid var(--red)}
+.note.y{background:var(--yellow-pale);border-left:4px solid var(--yellow)}
+.note b{display:block;margin-bottom:3px}
+
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:10px 0}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--green-pale);color:var(--green-d);font-weight:700}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.scroll table{min-width:560px}
+
+.tag{display:inline-block;border-radius:5px;padding:1px 8px;font-size:13px;font-weight:700;white-space:nowrap}
+.t-must{background:var(--red);color:#fff}
+.t-key{background:var(--orange);color:#fff}
+.t-rec{background:var(--green-l);color:#fff}
+.t-opt{background:#8a938f;color:#fff}
+.t-na{background:#c9d0cd;color:#444}
+
+.calc{background:#f8faf9;border:1px solid var(--line);border-left:4px solid var(--green-l);border-radius:8px;
+  padding:11px 13px;font-size:14.5px;margin:9px 0;font-variant-numeric:tabular-nums}
+.calc div{padding:2px 0}
+.calc .eq{color:var(--mute)}
+.calc .out{font-weight:700;color:var(--green-d);border-top:1px solid var(--line);margin-top:5px;padding-top:5px}
+
+textarea{width:100%;min-height:230px;padding:12px;border:1px solid var(--line);border-radius:9px;
+  font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:13px;line-height:1.65;resize:vertical;background:#fcfdfd}
+
+details{border:1px solid var(--line);border-radius:9px;padding:11px 13px;margin:10px 0;background:#fff}
+summary{cursor:pointer;font-weight:600;font-size:15px;color:var(--green)}
+details[open] summary{margin-bottom:9px}
+
+footer{text-align:center;font-size:13.5px;color:var(--mute);padding:26px 14px 36px;line-height:1.8}
+.hide{display:none}
+@media(max-width:560px){
+  body{font-size:16px}
+  header h1{font-size:21px}
+  .kv b{flex:0 0 100%}
+  .card{padding:15px}
+}
+@media print{
+  header,.steps,.nav,.bar,.no-print{display:none}
+  body{background:#fff;font-size:12pt}
+  .card{border:0;box-shadow:none;padding:0}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="inner">
+    <div class="org">中國科技大學　規劃與設計學院</div>
+    <h1>綠建築前期評估系統</h1>
+    <p>依基地條件判定適用手冊、目標等級與指標優先序</p>
+  </div>
+</header>
+<div class="bar"><i id="pbar"></i></div>
+
+<div class="wrap">
+  <div class="steps" id="stepnav"></div>
+  <div id="app"></div>
+
+  <footer>
+    本系統為前期規劃參考，不具評定效力，亦非簽證依據。<br>
+    實際等級以評定專業機構審查結果為準。<br>
+    指標配分、計分公式與等級界線依現行適用版本：基本型與住宿類 2023 年版，廠房類與社區類 2025 年版。<br>
+    <span id="dbinfo"></span>
+  </footer>
+</div>
+
+<script>
+/* ===================================================================
+   綠建築前期評估系統
+   中國科技大學 規劃與設計學院
+   -------------------------------------------------------------------
+   【維護說明】
+   要擴充知識庫，只需要改下面兩個區塊，其餘程式碼不必動：
+
+   (1) CASES  ── 實際審查案例庫
+       每筆一個物件，欄位說明見該區塊開頭註解。
+       取得新的審查報告後，照格式往陣列末端加即可。
+
+   (2) RULES  ── 法規與手冊常數
+       配分、等級界線、容積獎勵額度、地方自治條例門檻。
+       手冊或法規改版時改這裡。
+   =================================================================== */
+
+/* ---------- (2) RULES：法規與手冊常數 ---------- */
+const RULES = {
+  manualVer: "BC·RS 2023｜GF·EC 2025｜2026年版對照｜BERS 2024｜LEBR 2025",
+  // 2023年版 EEWH-BC 表1.4 配分
+  scoreBC: {
+    bio:{n:"生物多樣性",cap:9,base:1.5,cat:"生態"},
+    green:{n:"綠化量",cap:9,base:1.5,cat:"生態"},
+    water:{n:"基地保水",cap:9,base:1.5,cat:"生態"},
+    energy:{n:"日常節能",cap:32,base:0,cat:"節能",sub:"分項評估法：外殼9＋空調16＋照明7；或建築能效評估法：上限32"},
+    co2:{n:"CO2減量",cap:8,base:1.5,cat:"減廢"},
+    waste:{n:"廢棄物減量",cap:8,base:1.5,cat:"減廢"},
+    indoor:{n:"室內環境",cap:12,base:1.5,cat:"健康"},
+    wres:{n:"水資源",cap:8,base:1.5,cat:"健康"},
+    sewage:{n:"污水垃圾改善",cap:5,base:1.5,cat:"健康"}
+  },
+  // 2023年版 表1.5 日常節能計分公式
+  energyFormula: {
+    BC:{
+      split:[["外殼節能 EEV","基準 0.20","RS41＝11.25×(EEV−0.2)","0.0＜RS41≦9.0"],
+             ["空調節能 EAC","基準 0.8","RS42＝53.3×(0.8−EAC)","0.0＜RS42≦16.0"],
+             ["照明節能 EL","基準 0.8","RS43＝23.3×(0.8−EL)","0.0＜RS43≦7.0"]],
+      bers:"RS4＝32.0×(SCORE_EE−50.0)/40.0，且 0.0＜RS4≦32.0",
+      cap:32
+    },
+    RS_detached:{
+      split:[["外殼節能 EEV","基準查表","RS41＝20.0×EEV","0.0＜RS41≦10.0"],
+             ["空調節能 EAC","基準 0.90","RS42＝17.2×(0.9−EAC)","0.0≦RS42≦5.0"],
+             ["照明節能 EL","基準 0.90","RS43＝12.0×(0.9−EL)","0.0≦RS43≦6.0"],
+             ["熱水設備","能源效率分級標示","依能效等級查表","0.0＜RS44≦6.0"],
+             ["爐台設備","能源效率分級標示","依能效等級查表","0.0＜RS45≦6.0"]],
+      bers:"RS4＝33.0×(SCORE_EE−50.0)/40.0，且 0.0＜RS4≦33.0",
+      cap:33
+    },
+    RS_apartment:{
+      split:[["外殼節能 EEV","基準查表","RS41＝10.0×EEV","0.0＜RS41≦5.0"],
+             ["空調節能 EAC","基準 0.90","RS42＝13.8×(0.9−EAC)","0.0≦RS42≦4.0"],
+             ["照明節能 EL","基準 0.90","RS43＝8.0×(0.9−EL)","0.0≦RS43≦4.0"],
+             ["熱水設備","能源效率分級標示","依能效等級查表","0.0＜RS44≦6.0"],
+             ["爐台設備","能源效率分級標示","依能效等級查表","0.0＜RS45≦6.0"],
+             ["地下停車場送排風機","依採用系統","系統得分","0.0＜RS46≦4.0"],
+             ["電梯","依採用系統","系統得分","0.0＜RS47≦4.0"]],
+      bers:"RS4＝33.0×(SCORE_EE−50.0)/40.0，且 0.0＜RS4≦33.0",
+      cap:33
+    }
+  },
+  // 2023年版 EEWH-RS 表1.4 配分（日常節能分透天住宅與非透天集合住宅兩套）
+  scoreRS: {
+    bio:{n:"生物多樣性",cap:9,base:1.5,cat:"生態"},
+    green:{n:"綠化量",cap:9,base:1.5,cat:"生態"},
+    water:{n:"基地保水",cap:9,base:1.5,cat:"生態"},
+    energy:{n:"日常節能",cap:33,base:0,cat:"節能",sub:"透天住宅：外殼10＋空調5＋照明6＋熱水6＋爐台6；非透天集合住宅：外殼5＋空調4＋照明4＋熱水6＋爐台6＋地下停車場送排風機4＋電梯4"},
+    co2:{n:"CO2減量",cap:8,base:1.5,cat:"減廢"},
+    waste:{n:"廢棄物減量",cap:7,base:1.5,cat:"減廢"},
+    indoor:{n:"室內環境",cap:12,base:1.5,cat:"健康"},
+    wres:{n:"水資源",cap:8,base:1.5,cat:"健康"},
+    sewage:{n:"污水垃圾改善",cap:5,base:1.5,cat:"健康"}
+  },
+  // 2019年版 表1.6 等級界線
+  grade: {
+    full:   {合格級:[20,37],銅級:[37,45],銀級:[45,53],黃金級:[53,64],鑽石級:[64,null]},
+    nobio:  {合格級:[18,34],銅級:[34,41],銀級:[41,48],黃金級:[48,58],鑽石級:[58,null]}
+  },
+  order:["合格級","銅級","銀級","黃金級","鑽石級"],
+  // 2019年版 EEWH-GF 表1.5 等級界線（總得分 Ts）
+  /* 2025年版 EEWH-GF 表1.6 評估架構與計分權重。總得分 Ts＝ΣRi×Wi 分四範疇加總，再加創新加分 E */
+  scoreGF:[
+    ["生態","Eco1 綠化量",10,10],
+    ["生態","Eco2 基地保水",7,7],
+    ["節能","En1 建築外殼節能 EEV（逐項節能評估法）",18,9],
+    ["節能","En2 空調節能 EAC（逐項節能評估法）",9,18],
+    ["節能","En3 照明節能 EL（逐項節能評估法）",8,8],
+    ["節能","En4 動態能源解析（能源成本評估法，與 En1 至 En3 擇一）",35,35],
+    ["節能","En5 空調系統測試平衡 TAB（義務規定，無得分）",0,0],
+    ["節能","En6 綠色交通",3,3],
+    ["節能","En7 再生能源",4,4],
+    ["減廢","W1 CO2 減量",5,5],
+    ["減廢","W2 營建廢棄物減量",5,5],
+    ["減廢","W3 水資源",5,5],
+    ["減廢","W4 生活污水及垃圾",3,3],
+    ["健康","H1 室內空氣品質管理",3,3],
+    ["健康","H2 音環境",5,5],
+    ["健康","H3 光環境",5,5],
+    ["健康","H4 通風換氣",5,5],
+    ["健康","H5 室內裝修",5,5]
+  ],
+  gfNote:"EEWH-GF 的計分邏輯與基本型、住宿類不同。BC 與 RS 是各指標直接算出系統得分再相加；GF 則先算各指標的得分率 Ri，再乘以權重 Wi，分別加總為生態 A、節能 B、減廢 C、健康 D 四個範疇得分，最後與創新加分 E 相加為總得分 Ts＝A＋B＋C＋D＋E。",
+  gfGate:"手冊載明日常節能指標為必要門檻指標，任何案件均不得放棄其評估；空調系統性能查核為二項必要門檻指標之一。逐項節能評估法與能源成本評估法只能任選一法計算，不得並計。",
+  gfType:"全廠扣除室內停車場面積後之室內面積百分之五十以上為中央空調者，視為中央空調型廠房，其他則屬非中央空調型廠房。兩型的外殼與空調權重互換，且中央空調型的分級門檻整組比非中央空調型高出 10 分。",
+  gradeGF:{
+    nonctr:{合格級:[27,40],銅級:[40,48],銀級:[48,56],黃金級:[56,68],鑽石級:[68,null]},
+    ctr:   {合格級:[37,50],銅級:[50,58],銀級:[58,66],黃金級:[66,78],鑽石級:[78,null]}
+  },
+  // 都市更新建築容積獎勵辦法第10條（114.1.13修正）
+  bonusUR:{鑽石級:10,黃金級:8,銀級:6,銅級:4,合格級:2},
+  // 六都地方規定（詳見各 why 字串所載法源與條次）
+  cityName:{taipei:"臺北市",ntpc:"新北市",tyn:"桃園市",tcg:"臺中市",tnn:"臺南市",khh:"高雄市",other:"其他縣市"},
+  // 生物多樣性適用類組（2019年版 EEWH-BC 2-1.2節）
+  /* 2023年版 表1.7 日常節能指標導入建築能效評估的適用對象及預定時程
+     pub／pri 為公有／民間新建建築之預定納入時程（民國年.月.日）
+     conf 為目前查得之評定機構公告確認狀態：true 表已有公告，false 表尚未查得 */
+  /* 2026年版（自民國119年7月1日起實施）六大指標：配分、計分公式、等級界線 */
+  v2026:{
+    score:{
+      BC:{bio:14, water:9, ee:34, lec:18, indoor:15, wres:10},
+      RS:{bio:14, water:9, ee:30, lec:17, indoor:18, wres:12}
+    },
+    name:{bio:"生物多樣性（原生物多樣性＋綠化量）", water:"基地保水", ee:"建築能效（原日常節能）", lec:"低蘊含碳（原CO2減量＋廢棄物減量）", indoor:"室內環境", wres:"水資源"},
+    formula:{
+      BC:{bio:"RS1＝UM×10.6×((TCO2−TCO2c)/TCO2c)＋1.5＋ΣBDi；0.0≦RS1≦14.0",
+          water:"RS2＝4.0×R2＋1.5；0.0≦RS2≦9.0",
+          ee:"RS3＝0.68×(SCORE_EE−50.0)；0.0≦RS3≦34.0",
+          lec:"RS4＝0.45×CFR；0.0≦RS4≦18.0",
+          indoor:"RS5＝18.67×R5＋1.5；0.0≦RS5≦15.0",
+          wres:"RS6＝2.50×R6＋1.5；0.0≦RS6≦10.0"},
+      RS:{bio:"RS1＝UM×10.6×((TCO2−TCO2c)/TCO2c)＋1.5＋ΣBDi；0.0≦RS1≦14.0",
+          water:"RS2＝4.0×R2＋1.5；0.0≦RS2≦9.0",
+          ee:"RS3＝0.6×(SCORE_EE−50.0)；0.0≦RS3≦30.0",
+          lec:"RS4＝0.425×CFR；0.0≦RS4≦17.0",
+          indoor:"RS5＝18.67×R5＋1.5；0.0≦RS5≦18.0",
+          wres:"RS6＝2.50×R6＋1.5；0.0≦RS6≦12.0"}
+    },
+    eeCoef:{BC:0.68, RS:0.6},
+    lecCoef:{BC:0.45, RS:0.425},
+    grade:{
+      BC:{合格級:[null,42], 銅級:[42,50], 銀級:[50,58], 黃金級:[58,71], 鑽石級:[71,null]},
+      RS:{合格級:[null,50], 銅級:[50,58], 銀級:[58,66], 黃金級:[66,79], 鑽石級:[79,null]}
+    },
+    gate:"必要門檻指標仍為建築能效指標與水資源指標兩項，其餘四項無合格與否之認定。水資源指標的合格門檻由 1.5 分提升為 3.5 分，因原污水垃圾指標之污水設施查核項目（2 分）移入本指標。",
+    nobio:"2026 年版不再設免評估生物多樣性之調降尺度。綠化量併入生物多樣性後每案均須計算綠化基本計分，現行制度下小基地靠免評估把銀級門檻降低的路徑已不存在。生態加減計分九項中，第八項鄰地光侵擾與誘殺生物防制、第九項夜行鳥類干擾防制為必要檢討之減分項目。",
+    shift:"手冊以民國 108 至 112 年間 250 件 EEWH-BC 與 145 件 EEWH-RS 案例解析，新制平均總得分分別提升 5 分與 13 分，故同步提高分級基準。兩冊尺度相差 8 分。同一棟設計在新舊制下的落點原則上不變，但以舊制分數推估新制等級必定失準。"
+  },
+  /* BERS 2024年版 表3.4／表5.7／表5.9：能效等級與 SCORE_EE 的對應，八等級共用同一組界線 */
+  eeGrade:[
+    {g:"1+ 級（近零碳建築）", lo:90, hi:100},
+    {g:"1 級", lo:80, hi:90},
+    {g:"2 級", lo:70, hi:80},
+    {g:"3 級", lo:60, hi:70},
+    {g:"4 級", lo:50, hi:60},
+    {g:"5 級", lo:40, hi:50},
+    {g:"6 級", lo:20, hi:40},
+    {g:"7 級", lo:0, hi:20}
+  ],
+  /* 建築能效評估法的次系統適用（BERS 2024年版 表2.1 註3；EEWH-RS 2023年版 第2-4.4節） */
+  bersSys:{
+    rsHouse:"EEWH-RS 標章的日常節能採建築能效評估法時，住宅與集合住宅類依 EEWH-RS 手冊附錄一之住宅能效評估系統 R-BERS 執行；其他住宿類建築依 EEWH-BERS 手冊之新建建築能效評估系統 BERSn 執行。",
+    label:"建築能效標示本身則另有分工：低於海拔 800 公尺地區之 H-2 透天住宅與公有社會住宅適用 R-BERSn；民間新建非透天集合住宅適用 RP-BERSn，只評估共用部分的空調、照明、電梯、水塔揚水泵、地下停車場送排風機五項，不評住宅單位部分，亦可自願改採 R-BERSn。",
+    bc:"非住宅建築依 EEWH-BERS 手冊之 BERSn 執行，以耗電密度指標 EUI* 為尺度。住宅則以碳排密度指標 CEI* 為尺度，兩者不同。",
+    alt:"建築能效評估法僅適用於低於海拔 800 公尺之地區。海拔 800 公尺以上地區的住宿類建築只能採分項評估法，無法改採建築能效評估法。"
+  },
+  bersPhase:{
+    G1:{cat:"辦公、服務類（G-1 金融證券）",pub:"112.7.1",pri:"113.7.1",confPub:true,confPri:false},
+    G2:{cat:"辦公、服務類（G-2 辦公場所）",pub:"112.7.1",pri:"113.7.1",confPub:true,confPri:false},
+    A1:{cat:"公共集會類（A-1 集會表演）",pub:"113.7.1",pri:"113.7.1",confPub:true,confPri:false},
+    B2:{cat:"商業類（B-2 商場百貨）",pub:"113.7.1",pri:"113.7.1",confPub:true,confPri:false},
+    B4:{cat:"商業類（B-4 旅館）",pub:"113.7.1",pri:"113.7.1",confPub:true,confPri:false},
+    D2:{cat:"休閒、文教類（D-2 文教設施）",pub:"113.7.1",pri:"114.7.1",confPub:true,confPri:false},
+    F1:{cat:"衛生、福利、更生類（F-1 醫療照護）",pub:"114.7.1",pri:"114.7.1",confPub:true,confPri:false},
+    H:{cat:"住宿類（H-1 宿舍安養、H-2 住宅）",pub:"114.7.1",pri:"114.7.1",confPub:true,confPri:false}
+  },
+  bersOther:"其他建築類組。2023 年版手冊表 1.7 列為 115 年 7 月 1 日「另訂之」，惟內政部 114 年 6 月 12 日台內建研字第 1147638396 號函「公有建築工程全生命週期節能減碳作業指引」將其他建築類組列為 119 年 7 月 1 日，兩者時程不一致，須以函頒為準。",
+  bersGrade:"手冊表 1.7 註三：自 112 年 7 月 1 日起至 114 年底止為第一階段，能效等級須達 2 級以上；自 115 年起為第二階段，須達 1 級或近零碳建築（1+ 級）。該註之目標句寫的是公有新建建築物，要求句寫的是「表 1.7 所示 6 類 12 組需導入建築能效評估之綠建築標章建築物」，文義上未將民間案件排除，手冊本身未寫明第二階段是否及於民間。",
+  bioTypes:["H","A1","D2","B4","SCHOOL","G2"],
+  bioArea:10000
+};
+
+/* ---------- (1) CASES：實際審查案例庫 ----------
+   欄位：
+     name  案件名稱
+     type  建築類型（學校／辦公廳／大型空間／旅館餐飲／住宿類／其他）
+     idx   檢討之指標代碼陣列，取值：green保水 water保水 ... 見 RULES.scoreBC 的 key
+     g     取得等級
+     rs    分級評估總得分（無資料填 null）
+     nobio 是否採免評估生物多樣性界線（true／false／null未知）
+     ver   適用手冊版本
+     src   資料來源
+   新增時直接往陣列末端加物件即可。
+--------------------------------------------------- */
+const KH = "高雄市工務局新工處綠建築推動之應用分析（105年6月）";
+const C = (name,type,idx,g)=>({name,type,idx,g,rs:null,nobio:null,ver:"2012／2015年版",src:KH});
+const CASES = [
+  C("六龜高中教師及學生宿舍新建工程","學校",["green","water","energy","wres"],"合格級"),
+  C("健康醫療服務園區行政中心（地上9層）","辦公廳",["green","water","energy","wres","sewage"],"銅級"),
+  C("甲仙國小校舍新建工程","學校",["green","water","energy","wres"],"合格級"),
+  C("彌陀國中校舍新建工程","學校",["green","water","energy","wres"],"合格級"),
+  C("健康醫療服務園區行政中心（地上10層）","辦公廳",["green","water","energy","co2","waste","indoor","wres","sewage"],"銀級"),
+  C("大寮國中校舍興建第一期工程","學校",["green","water","energy","waste","indoor","wres"],"銅級"),
+  C("內門國小校舍新建工程","學校",["green","water","energy","wres","sewage"],"合格級"),
+  C("仁武高中圖書資訊大樓新建工程","學校",["green","water","energy","wres","sewage"],"合格級"),
+  C("高雄世界貿易展覽會議中心統包工程","大型空間",["green","water","energy","co2","indoor","wres","sewage"],"銅級"),
+  C("鳳翔國中校舍新建工程","學校",["green","water","energy","wres"],"銅級"),
+  C("警察局左營分局聯合辦公大樓","辦公廳",["green","water","energy","wres"],"合格級"),
+  C("路竹高中多功能體育館新建工程","大型空間",["green","water","energy","wres"],"合格級"),
+  C("前鎮國中第三期校舍改建暨圖書館","學校",["green","water","energy","wres"],"合格級"),
+  C("大寮區老人文康活動中心新建工程","大型空間",["energy","indoor","wres","sewage"],"合格級"),
+  C("大樹區溪埔國中校舍新建工程","學校",["green","water","energy","waste","indoor","wres","sewage"],"銅級"),
+  C("大樹鄉水寮國小校舍新建工程","學校",["green","water","energy","wres"],"合格級"),
+  C("高雄市立圖書館總館新建工程","大型空間",["green","water","energy","co2","indoor","wres","sewage"],"銀級"),
+  C("梓官國中校舍改建工程","學校",["green","water","energy","wres"],"合格級"),
+  C("三民區正興國小校舍新建工程","學校",["green","water","energy","indoor","wres","sewage"],"銅級"),
+  C("鳳山區文華國小活動中心新建工程","大型空間",["green","water","energy","wres"],"合格級"),
+  C("圖書館大寮中庄分館新建工程","大型空間",["green","water","energy","co2","waste","indoor","wres","sewage"],"銅級"),
+  C("鳳山行政中心新建大樓工程","辦公廳",["water","energy","wres","sewage"],"合格級"),
+  C("岡山區壽天國小多功能運動場","大型空間",["green","water","energy","wres"],"合格級"),
+  C("嘉興國小校舍改建工程","學校",["green","water","energy","wres"],"合格級"),
+  C("三民區河堤國小第一期校舍新建工程","學校",["green","water","energy","wres","sewage"],"銅級"),
+  C("鳳山行政中心新建大樓工程（另一筆）","辦公廳",["water","energy","wres","sewage"],"銅級"),
+  C("那瑪夏區公所暨戶政事務所辦公廳舍","辦公廳",["green","water","energy","wres"],"合格級"),
+  C("警察局六龜分局廳舍重建工程","辦公廳",["green","water","energy","wres","sewage"],"合格級"),
+  C("高雄世界貿易展覽會議中心（102年）","大型空間",["green","water","energy","co2","indoor","wres","sewage"],"銀級"),
+  C("旗津生命紀念館新建工程","大型空間",["green","water","energy","co2","waste","wres","sewage"],"銅級"),
+  C("大洲國中校舍改建工程","學校",["green","water","energy","wres"],"合格級"),
+  C("鼓山區中山九如國小遷併校校舍","學校",["green","water","energy","waste","wres","sewage"],"合格級"),
+  C("美濃學園教育藝文館","大型空間",["green","energy","wres"],"合格級"),
+  C("大灣國中八卦校區設校第一期工程","學校",["green","water","energy","wres","sewage"],"合格級"),
+  C("大寮區潮寮國小校舍新建工程","學校",["green","water","energy","wres"],"合格級"),
+  C("左營區文中22國中第一期校舍","學校",["green","water","energy","wres"],"合格級"),
+  C("鼎金國中校舍改建第一期工程","學校",["green","water","energy","wres"],"合格級"),
+  C("燕巢動物保護關愛園區（開放區）","大型空間",["green","water","energy","wres"],"合格級"),
+  C("三民區河堤國小第二期校舍新建工程","學校",["green","water","energy","waste","wres","sewage"],"合格級"),
+  C("苓雅國中第二期校舍改建工程","學校",["green","water","energy","waste","wres"],"合格級"),
+  C("燕巢動物保護關愛園區（行政區）","大型空間",["water","energy","wres"],"合格級"),
+  C("林園區金潭國小校舍改建工程","學校",["water","energy","wres"],"合格級"),
+  C("大寮國中校舍改建第二期工程","學校",["green","water","energy","wres"],"合格級"),
+  C("海洋文化及流行音樂中心（13-15號碼頭）","旅館餐飲",["green","water","energy","co2","waste","indoor","wres","sewage"],"黃金級"),
+  C("鳳山國中專科大樓新建工程","學校",["green","water","energy","indoor","wres","sewage"],"合格級"),
+  C("前鎮區瑞豐國小創新樓巧思樓","學校",["green","water","energy","wres"],"合格級"),
+  C("海洋文化及流行音樂中心（苓雅展示中心）","大型空間",["green","water","energy","co2","waste","indoor","wres","sewage"],"黃金級"),
+  C("海洋文化及流行音樂中心（鹽埕大成段）","大型空間",["green","water","energy","co2","waste","indoor","wres","sewage"],"黃金級"),
+  C("潮寮國中校舍新建工程","學校",["green","water","energy","wres"],"合格級"),
+  // 臺北市都市更新事業計畫書之綠建築規劃設計說明
+  {name:"臺北市大安區仁愛段二小段687地號都更案",type:"辦公廳",idx:["green","water","energy","co2","waste","indoor","wres","sewage"],g:"黃金級",rs:52.46,nobio:true,ver:"2015年版",src:"臺北市都市更新事業計畫書"},
+  {name:"璞真建設中山北路集合住宅新建工程",type:"住宿類",idx:["green","water","energy","co2","waste","indoor","wres","sewage"],g:"黃金級",rs:48.30,nobio:true,ver:"2012年版",src:"臺北市都市更新事業計畫書"},
+  {name:"臺北市某辦公大樓都更案（地下4層地上20層）",type:"辦公廳",idx:["green","water","energy","co2","waste","wres","sewage"],g:"黃金級",rs:49.17,nobio:true,ver:"2015年版",src:"臺北市都市更新事業計畫書附錄8"},
+  // 手冊所附實例
+  {name:"台南市某國小工程（手冊實例）",type:"學校",idx:["bio","green","water","energy","co2","waste","indoor","wres","sewage"],g:"黃金級",rs:60.97,nobio:false,ver:"2019年版",src:"2019年版 EEWH-BC 表1.7"}
+];
+
+/* ---------- 教學範例案件 ---------- */
+/* 新北市都更集合住宅。選這一案的理由：同時觸發施行細則第46條門檻、
+   都市更新建築容積獎勵辦法第10條的起算級推高、EEWH-RS 非透天集合住宅配分、
+   建築能效分階段導入的民間住宿類，以及能效評估法的試算，是涵蓋面最廣的一案。 */
+const DEMO = {
+  role:"pro", city:"ntpc", use:"H", rstype:"apartment",
+  area:"7000", bcr:"50", far:"300", gfa:"35000",
+  owner:"pri", bonus:"ur", highrise:"yes", minlocal:"none",
+  permit:"2027-06-01",
+  hvac:"split2", bers:"undecided", greenratio:"28",
+  heavy:[], site:[],
+  assess:"2029-06-01", cooling:"12", alt800:"no", social:"no",
+  zone:"res", floors:"20", height:"65", mixed:"no", scoreee:"72"
+};
+
+/* ---------- 業界範例案件 ---------- */
+/* 臺北市危老重建辦公大樓。與教學範例形成對照：改用 EEWH-BC、臺北市規定寫在自治條例
+   故不觸發第10條、危老走保證金機制、中央空調、且兩個日期分跨119年7月1日前後。 */
+const DEMO2 = {
+  role:"pro", city:"taipei", use:"G2", rstype:"na",
+  area:"2500", bcr:"60", far:"560", gfa:"14000",
+  owner:"pri", bonus:"dr", highrise:"yes", addfar:"0", minlocal:"none",
+  permit:"2028-03-01",
+  hvac:"central", bers:"yes", greenratio:"22",
+  heavy:[], site:[],
+  assess:"2030-09-01", cooling:"180", alt800:"no", social:"no",
+  zone:"com", floors:"18", height:"72", mixed:"no", scoreee:"85"
+};
+
+/* ---------- 題目定義 ---------- */
+const STEPS = [
+ {t:"使用者",s:"先讓系統知道要用哪一套輸出格式",qs:[
+   {k:"role",q:"您的身分是？",h:"學生端會附上計算過程與自行驗算的要求；業界端會輸出目標等級建議書。",
+    type:"radio",o:[["stu","學生（設計課／論文）"],["pro","業界（實際案件）"]]}
+ ]},
+ {t:"基地",s:"決定適用手冊、生物多樣性是否適用、基地保水基準值",qs:[
+   {k:"city",q:"基地所在縣市",h:"地方自治條例的綠建築最低等級規定因縣市而異。目前系統僅內建臺北市，其餘縣市會提示須自行查核。",
+    type:"radio",o:[["taipei","臺北市"],["ntpc","新北市"],["tyn","桃園市"],["tcg","臺中市"],["tnn","臺南市"],["khh","高雄市"],["other","其他縣市"]]},
+   {k:"use",q:"建築類組",h:"H-1／H-2 住宿類適用 EEWH-RS，其配分與基本型不同。",
+    type:"radio",o:[["H","H-1 宿舍安養／H-2 住宅（含集合住宅）"],["G2","G-2 辦公場所"],["G1","G-1 金融證券"],["B4","B-4 旅館"],["B2","B-2 商場百貨"],["D2","D-2 文教設施"],["A1","A-1 集會表演"],["F1","F-1 醫療照護"],["SCHOOL","學校（D-3／D-4／F-2）"],["FACTORY","工廠"],["OTHER","其他類組"]]},
+   {k:"rstype",q:"住宿類的建築型態（僅住宿類需填）",h:"2023 年版 EEWH-RS 的日常節能指標分透天住宅與非透天集合住宅兩套配分，子項組成完全不同。非住宿類案件可略過。",
+    type:"radio",o:[["apartment","非透天集合住宅"],["detached","透天住宅"],["na","非住宿類，略過"]],opt:true},
+   {k:"area",q:"基地面積",h:"滿一公頃（10,000 平方公尺）才可能適用生物多樣性指標。",type:"num",unit:"m²"},
+   {k:"bcr",q:"法定建蔽率",h:"用來計算基地保水基準值 λc＝0.5×(1−建蔽率)。",type:"num",unit:"%"},
+   {k:"far",q:"法定容積率",h:"用來試算容積獎勵的樓地板面積。",type:"num",unit:"%"},
+   {k:"gfa",q:"預計總樓地板面積",h:"五千平方公尺以上在臺北市須設置雨水貯留或生活雜排水回收系統；一萬平方公尺以上為建築技術規則之適用門檻。",type:"num",unit:"m²",opt:true}
+ ]},
+ {t:"制度",s:"決定法規最低等級與容積獎勵起算級",qs:[
+   {k:"owner",q:"公有或非公有建築物",type:"radio",o:[["pub","公有新建建築物"],["pri","非公有新建建築物"]]},
+   {k:"cost",q:"工程總造價（公有案填寫）",h:"臺北市：三千萬以上須合格級以上，五千萬以上須銅級以上。",type:"num",unit:"萬元",opt:true},
+   {k:"bonus",q:"容積獎勵法源",h:"這一題決定整個評估的動機與目標等級。",
+    type:"radio",o:[["ur","都市更新"],["dr","危老重建"],["none","未申請容積獎勵"]]},
+   {k:"highrise",q:"是否屬建築技術規則規定之高層建築物？",h:"高層建築物指高度達五十公尺或樓層數達十六層以上者。臺北市與臺中市的級距判斷都用到這一項。",
+    type:"radio",o:[["yes","是"],["no","否"]]},
+   {k:"addfar",q:"申請增加之容積（占法定容積百分比）",h:"用來判斷地方自治條例級距。都更與危老所增加者不計入，此欄請填其他來源的增額，無則填 0。",type:"num",unit:"%",opt:true},
+   {k:"addgfa",q:"申請增加之樓地板面積",h:"與上一題擇一判斷，取較嚴者。同樣不計入都更與危老所增加部分。",type:"num",unit:"m²",opt:true},
+   {k:"minlocal",q:"該地都市計畫法施行細則是否另訂綠建築最低等級？",
+    h:"這是前期評估最容易算錯容積的一題。依都市更新建築容積獎勵辦法第10條，若施行細則另訂最低等級，申請等級須高於該規定才給獎勵容積。",
+    type:"radio",o:[["no","無，或尚未查明"],["pass","有，最低合格級"],["bronze","有，最低銅級"],["silver","有，最低銀級"],["gold","有，最低黃金級"]]},
+   {k:"permit",q:"建造執照申請日（預計）",h:"建照申請日與評定申請日均在民國119年7月1日之後者，適用2026年版六大指標。",type:"date",opt:true}
+ ]},
+ {t:"設計現況",s:"決定各指標的取分難易與風險提示",qs:[
+   {k:"hvac",q:"空調型式",h:"日常節能是配分最高的指標，空調型式直接影響取分空間。",
+    type:"radio",o:[["central","中央空調"],["split1","個別空調（一級能效）"],["split2","個別空調（二級能效）"],["split3","個別空調（三級以下或未定）"],["none","無空調設計"]]},
+   {k:"bers",q:"是否規劃併同申請建築能效標示（BERS）？",
+    h:"日常節能可採分項評估法或能效評估法。能效評估法在部分案件可明顯提高得分，是最有效的升級槓桿。",
+    type:"radio",o:[["yes","是，規劃併同申請"],["maybe","尚未決定"],["no","否"]]},
+   {k:"greenratio",q:"預估綠地面積占基地面積比例",h:"綠化量與生物多樣性的取分基礎。手冊建議綠地面積在百分之二十五以上。",type:"num",unit:"%",opt:true},
+   {k:"heavy",q:"是否有大耗水項目？",
+    h:"灑水草坪、景觀水池、游泳池，以及2019年版新增認定的50平方公尺以上盆栽壁掛型綠化或屋頂薄層綠化，均屬之，須以雨水貯集設施彌補。",
+    type:"check",o:[["lawn","灑水草坪"],["pool","景觀水池或游泳池"],["vgreen","50m²以上立體綠化或屋頂薄層綠化"]]},
+   {k:"site",q:"基地特殊條件",h:"影響基地保水手法的選用限制。",
+    type:"check",o:[["slope","山坡地或地盤滑動危險區"],["highwt","地下水位深度小於一公尺"],["reuse","涉及舊建築再利用"]]}
+ ]},
+ {t:"進階",s:"整步可跳過。填了會提高判定精度，不填則系統以文字提醒代替判斷",skippable:true,qs:[
+   {k:"assess",q:"預計評定申請日",h:"依綠建築標章及建築能效標示申請審核認可及使用作業要點第8點，適用版本應依建築執照申請日「或」評定申請日之評估手冊辦理。只填建照日可能判錯版本。",type:"date",opt:true},
+   {k:"cooling",q:"空調主機單機冷卻能力",h:"2023 年版把中央空調認定門檻由 14kW 下修至 10kW。冷卻能力 10kW 以上之非單體機組、變冷媒量熱源系統或箱型機系統即須視同中央空調系統，EAC 的計算路徑完全不同。",type:"num",unit:"kW",opt:true},
+   {k:"alt800",q:"基地海拔是否達 800 公尺以上？",h:"2023 年版 EEWH-RS 第 2-4.4 節：建築能效評估法僅適用於低於海拔 800 公尺之地區。800 公尺以上只能採分項評估法，沒有改採的餘地。",
+    type:"radio",o:[["no","未達 800 公尺"],["yes","達 800 公尺以上"]],opt:true},
+   {k:"social",q:"是否為社會住宅？",h:"決定建築能效標示走哪一套次系統。公有社會住宅適用 R-BERSn（評估八項）；民間非透天集合住宅適用 RP-BERSn（只評共用部分五項）。",
+    type:"radio",o:[["yes","是，公有社會住宅"],["no","否"]],opt:true},
+   {k:"zone",q:"使用分區",h:"專案判斷流程第 3 步與第 4 步都要用到。住宅區、商業區的法定建蔽容積與地方規定不同，且都市計畫書的綠建築規定須逐案查核。",
+    type:"radio",o:[["res","住宅區"],["com","商業區"],["ind","工業區"],["pub","公共設施用地"],["other","其他分區"]],opt:true},
+   {k:"floors",q:"預計地上樓層數",h:"與建築高度擇一判斷高層建築物。臺中市的級距分得比是非題更細。",type:"num",unit:"層",opt:true},
+   {k:"height",q:"預計建築高度",h:"高層建築物指高度達五十公尺或樓層數達十六層以上者。",type:"num",unit:"m",opt:true},
+   {k:"mixed",q:"是否為複合用途開發案？",h:"2023 年版於生物多樣性指標適用範圍新增「複合開發案以主類認定」。複合案須選定樓地板面積最大的類型為主類，並以該主類所屬手冊評估。",
+    type:"radio",o:[["no","否，單一用途"],["yes","是，複合用途"]],opt:true},
+   {k:"scoreee",q:"預估建築能效得分 SCORE_EE",h:"填了系統才能代入本案數字算出日常節能得分與能效等級。須依 EEWH-BERS 手冊計算，本系統不代為推估。不確定可留空。",type:"num",unit:"分",opt:true},
+   {k:"cfr",q:"預估 LEBR 碳排減碳率 CFR",h:"僅 2026 年版案件需要。低蘊含碳指標直接由 CFR 換算，須依低碳建築評估手冊計算。不確定可留空。",type:"num",unit:"%",opt:true}
+ ]}
+];
+
+/* ---------- 狀態 ---------- */
+const D = {heavy:[],site:[]};
+let step = 0;
+const $ = s => document.querySelector(s);
+const esc = t => String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num = v => (v===''||v===undefined||v===null||isNaN(+v)) ? null : +v;
+const fmt = n => n===null?"—":n.toLocaleString('en-US',{maximumFractionDigits:2});
+
+/* ---------- 地方規定：六都 ----------
+   回傳 {legal, why[], autoLocalMin, needsCheck, checkMsg, extra[]}
+   legal        該縣市自治條例或實施辦法所定應取得之最低等級
+   autoLocalMin 屬「都市計畫法施行細則」所訂之最低等級者，會觸發都市更新建築
+                容積獎勵辦法第10條「申請等級應高於該規定」之限制
+   法源修正時改這個函式即可。
+------------------------------------------- */
+function cityRule(D, area, gfa){
+  const c = num(D.cost), af = num(D.addfar), ag = num(D.addgfa);
+  const hi = D.highrise === "yes";
+  const pub = D.owner === "pub";
+  const R = {legal:null, why:[], autoLocalMin:null, needsCheck:false, checkMsg:"", extra:[]};
+  const bonusNote = "依該條但書，申請都市更新或危老容積獎勵所增加之容積或樓地板面積，不計入上開級距認定。上述判斷已假設您填入的增額不含都更與危老部分。";
+
+  switch(D.city){
+
+  case "taipei":
+    if(pub){
+      if(c!==null && c>=5000){ R.legal="銅級"; R.why.push("臺北市綠建築自治條例第4條：公有新建建築物工程總造價五千萬元以上，應取得綠建築分級評估銅級以上標章。"); }
+      else if(c!==null && c>=3000){ R.legal="合格級"; R.why.push("臺北市綠建築自治條例第4條：工程總造價三千萬元以上，應取得合格級以上標章。"); }
+      else R.why.push("工程總造價未填或未達三千萬元，臺北市綠建築自治條例第4條未設要求。");
+    } else {
+      if((af!==null&&af>=30)||(ag!==null&&ag>=2000)){ R.legal="銀級"; R.why.push("臺北市綠建築自治條例第5條：增加之容積達法定容積百分之三十以上，或增加之樓地板面積達二千平方公尺以上者，應取得銀級以上標章。"); }
+      else if((af!==null&&af>=20)||(ag!==null&&ag>=1000)){ R.legal="銅級"; R.why.push("臺北市綠建築自治條例第5條：增加之容積達百分之二十以上未達三十，或增加之樓地板面積達一千平方公尺以上未達二千平方公尺者，應取得銅級以上標章。"); }
+      else { R.legal="合格級"; R.why.push("臺北市綠建築自治條例第5條：屬高層建築物，或增加之容積未達百分之二十，或增加之樓地板面積未達一千平方公尺者，應取得合格級以上標章。"); }
+      R.why.push(bonusNote);
+    }
+    R.needsCheck = true;
+    R.checkMsg = "臺北市綠建築自治條例屬自治條例，並非都市計畫法第85條所定之施行細則，因此本系統未自動帶入施行細則最低等級。該基地所屬都市計畫書或土地使用分區管制規定是否另訂綠建築最低等級，仍須向臺北市都市發展局確認，這會直接影響容積獎勵的起算級。";
+    break;
+
+  case "ntpc": {
+    const hit = (area!==null && area>6000) && (gfa!==null && gfa>30000);
+    if(hit){
+      R.legal="銀級";
+      R.why.push("都市計畫法新北市施行細則第46條：申請基地面積大於六千平方公尺且總樓地板面積大於三萬平方公尺者，應取得候選綠建築證書及候選智慧建築證書，並通過銀級綠建築及銅級智慧建築分級標準以上。");
+      R.autoLocalMin = {g:"銀級", why:"本案基地面積與總樓地板面積均已超過都市計畫法新北市施行細則第46條之門檻，該細則即都市計畫法第85條所定之施行細則，屬都市更新建築容積獎勵辦法第10條所稱另有最低等級規定者。"};
+      R.extra.push({t:"新北市另須取得候選智慧建築證書",m:"第46條同時要求通過銅級智慧建築分級標準以上。智慧建築標章與綠建築標章為兩套獨立制度，請併同納入時程與預算。"});
+    } else {
+      R.why.push("都市計畫法新北市施行細則第46條以基地面積大於六千平方公尺且總樓地板面積大於三萬平方公尺為門檻，本案未同時達到此二門檻，該條未設要求。");
+      R.needsCheck = true;
+      R.checkMsg = "新北市除施行細則第46條外，個別都市計畫書仍可能另訂綠建築規定，請向新北市城鄉發展局確認。";
+    }
+    R.extra.push({t:"新北市的綠建築容積獎勵另有上限",m:"都市計畫法新北市施行細則第48條第2項第1款：都市計畫書內訂有獎勵項目者，取得黃金級綠建築之獎勵額度上限不得高於基準容積百分之三，取得鑽石級者不得高於百分之六。此與都市更新建築容積獎勵辦法第10條為不同軌，申請時須確認本案走哪一軌。"});
+    break;
+  }
+
+  case "tcg":
+    if(pub){
+      if(c!==null && c>=100000){ R.legal="鑽石級"; R.why.push("臺中市建築物取得綠建築標章實施辦法第3條：經臺中市政府指定特定地區之公有建築物，工程總造價達新臺幣十億元以上者，應取得鑽石級標章。本案造價已達此金額，惟是否屬指定特定地區仍須向都發局確認。"); }
+      else if(c!==null && c>=10000){ R.legal="銅級"; R.why.push("臺中市建築物取得綠建築標章實施辦法第3條：公有新建建築物工程總造價新臺幣一億元以上者，應取得銅級以上標章。"); }
+      else if(c!==null && c>=5000){ R.legal="合格級"; R.why.push("臺中市建築物取得綠建築標章實施辦法第3條：工程總造價新臺幣五千萬元以上者，應取得合格級以上標章。"); }
+      else R.why.push("工程總造價未填或未達五千萬元，臺中市建築物取得綠建築標章實施辦法第3條未設要求。");
+    } else {
+      if(hi && ((af!==null&&af>40)||(ag!==null&&ag>6000))){ R.legal="銀級"; R.why.push("臺中市建築物取得綠建築標章實施辦法第4條第4款：高層建築物申請增加之容積超過法定容積百分之四十，或增加之樓地板面積超過六千平方公尺者，應取得銀級以上標章。"); }
+      else if(hi && ((af!==null&&af>30)||(ag!==null&&ag>5000))){ R.legal="銅級"; R.why.push("臺中市建築物取得綠建築標章實施辦法第4條第3款：高層建築物申請增加之容積超過法定容積百分之三十至百分之四十，或增加之樓地板面積超過五千至六千平方公尺者，應取得銅級以上標章。"); }
+      else if(hi && ((af!==null&&af>20)||(ag!==null&&ag>4000))){ R.legal="合格級"; R.why.push("臺中市建築物取得綠建築標章實施辦法第4條第1款：屬高層建築物且申請增加之容積超過法定容積百分之二十，或增加之樓地板面積超過四千平方公尺者，應取得合格級以上標章。"); }
+      else if(!hi && ((D.use==="H" && area!==null && area>8000) || (["G1","G2","B2","B4"].includes(D.use) && area!==null && area>4000) || (gfa!==null && gfa>30000))){
+        R.legal="合格級"; R.why.push("臺中市建築物取得綠建築標章實施辦法第4條第2款：非高層建築物，以住宅為主基地面積超過八千平方公尺、以商業為主基地面積超過四千平方公尺，或新建總樓地板面積超過三萬平方公尺者，應取得合格級以上標章。");
+      }
+      else R.why.push("依本案填入之條件，未達臺中市建築物取得綠建築標章實施辦法第4條各款之門檻。");
+      R.why.push(bonusNote+"（臺中市第4條末項明定都市更新容積獎勵所增加者不予計入。）");
+    }
+    R.extra.push({t:"臺中市的特定地區規定",m:"實施辦法第4條第5款另定，市府指定特定地區之供公眾使用建築物，規模達第1至4款規定時應取得鑽石級標章；第6款另定經環評審查委員會要求者依審查結論辦理。本案是否落在指定特定地區，須向臺中市都發局確認。"});
+    break;
+
+  case "tnn":
+    if(pub || ["G1","G2","B2","B4","A1","D2","F1","SCHOOL"].includes(D.use)){
+      R.legal="銀級";
+      R.why.push("臺南市低碳城市自治條例：一定規模以上之新建建築物，公有及供公眾使用之建築物須為銀級以上之綠建築；經本府指定之低碳示範社區公有建築物須為鑽石級綠建築。");
+    } else {
+      R.legal="合格級";
+      R.why.push("臺南市低碳城市自治條例：一定規模以上之新建建築物，非供公眾使用之建築物須為合格級以上之綠建築。");
+    }
+    R.why.push("時程規定：應於一樓樓版勘驗時檢附候選綠建築證書，並於取得使用執照後一年內取得綠建築標章。此期限較臺北市的二年為短。");
+    R.needsCheck = true;
+    R.checkMsg = "臺南市低碳城市自治條例的綠建築規定以「一定規模以上」為適用前提，該規模門檻本系統尚未取得明確條文，上述等級判斷僅就建築物性質推得，請向臺南市政府都市發展局確認本案是否達到適用規模。";
+    break;
+
+  case "khh":
+    R.why.push("高雄市綠建築自治條例將建築物分為五類，分別規定具體的綠建築設計項目，例如屋頂應設置隔熱層及太陽光電發電設施或屋頂綠化設施、設置垃圾處理設施及垃圾存放空間、全面採用省水便器、一定樓地板面積以上應設置雨水貯集設施及雨水或生活雜排水回收系統、綠建材使用率等。");
+    R.why.push("該自治條例未通案規定應取得之綠建築標章等級，僅於第21條定有設計本市公有建築物領得黃金級以上綠建築標章之建築師應予獎勵。");
+    R.extra.push({t:"高雄市的制度性格與其他五都不同",m:"高雄市走的是設計規定導向，直接要求具體設施設備，未以標章等級作為通案義務。這與統計上高雄市是六都中唯一不以銀級為核發主流的現象相互呼應。本案的標章等級因此主要由容積獎勵的誘因決定，而非由地方義務決定。"});
+    R.needsCheck = true;
+    R.checkMsg = "高雄市綠建築自治條例以設計項目規範為主，請依建築物類別逐項檢核第4條至第8條所定設施設備要求，並向高雄市政府工務局確認本案所屬類別。另須確認該基地所屬都市計畫書是否另訂綠建築等級規定。";
+    break;
+
+  case "tyn":
+    R.why.push("桃園市發展低碳綠色城市自治條例第20條與桃園市建築管理自治條例第25條均採授權公告制，規定本府得視地方發展特色及特殊環境需求，公告特定區域或一定規模以上之新建建築物應取得綠建築標章等項目，並未訂定通案適用的等級門檻。");
+    R.why.push("都市計畫法桃園市施行細則另定，建築基地及建築物採綠建築規劃設計，取得候選綠建築證書及通過綠建築分級評估銀級以上者，得於基準容積百分之二十限度內放寬其建築容積。此為放寬容積的條件，並非應取得之義務等級。");
+    R.needsCheck = true;
+    R.checkMsg = "桃園市採公告制，本案是否落在市府公告之特定區域或一定規模，須向桃園市政府都市發展局確認。另請一併確認該基地所屬都市計畫書的綠建築規定與獎勵條件。";
+    break;
+
+  default:
+    R.why.push("本系統目前內建六都的地方規定，其餘縣市未建入。");
+    R.needsCheck = true;
+    R.checkMsg = "請向當地主管建築機關查核該縣市的綠建築自治條例或等效規定，以及該基地所屬都市計畫法施行細則是否另訂綠建築最低等級。後者會直接影響容積獎勵的起算級。";
+  }
+  return R;
+}
+
+/* ---------- 判定引擎 ---------- */
+function engine(){
+  const r = {warn:[], risk:[], calc:[]};
+  const area = num(D.area), bcr = num(D.bcr), far = num(D.far), gfa = num(D.gfa);
+
+  // 1 適用手冊
+  if(D.use==="H")            { r.manual="EEWH-RS 住宿類"; r.mk="RS"; }
+  else if(D.use==="FACTORY") { r.manual="EEWH-GF 廠房類"; r.mk="GF"; }
+  else                       { r.manual="EEWH-BC 基本型"; r.mk="BC"; }
+  r.manualWhy = r.mk==="RS" ? "供特定人長或短期住宿之建築物（H-1、H-2）適用住宿類手冊。"
+    : r.mk==="GF" ? "以一般室內作業為主的工廠建築適用廠房類手冊。"
+    : "住宿類、廠房類、既有建築改善類、社區類以外之新建或既有建築物適用基本型手冊。";
+  if(r.mk==="GF"){
+    r.warn.push({t:"廠房類的計分架構與 BC、RS 完全不同",m:RULES.gfNote+" "+RULES.gfType});
+    r.warn.push({t:"廠房類的門檻規定",m:RULES.gfGate});
+    r.risk.push({t:"以下的指標優先序與案例比對不適用於本案",m:"第四節的指標優先序、第五節的歷屆案例比對，以及第三節中屬於 BC 與 RS 的計分式，均依基本型與住宿類建立，不適用廠房案。本案請改依下方的 EEWH-GF 評估架構與計分權重，以及第二節所示之廠房類分級界線判讀。本系統對廠房類目前僅建入配分與分級，各指標的評估方法仍須查 2025 年版 EEWH-GF 手冊。"});
+  }
+
+  // 2 版本
+  const dt = D.permit ? new Date(D.permit) : null;
+  const cut = new Date("2030-07-01");
+  const at = D.assess ? new Date(D.assess) : null;
+  const permitNew = !!(dt && dt >= cut), assessNew = !!(at && at >= cut);
+  const straddle = !!(dt && at) && (permitNew !== assessNew);
+  r.is2026 = at ? (permitNew && assessNew) : permitNew;
+  r.version = r.is2026 ? "2026年版（六大指標）" : "2023年版（九大指標）";
+  if(!dt && !at){
+    r.versionWhy = "兩個日期均未填。2026年版四類手冊自民國119年7月1日起實施，在此之前適用2023年版九大指標，申請人得自願提前採用2026年版。";
+  } else if(straddle){
+    r.versionWhy = "建造執照申請日與預計評定申請日分跨民國119年7月1日前後。依作業要點第8點，評定基準應依建築執照申請日「或」評定申請日之評估手冊辦理，本案兩版皆可能適用，系統暫以2023年版為主並併陳2026年版。";
+  } else if(r.is2026){
+    r.versionWhy = at ? "建造執照申請日與預計評定申請日均在民國119年7月1日之後，適用2026年版六大指標架構。"
+                      : "建造執照申請日在民國119年7月1日之後，適用2026年版六大指標架構。預計評定申請日未填，建議補填以確認。";
+  } else {
+    r.versionWhy = at ? "建造執照申請日與預計評定申請日均在民國119年7月1日之前，適用2023年版九大指標。"
+                      : "依建造執照申請日適用2023年版九大指標。預計評定申請日未填，若評定申請落在119年7月1日之後，版本判定可能改變，建議補填。";
+  }
+  if(straddle) r.risk.push({t:"本案跨越版本分界，須擇一並及早確認",m:"依綠建築標章及建築能效標示申請審核認可及使用作業要點第8點，評定基準及應取得之指標項目應依建築執照申請日或評定申請日之綠建築評估手冊辦理。本案兩個日期分跨民國119年7月1日前後，等於兩版都可能適用。兩版的配分、計分公式與等級界線差異極大，請於前期就向評定機構確認本案以哪一版受理，不要等到送件才處理。另建築執照若另載明法規適用日期，或涉及環境影響評估、都市更新或都市設計審議等另有規定者，從其規定。"});
+  if(!dt && !at) r.risk.push({t:"兩個日期都沒填，版本判定只能用預設",m:"建造執照申請日與預計評定申請日均未填，系統以現行2023年版輸出。這兩個日期是適用版本的唯一判準，請於進階步驟補填。"});
+  if(r.is2026) r.warn.push({t:"本案落在2026年版適用範圍",m:"以下的指標優先序、計算過程與案例比對仍以 2023 年版九大指標產生，供結構參考；2026 年版的配分、計分公式與等級界線另列於「八、2026 年版對照」一節，請以該節為準。"});
+
+  // 3 法規最低等級（六都）
+  const cr = cityRule(D, area, gfa);
+  r.legal = cr.legal; r.legalWhy = cr.why; r.autoLocalMin = cr.autoLocalMin; r.cityCheck = cr.needsCheck;
+  if(D.owner==="pub") r.legalWhy.push("另自民國115年7月1日起，公有新建各建築類組申請綠建築標章時須同時申請建築能效評估，且能效等級須達1級或近零碳建築（1+級）。");
+  if(cr.needsCheck) r.risk.push({t:"地方規定須自行查核",m:cr.checkMsg});
+  if(cr.extra) cr.extra.forEach(e=>r.warn.push(e));
+  const legal = r.legal, legalWhy = r.legalWhy;
+
+  // 4 容積獎勵起算級
+  const minMap = {no:null,pass:"合格級",bronze:"銅級",silver:"銀級",gold:"黃金級"};
+  let localMin = minMap[D.minlocal] || null;
+  if(!localMin && r.autoLocalMin){
+    localMin = r.autoLocalMin.g;
+    r.warn.push({t:"系統已自動帶入施行細則最低等級",m:r.autoLocalMin.why+" 您在問卷中回答尚未查明，系統依此規定帶入"+r.autoLocalMin.g+"，並據以計算容積獎勵起算級。若本案實際不適用，請回上一步改選。"});
+  }
+  r.localMin = localMin;
+  let startIdx = 0;
+  if(localMin) startIdx = RULES.order.indexOf(localMin) + 1;
+  r.bonusStart = (D.bonus==="none") ? null : (RULES.order[startIdx] || null);
+  if(localMin && D.bonus!=="none"){
+    r.warn.push({t:"容積獎勵起算級已被地方規定推高",m:`依都市更新建築容積獎勵辦法第10條，綠建築等級於都市計畫法施行細則另有最低等級規定者，申請等級應高於該規定，始得給予獎勵容積。本案施行細則最低為${localMin}，因此申請${localMin}拿不到獎勵容積，須達${r.bonusStart||"更高等級"}才起算。`});
+  }
+  if(D.minlocal==="no" && D.bonus!=="none"){
+    r.risk.push({t:"施行細則最低等級尚未查明",m:"這一題未查明，容積就可能算錯。請於進入設計前向當地都發局確認該地都市計畫法施行細則是否另訂綠建築最低等級。"});
+  }
+
+  // 5 目標等級
+  const cands = [];
+  if(legal) cands.push(RULES.order.indexOf(legal));
+  if(r.bonusStart) cands.push(RULES.order.indexOf(r.bonusStart));
+  if(D.bonus!=="none") cands.push(RULES.order.indexOf("銀級")); // 市場落點
+  r.target = RULES.order[Math.max(0, ...cands.length?cands:[0])];
+  r.targetWhy = [];
+  if(legal) r.targetWhy.push(`法規最低等級為${legal}。`);
+  if(r.bonusStart) r.targetWhy.push(`容積獎勵起算級為${r.bonusStart}。`);
+  if(D.bonus!=="none") r.targetWhy.push("市場落點校驗：民國114年全國核發1,342件中銀級524件最多，六都除高雄市外均以銀級居多，臺北市銀級182件對黃金級57件。銀級為業界實務上的標配。");
+  else r.targetWhy.push("未申請容積獎勵者，取法規最低等級為目標即可，再往上須有其他理由（例如綠色金融貸款優惠、企業ESG揭露需求）。");
+
+  // 6 生物多樣性
+  const bioApplies = (area!==null && area>=RULES.bioArea) && RULES.bioTypes.includes(D.use);
+  r.bio = bioApplies;
+  r.bioWhy = bioApplies
+    ? `基地面積 ${fmt(area)} 平方公尺已達一公頃，且建築類組屬手冊所列適用範圍，本指標適用，採九大指標全評估的等級界線。`
+    : (area!==null && area<RULES.bioArea)
+      ? `基地面積 ${fmt(area)} 平方公尺未達一公頃，不適用生物多樣性指標，採免評估生物多樣性的等級界線。`
+      : "建築類組不屬手冊所列之住宿、集會表演（A-1）、文教設施（D-2）、旅館（B-4）、學校及辦公（G-2），不適用生物多樣性指標，採免評估生物多樣性的等級界線。";
+
+  // 7 所需總得分
+  let gt, gLabel;
+  if(r.mk==="GF"){
+    const ctr = (D.hvac==="central");
+    gt = ctr ? RULES.gradeGF.ctr : RULES.gradeGF.nonctr;
+    gLabel = "EEWH-GF " + (ctr?"中央空調型":"非中央空調型") + "廠房，總得分 Ts";
+  } else {
+    gt = bioApplies ? RULES.grade.full : RULES.grade.nobio;
+    gLabel = bioApplies ? "九大指標全評估，總得分 RS" : "免評估生物多樣性，總得分 RS";
+  }
+  r.need = gt[r.target][0];
+  r.needHi = gt[r.target][1];
+  r.gradeTable = gt;
+  r.gradeLabel = gLabel;
+
+  // 8 基地保水基準值
+  if(bcr!==null){
+    const rr = Math.min(bcr/100, 0.85);
+    const lc = 0.5*(1-rr);
+    r.lambdaC = lc;
+    r.calc.push({
+      title:"基地保水基準值 λc",
+      lines:[
+        ["公式（2019年版 EEWH-BC 第2-3節）","λc ＝ 0.5 × (1.0 − r)，r 為法定建蔽率，超過 0.85 時以 0.85 計"],
+        ["代入","r ＝ "+bcr+"% ＝ "+(bcr/100).toFixed(3)+(bcr/100>0.85?"，超過 0.85，以 0.85 計":"")],
+        ["計算","λc ＝ 0.5 × (1.0 − "+rr.toFixed(3)+") ＝ 0.5 × "+(1-rr).toFixed(3)]
+      ],
+      out:"λc ＝ "+lc.toFixed(3)+"　（設計值 λ 須大於此值，且 λ 超出越多得分越高，上限 9 分）"
+    });
+    if(lc>=0.35) r.risk.push({t:"基地保水取分難度偏高",m:`法定建蔽率 ${bcr}% 偏低，使基準值 λc 達 ${lc.toFixed(3)}，設計值必須做到更高才有分。低建蔽率的基地在這一項反而吃虧，請提早規劃透水鋪面與貯集滲透設施的面積。`});
+  }
+
+  // 9 容積獎勵試算
+  if(area!==null && far!==null && r.bonusStart && D.bonus==="ur"){
+    const base = area*far/100;
+    const rows = [];
+    RULES.order.slice(RULES.order.indexOf(r.bonusStart)).forEach(g=>{
+      const p = RULES.bonusUR[g];
+      rows.push([g,p+"%",fmt(base*p/100)]);
+    });
+    r.bonusCalc = {base, rows};
+    r.calc.push({
+      title:"基準容積與獎勵容積試算",
+      lines:[
+        ["基準容積","基地面積 × 法定容積率 ＝ "+fmt(area)+" × "+far+"% ＝ "+fmt(base)+" m²"],
+        ["獎勵容積","基準容積 × 各等級獎勵百分比（都市更新建築容積獎勵辦法第10條）"]
+      ],
+      out:"每提高一級的差額約 "+fmt(base*0.02)+" m²（相鄰等級相差 2 個百分點）"
+    });
+  }
+
+  // 9b 日常節能兩法對照
+  const efKey = r.mk==="RS" ? (D.rstype==="detached" ? "RS_detached" : "RS_apartment") : "BC";
+  r.ef = RULES.energyFormula[efKey];
+  r.efName = r.mk==="RS" ? (D.rstype==="detached" ? "EEWH-RS 透天住宅" : "EEWH-RS 非透天集合住宅") : "EEWH-BC";
+  if(r.mk!=="GF") r.calc.push({
+    title:"日常節能指標的兩種算法（"+r.efName+"，2023年版表1.5）",
+    lines:[["分項評估法", r.ef.split.map(x=>x[0]+" "+x[2]).join("；")],
+           ["建築能效評估法", r.ef.bers],
+           ["採計規則","兩法擇一，取較有利者。建築能效評估法以 BERS 的建築能效得分 SCORE_EE 直接換算"]],
+    out:"SCORE_EE ＝ 90 時，RS4 ＝ "+r.ef.cap+".0 ×(90−50)/40 ＝ "+r.ef.cap+".0 分，達配分上限；SCORE_EE ＝ 50 時得 0 分"
+  });
+
+  // 9c 能效等級換算為日常節能得分
+  const capEE = r.ef.cap;
+  const toRS4 = v => Math.min(capEE, capEE*(v-50)/40);
+  if(r.mk!=="GF") r.calc.push({
+    title:"建築能效等級換算為日常節能得分（BERS 2024年版表3.4 × 本案適用之 RS4 公式）",
+    lines:[
+      ["4 級（SCORE_EE 50）", "RS4 ＝ "+capEE+".0×(50−50)/40 ＝ 0.00 分（綠建築合格基準，能效評估法本身不給分）"],
+      ["3 級（SCORE_EE 60）", "RS4 ＝ "+capEE+".0×(60−50)/40 ＝ "+toRS4(60).toFixed(2)+" 分"],
+      ["2 級（SCORE_EE 70）", "RS4 ＝ "+capEE+".0×(70−50)/40 ＝ "+toRS4(70).toFixed(2)+" 分"],
+      ["1 級（SCORE_EE 80）", "RS4 ＝ "+capEE+".0×(80−50)/40 ＝ "+toRS4(80).toFixed(2)+" 分"],
+      ["1+ 級（SCORE_EE 90）", "RS4 ＝ "+capEE+".0×(90−50)/40 ＝ "+toRS4(90).toFixed(2)+" 分（上限）"]
+    ],
+    out:"表 1.7 第一階段要求的能效 2 級，相當於日常節能 "+toRS4(70).toFixed(2)+" 分；第二階段要求的 1 級相當於 "+toRS4(80).toFixed(2)+" 分。能效等級每升一級，日常節能得分增加 "+(capEE*10/40).toFixed(2)+" 分"
+  });
+
+  // 10 指標優先序
+  const SC = r.mk==="RS" ? RULES.scoreRS : RULES.scoreBC;
+  const ti = RULES.order.indexOf(r.target);
+  const list = [];
+  const push=(k,lvl,why,tip)=>{const s=SC[k];list.push({k,n:s.n,cap:s.cap,base:s.base,cat:s.cat,sub:s.sub||"",lvl,why,tip});};
+
+  push("energy","必選","必要門檻指標，未通過無法取得標章。配分 "+SC.energy.cap+" 分為九項之最高。可採分項評估法或建築能效評估法擇一，兩者得分可能相差很大。",
+    D.hvac==="central" ? "中央空調的空調節能 EAC 在基本型占 16 分，是整份評估單項配分最高者，值得把主機能效與節能技術一次做足。"
+    : D.hvac==="split1" ? "個別空調採一級能效產品，EAC 取分條件良好。"
+    : D.hvac==="split2" ? "個別空調二級能效，手冊實例中 EAC＝0.70 可得 8.0 分，屬中上水準。"
+    : D.hvac==="split3" ? "空調能效等級未定或偏低，這一項是本案最大的失分風險，建議優先把設備等級拉上去。"
+    : "無空調設計者，外殼與照明兩項的權重相對提高。");
+  push("wres","必選","必要門檻指標，系統得分 RS8 必須大於 1.5 才算合格。",
+    D.heavy.length ? "本案有大耗水項目，必須以雨水貯集設施彌補，且須全部大耗水項目都有彌補才採計。請把貯集槽容積納入地下室配置的早期決策。"
+    : "無大耗水項目，取分條件單純，省水器材與雨水回收即可累積分數，屬投入產出比最好的一項。");
+
+  const needMid = ti>=2; // 銀級以上
+  push("indoor", needMid?"關鍵":"建議", needMid
+    ? "配分 "+SC.indoor.cap+" 分為九項第二高，案例統計中銀級以上幾乎都有檢討此項，是往上升級的門票。"
+    : "配分 "+SC.indoor.cap+" 分，若目標等級不高可視成本決定，但放棄將同時失去 1.5 分基準分。",
+    "音環境在2019年版已刪除樓板衝擊音規定，保留外牆與窗戶隔音；自然採光與自然通風的評分基準亦放寬，取分較前版容易。");
+  push("co2", needMid?"關鍵":"建議", needMid
+    ? "案例統計中銀級以上案件幾乎都檢討此項，與室內環境並列為升級門票。"
+    : "以非金屬建材使用率計算，須檢附結構圖。",
+    "2019年版新增再生綠建材優待倍數，但高爐水泥的優待倍數由 3.0 降為 2.0、其餘由 6.0 降為 4.0，取分較前版嚴格。");
+  push("water","建議","法規本就要求檢討，額外納入標章評估的邊際成本低。"+(r.lambdaC!==undefined?`本案 λc ＝ ${r.lambdaC.toFixed(3)}。`:""),
+    D.site.includes("slope") ? "本案位於山坡地或地盤滑動危險區，Q4 至 Q8 特殊排水滲透工程手法應避免採用，請以 Q1 至 Q3 一般手法規劃。"
+    : D.site.includes("highwt") ? "地下水位深度小於一公尺者依規定免評估，此時令 RS3 ＝ 1.5 分，仍保有基準分。"
+    : "透水鋪面下方須有至少一公尺土壤；Q4、Q5、Q6、Q8 之間設置間距至少四公尺。");
+  push("green","建議","法規本就要求檢討，額外納入標章評估的邊際成本低。",
+    (num(D.greenratio)!==null && num(D.greenratio)<25)
+      ? `預估綠地比例 ${D.greenratio}%，低於手冊建議的百分之二十五，綠化量與生物多樣性的取分空間都會受限。`
+      : "以植物固碳當量計算。喬木以六公尺以上認定，樹間距採最小間距計算而非綠覆面積，這兩點是最常見的退審原因。");
+  push("sewage","建議","配分僅 "+SC.sewage.cap+" 分，但屬管理性質而非工程技術評估，取分成本是九項中最低的，放棄並不划算。",
+    "注意污水改善為必要合格的門檻，垃圾改善才是計分對象。不落地清運與專用垃圾集中場不得重複得分。");
+  push("waste", needMid?"建議":"選配","以拆除廢棄物比例 PI 計算，須檢附結構圖等佐證。",
+    "2019年版 PId 公式由 1.0−α2−10.0×γ 改為 1.0−α2−9.0×γ。"+(D.site.includes("reuse")?"本案涉及舊建築再利用，得分改採 RS6＝10.0×Sr 計算。":""));
+  push("bio", bioApplies?"必選":"不適用", bioApplies
+    ? "本案適用本指標，且採九大指標全評估的等級界線（門檻較高），因此必須納入檢討。"
+    : "本案不適用本指標，改採免評估生物多樣性的等級界線，門檻已相應調降。",
+    bioApplies ? "2026年版本指標將新增鳥類友善設計相關評估內容，提早布局有利於後續換版。"
+    : "不適用並非放棄得分，而是整組等級界線下移，以銀級為例由 45 分降為 41 分。");
+  r.ind = list;
+
+  // 11 放棄指標的基準分成本
+  const optional = list.filter(x=>x.lvl==="建議"||x.lvl==="選配");
+  r.baseLoss = optional.reduce((s,x)=>s+x.base,0);
+
+  // 12a 建築能效評估的分階段導入（2023年版 表1.7）
+  const ph = (r.mk==="GF") ? null : RULES.bersPhase[D.use];
+  const isPub = D.owner === "pub";
+  if(ph){
+    const when = isPub ? ph.pub : ph.pri;
+    const conf = isPub ? ph.confPub : ph.confPri;
+    r.bers17 = {cat:ph.cat, when:when, pub:isPub, conf:conf};
+    if(conf){
+      r.risk.push({t:"本案已屬應併同申請建築能效評估之對象",
+        m:"2023 年版手冊表 1.7 將「"+ph.cat+"」之公有新建建築列於民國 "+when+" 起導入，財團法人台灣建築中心已於 114 年 2 月 21 日公告公有新建衛生福利更生類及住宿類建築物自 114 年 7 月 1 日起申請綠建築標章時需同時申請建築能效評估。本案為公有新建，請將建築能效評估的作業量、費用與時程直接編入前期規劃，不要當成選項。"});
+    } else {
+      r.risk.push({t:"本案可能已屬應併同申請建築能效評估之對象，須向評定機構確認",
+        m:"2023 年版手冊表 1.7 將「"+ph.cat+"」之民間新建建築列於民國 "+when+" 起導入。惟該表註一明定正式實施日期以函頒為準，而目前查得的評定機構公告僅及於公有新建建築（台灣建築中心 114 年 2 月 21 日公告），尚未查得民間案件的函頒公告。本系統因此不作成判斷，請於前期規劃階段直接向台灣建築中心綠建築發展部確認本案是否已須併同申請，並據以決定是否編列相關作業量與費用。"});
+    }
+    const capX = r.ef ? r.ef.cap : 32;
+    r.warn.push({t:"建築能效等級的要求換算成綠建築得分",
+      m:RULES.bersGrade+" 換算成本案的日常節能得分：2 級（SCORE_EE 70）相當於 "+(capX*20/40).toFixed(2)+" 分，1 級（SCORE_EE 80）相當於 "+(capX*30/40).toFixed(2)+" 分，1+ 級（SCORE_EE 90）達上限 "+capX+".0 分。換言之，第一階段的 2 級要求本身就帶來日常節能約半數配分，第二階段的 1 級要求帶來約四分之三，這是等級試算時必須先放進去的既有得分。"});
+  } else if(D.use && r.mk!=="GF"){
+    r.warn.push({t:"本案類組的導入時程尚未確定",m:RULES.bersOther});
+  }
+
+  // 12b 能效槓桿
+  if(D.bers!=="yes" && r.mk!=="GF"){
+    const forced = ph && (isPub ? ph.confPub : false);
+    r.warn.push({t: forced ? "能效評估法同時是本案的取分機會" : "建議試算能效評估法",
+      m:"2023 年版表 1.5 明定日常節能可採分項評估法或建築能效評估法擇一。本案適用的能效評估法公式為 "+r.ef.bers+"，SCORE_EE 等於 50 分時得 0 分，達 90 分時取得上限 "+r.ef.cap+" 分。"+(forced?"既然本案已須併同申請建築能效評估，能效計算無論如何都要做，此時再採分項評估法等於多算一套，請優先比較兩法得分後擇優。":"")+"建築師公會講義的實例為：某案原得 29.17 分屬合格級，改採計建築能效得分後 43.67 分升為銀級，對照都更容積獎勵由百分之二提升至百分之六。此為單一實例，請以本案實際條件分別試算兩種算法後再決定。"});
+    r.warn.push({t:"本案應採用的能效次系統",m:(r.mk==="RS"?RULES.bersSys.rsHouse+" "+RULES.bersSys.label:RULES.bersSys.bc)+" "+RULES.bersSys.alt});
+  }
+
+  // 12c 進階欄位的判斷
+  {
+    const capEE2 = r.ef ? r.ef.cap : 32;
+
+    // 海拔 800 公尺
+    if(D.alt800==="yes"){
+      r.risk.push({t:"本案不得採用建築能效評估法",m:"基地海拔達 800 公尺以上。2023 年版 EEWH-RS 第 2-4.4 節明定建築能效評估法僅適用於低於海拔 800 公尺之地區，800 公尺以上之住宿類建築只能採分項評估法。前面關於能效槓桿的建議對本案不適用，日常節能的得分須全部由外殼、空調、照明與各項設備的分項計算取得。另 2023 年版 EEWH-RS 表 2-4.1 有補充海拔 800 公尺以上地區之外殼節能極限值，計算時須引用該組數值。"});
+    }
+
+    // 空調冷卻能力
+    const kw = num(D.cooling);
+    if(kw!==null){
+      if(kw>=10 && ["split1","split2","split3"].includes(D.hvac)){
+        r.risk.push({t:"本案的空調可能須視同中央空調系統",m:"填寫之單機冷卻能力為 "+kw+" kW。2023 年版 EEWH-BC 附表 2 載明，原 14kW 冷卻能力以上之非單體機組、變冷媒量熱源系統或箱型機系統，下修至 10kW 即須視同中央空調系統。本案若屬非單體機組、變冷媒量熱源系統或箱型機系統，EAC 須改走中央空調的計算路徑，與個別空調的算法完全不同。請確認主機型式後再決定計算方式。"});
+      } else if(kw<10){
+        r.warn.push({t:"空調認定門檻的檢核結果",m:"填寫之單機冷卻能力為 "+kw+" kW，未達 2023 年版所訂之 10kW 門檻，依現有資訊尚不須視同中央空調系統。惟此判斷僅就冷卻能力一項，仍須確認主機型式是否屬非單體機組、變冷媒量熱源系統或箱型機系統。"});
+      }
+    } else if(D.hvac){
+      r.warn.push({t:"空調冷卻能力未填",m:"2023 年版把中央空調的認定門檻由 14kW 下修至 10kW，冷卻能力是判斷的關鍵數值。未填則本系統無法判斷本案是否須視同中央空調系統，EAC 走哪一條計算路徑請自行確認。"});
+    }
+
+    // 社會住宅與能效次系統
+    if(r.mk==="RS"){
+      if(D.social==="yes"){
+        r.warn.push({t:"本案為公有社會住宅，能效標示走 R-BERSn",m:"依 2024 年版建築能效評估手冊表 2.1 註三，公有新建社會住宅適用 R-BERSn 評估以為示範。R-BERSn 對公有社會住宅評估外殼、空調、照明、熱水器、爐台、電梯、水塔揚水泵、地下停車場送排風機共八項，範疇大於民間集合住宅所適用的 RP-BERSn。請注意這是建築能效標示的次系統；綠建築標章的日常節能若改採建築能效評估法，依 EEWH-RS 第 2-4.4 節走的是該手冊附錄一之 R-BERS，兩者不同。"});
+      } else if(D.social==="no" && D.rstype==="apartment"){
+        r.warn.push({t:"本案為民間非透天集合住宅，能效標示走 RP-BERSn",m:"依 2024 年版建築能效評估手冊表 2.1 註三，民間新建非透天集合住宅適用 RP-BERSn，只評估共用部分的空調、照明、電梯、水塔揚水泵、地下停車場送排風機五項，不評住宅單位部分，亦可自願改採 R-BERSn。要注意評估範疇的落差：EEWH-RS 分項評估法的七個子項含熱水設備與爐台設備共 12 分，屬住宅單位內的設備，RP-BERSn 完全不評，兩軌的計算範圍必須分開寫。"});
+      }
+    }
+
+    // 使用分區
+    if(D.zone){
+      const zn={res:"住宅區",com:"商業區",ind:"工業區",pub:"公共設施用地",other:"其他分區"}[D.zone];
+      r.zoneName = zn;
+      r.risk.push({t:"該基地所屬都市計畫書仍須逐案查核",m:"本案位於"+zn+"。判斷流程第 4 步要查的不只是施行細則，還包括該基地所屬都市計畫書是否另訂綠建築規定。都市計畫書屬個案性質，本系統無法內建，請向當地都發局調閱該計畫書的土地使用分區管制要點，確認是否另有綠建築等級或設計規定。"});
+      if(D.zone==="ind" && r.mk!=="GF"){
+        r.warn.push({t:"工業區案件請確認適用手冊",m:"本案位於工業區但建築類組未選工廠。若實際為以一般室內作業為主的工廠建築物，應適用 EEWH-GF 廠房類手冊，其為 17 項指標並分中央空調型與非中央空調型兩套配分，與本頁所依據的 BC 與 RS 完全不同。"});
+      }
+    }
+
+    // 樓層數與高度，交叉檢核高層建築物
+    const fl=num(D.floors), ht=num(D.height);
+    if(fl!==null || ht!==null){
+      const isHigh = (fl!==null && fl>=16) || (ht!==null && ht>=50);
+      const said = D.highrise==="yes";
+      if(isHigh!==said){
+        r.risk.push({t:"高層建築物的認定與填答不一致",m:"建築技術規則所稱高層建築物指高度達五十公尺或樓層數達十六層以上者。本案填寫"+(fl!==null?("地上 "+fl+" 層"):"")+(fl!==null&&ht!==null?"、":"")+(ht!==null?("高度 "+ht+" 公尺"):"")+"，依此應"+(isHigh?"屬":"不屬")+"高層建築物，但問卷中回答"+(said?"是":"否")+"。臺北市與臺中市的級距判斷都用到這一項，請回上一步更正後重新評估。"});
+      } else {
+        r.warn.push({t:"高層建築物認定已交叉核對",m:"依填寫之"+(fl!==null?("地上 "+fl+" 層"):"")+(fl!==null&&ht!==null?"與":"")+(ht!==null?("高度 "+ht+" 公尺"):"")+"，本案"+(isHigh?"屬":"不屬")+"建築技術規則所稱之高層建築物，與問卷填答一致。"});
+      }
+    }
+
+    // 複合用途
+    if(D.mixed==="yes"){
+      r.risk.push({t:"複合用途案件的主類認定",m:"2023 年版於生物多樣性指標適用範圍新增「複合開發案以主類認定」。依手冊第 1-3 節，同一棟多類型混合使用建築物原則上必須選定樓地板面積最大的類型為主類建築，並以該主類所屬版本手冊進行評估，再依其樓地板面積加權計算得分；各類建築之指標項目與得分權重不一致時，依主類建築之指標項目與權重計算，不存在於主類建築的指標項目則不予評估。複合用途建築物中一千平方公尺以下的非主類建築物應歸入主類評估，不另外評估。本頁的判定係以您所選的單一建築類組產生，複合案請先確定主類後再重跑一次。"});
+    }
+
+    // SCORE_EE 實算
+    const se = (r.mk==="GF") ? null : num(D.scoreee);
+    if(se!==null){
+      if(D.alt800==="yes"){
+        r.warn.push({t:"已填 SCORE_EE，但本案不得採能效評估法",m:"基地海拔達 800 公尺以上，依規定只能採分項評估法，所填之 SCORE_EE 無法用於綠建築標章的日常節能計分。"});
+      } else {
+        const rs4 = Math.max(0, Math.min(capEE2, capEE2*(se-50)/40));
+        const g = RULES.eeGrade.find(x=> se>=x.lo && (se<x.hi || x.hi===100));
+        r.calc.push({
+          title:"本案日常節能採建築能效評估法之試算（依所填 SCORE_EE）",
+          lines:[
+            ["所填建築能效得分", "SCORE_EE ＝ "+se+" 分"],
+            ["對應建築能效等級", (g?g.g:"超出 0 至 100 之範圍，請確認數值")+"（依 2024 年版 BERS 表 3.4 之得分區間）"],
+            ["適用公式", r.ef.bers],
+            ["代入計算", "RS4 ＝ "+capEE2+".0 ×("+se+"−50.0)/40.0 ＝ "+(capEE2*(se-50)/40).toFixed(2)+" 分"],
+            ["上限檢核", "得分上限 "+capEE2+".0 分，"+(capEE2*(se-50)/40 > capEE2 ? "已達上限，取 "+capEE2+".00 分" : (se<50 ? "SCORE_EE 未達 50，取 0.00 分" : "未達上限，取計算值"))]
+          ],
+          out:"日常節能指標系統得分 RS4 ＝ "+rs4.toFixed(2)+" 分（本案適用 "+r.efName+"，以評定書表 D-1 為準）"
+        });
+        r.rs4est = rs4;
+        if(D.role==="stu") r.warn.push({t:"請自行重算一次",m:"以上為系統代算。請以您自己的設計數據依 EEWH-BERS 手冊重新計算 SCORE_EE，再代入本案適用的換算公式重算 RS4，並把結果回報，由系統核對差異並指出可能的錯誤來源。常見錯誤有三：誤用 EEWH-BC 的係數 32.0 去算住宿類案件、把 SCORE_EE 未達 50 的案件算出負分而未取 0、以及未檢核得分上限。"});
+      }
+    }
+
+    // CFR 實算（2026 年版）
+    const cf = num(D.cfr);
+    if(cf!==null){
+      const mk2 = (r.mk==="RS") ? "RS" : "BC";
+      const coef = RULES.v2026.lecCoef[mk2], capL = RULES.v2026.score[mk2].lec;
+      const rsl = Math.max(0, Math.min(capL, coef*cf));
+      r.calc.push({
+        title:"2026 年版低蘊含碳指標之試算（依所填 CFR，自民國 119 年 7 月 1 日起適用）",
+        lines:[
+          ["所填碳排減碳率", "CFR ＝ "+cf+" ％"],
+          ["對應 LEBR 等級", (cf>20?"1+ 級":cf>16?"1 級":cf>12?"2 級":cf>8?"3 級":cf>3?"4 級":cf>-10?"5 級":cf>-20?"6 級":"7 級")+"（依 2025 低碳建築評估手冊表 5-1）"],
+          ["適用公式", RULES.v2026.formula[mk2].lec],
+          ["代入計算", "RS4 ＝ "+coef+" × "+cf+" ＝ "+(coef*cf).toFixed(2)+" 分"],
+          ["上限檢核", "得分上限 "+capL+".0 分，"+(coef*cf>capL?"已達上限":"未達上限")]
+        ],
+        out:"2026 年版低蘊含碳指標系統得分 RS4 ＝ "+rsl.toFixed(2)+" 分。本項不設 1.5 分基本得分，須 CFR 達 "+(capL/coef).toFixed(2)+"％ 才滿分"
+      });
+    }
+  }
+
+  // 13 風險提示
+  if(gfa!==null && gfa>=5000 && D.city==="taipei") r.risk.push({t:"雨水貯留或雜排水回收系統為義務",m:"臺北市綠建築自治條例第3條：總樓地板面積達五千平方公尺以上者，應設置雨水貯留利用系統或生活雜排水回收再利用系統（衛生醫療類除外）。此為法規義務，不是標章加分項。"});
+  if(D.bonus!=="none" && D.city==="taipei") r.risk.push({t:"標章延續認可為長期義務",m:"臺北市綠建築自治條例第6條第3項：非公有新建建築物因取得候選綠建築證書而獲都更或危老容積獎勵者，所有權人或管委會於綠建築標章首次屆滿有效期間前應完成延續認可。有效期限為五年，這筆管理成本應在前期評估就納入。"});
+  if(D.bonus==="dr") r.risk.push({t:"危老保證金與標章取得時程",m:"危老重建容積獎勵以保證金機制管理。以臺北市為例，須於領得使用執照後二年內取得綠建築標章等標章方得申請退還保證金，逾期未取得者不予退還並繳入市庫。"});
+  if(D.bonus==="ur"||D.bonus==="dr") r.risk.push({t:"候選證書的時程卡點",m:"依臺北市綠建築自治條例第6條，應於申報一樓樓版勘驗時檢附候選綠建築證書，並於核發使用執照後二年內取得綠建築標章。候選證書的取得須往前倒推至建照設計階段。"});
+  r.risk.push({t:"試算值與審查結果的落差",m:"都市更新事業計畫書階段的綠建築得分試算通常保留餘裕，各案均於說明中載明實際得分依標章審查結果。本系統的判定同屬前期性質，請在對外承諾等級前保留緩衝。"});
+
+  // 14 案例比對
+  const typeMap={H:"住宿類",G2:"辦公廳",G1:"辦公廳",B4:"旅館餐飲",B2:"大型空間",D2:"大型空間",A1:"大型空間",F1:"其他",SCHOOL:"學校",FACTORY:"其他",OTHER:"其他"};
+  const myType = typeMap[D.use]||"其他";
+  const same = CASES.filter(c=>c.type===myType);
+  const sameG = CASES.filter(c=>c.g===r.target);
+  r.cases = {myType, byType:same, byGrade:sameG.slice(0,12), total:CASES.length};
+  // 該目標等級的指標出現頻率
+  const freq={};
+  Object.keys(SC).forEach(k=>freq[k]=0);
+  sameG.forEach(c=>c.idx.forEach(k=>{if(freq[k]!==undefined)freq[k]++}));
+  r.freq = {n:sameG.length, map:freq};
+
+  return r;
+}
+
+/* ---------- 畫面 ---------- */
+function renderNav(){
+  const n = $("#stepnav");
+  n.innerHTML = STEPS.map((s,i)=>
+    `<button class="${i===step?'on':(i<step?'done':'')}" data-i="${i}">${i+1}. ${s.t}</button>`
+  ).join("") + `<button class="${step===STEPS.length?'on':''}" data-i="${STEPS.length}">結果</button>`;
+  n.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i;
+    if(i<=step || i<STEPS.length){ step=i; draw(); }
+  });
+  $("#pbar").style.width = Math.round(step/STEPS.length*100)+"%";
+}
+
+function qHTML(q){
+  let body="";
+  if(q.type==="radio"||q.type==="select"){
+    if(q.type==="select"){
+      body=`<select data-k="${q.k}"><option value="">請選擇</option>`+
+        q.o.map(([v,l])=>`<option value="${v}" ${D[q.k]===v?"selected":""}>${esc(l)}</option>`).join("")+`</select>`;
+    } else {
+      body=`<div class="opts">`+q.o.map(([v,l])=>
+        `<label><input type="radio" name="${q.k}" value="${v}" ${D[q.k]===v?"checked":""}><span>${esc(l)}</span></label>`
+      ).join("")+`</div>`;
+    }
+  } else if(q.type==="check"){
+    body=`<div class="opts">`+q.o.map(([v,l])=>
+      `<label><input type="checkbox" name="${q.k}" value="${v}" ${(D[q.k]||[]).includes(v)?"checked":""}><span>${esc(l)}</span></label>`
+    ).join("")+`</div>`;
+  } else if(q.type==="num"){
+    body=`<div class="row"><div class="fld"><input type="number" step="any" data-k="${q.k}" value="${D[q.k]??""}" placeholder="${q.unit||""}"></div></div>`;
+  } else if(q.type==="date"){
+    body=`<div class="row"><div class="fld"><input type="date" data-k="${q.k}" value="${D[q.k]??""}"></div></div>`;
+  }
+  return `<div class="ask">
+    <div class="q">${esc(q.q)}${q.opt?' <span style="font-weight:400;color:#8a938f;font-size:14px">（可略過）</span>':''}</div>
+    ${q.h?`<div class="hint">${esc(q.h)}</div>`:""}
+    ${body}</div>`;
+}
+
+function bind(){
+  document.querySelectorAll('[data-k]').forEach(el=>{
+    el.oninput = el.onchange = ()=>{ D[el.dataset.k]= el.value; };
+  });
+  document.querySelectorAll('input[type=radio]').forEach(el=>{
+    el.onchange = ()=>{ D[el.name]=el.value; };
+  });
+  document.querySelectorAll('input[type=checkbox]').forEach(el=>{
+    el.onchange = ()=>{
+      const n=el.name; D[n]=D[n]||[];
+      if(el.checked){ if(!D[n].includes(el.value)) D[n].push(el.value); }
+      else D[n]=D[n].filter(v=>v!==el.value);
+    };
+  });
+}
+
+function draw(){
+  renderNav();
+  const app=$("#app");
+  if(step<STEPS.length){
+    const s=STEPS[step];
+    app.innerHTML=`<div class="card">
+      <h2>${step+1}. ${esc(s.t)}</h2>
+      <p class="sub">${esc(s.s)}</p>
+      ${s.qs.map(qHTML).join("")}
+      <div id="miss" class="hide"></div>
+      <div class="nav">
+        ${step>0?'<button class="btn ghost" id="prev">上一步</button>':''}
+        ${step===0?'<button class="btn ghost" id="demo">載入教學範例（集合住宅）</button>':''}
+        ${step===0?'<button class="btn ghost" id="demo2">載入業界範例（辦公大樓）</button>':''}
+        <button class="btn" id="next">${step===STEPS.length-1?"產生評估結果":"下一步"}</button>
+        ${s.skippable?'<button class="btn ghost" id="skipall">整步跳過，直接產生結果</button>':''}
+      </div></div>`;
+    bind();
+    const p=$("#prev"); if(p) p.onclick=()=>{step--;draw();window.scrollTo(0,0)};
+    const sk=$("#skipall"); if(sk) sk.onclick=()=>{step=STEPS.length;draw();window.scrollTo(0,0)};
+    const load=(src)=>{Object.keys(D).forEach(k=>delete D[k]);Object.assign(D,JSON.parse(JSON.stringify(src)));step=STEPS.length;draw();window.scrollTo(0,0)};
+    const dm=$("#demo"); if(dm) dm.onclick=()=>load(DEMO);
+    const dm2=$("#demo2"); if(dm2) dm2.onclick=()=>load(DEMO2);
+    $("#next").onclick=()=>{
+      const miss=s.qs.filter(q=>!q.opt && (q.type==="check" ? false : !D[q.k]));
+      const box=$("#miss");
+      if(miss.length){
+        box.className="note r";
+        box.innerHTML="<b>還有必填項目未回答</b>"+miss.map(q=>"・"+esc(q.q)).join("<br>");
+        box.scrollIntoView({behavior:"smooth",block:"center"});
+        return;
+      }
+      box.className="hide"; box.innerHTML="";
+      step++; draw(); window.scrollTo(0,0);
+    };
+  } else {
+    app.innerHTML = result(engine());
+    document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{
+      const ta=$("#brief");
+      const done=()=>{b.textContent="已複製到剪貼簿";setTimeout(()=>b.textContent="複製給 Claude Project",2000);};
+      const fail=()=>{ta.focus();ta.select();b.textContent="請按 Ctrl+C 或 Cmd+C 複製";
+        setTimeout(()=>b.textContent="複製給 Claude Project",3500);};
+      try{
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          await navigator.clipboard.writeText(ta.value); done();
+        } else fail();
+      }catch(e){ fail(); }
+    });
+    const bk=$("#back"); if(bk) bk.onclick=()=>{step=STEPS.length-1;draw();window.scrollTo(0,0)};
+    const rs=$("#restart"); if(rs) rs.onclick=()=>{
+      Object.keys(D).forEach(k=>delete D[k]); D.heavy=[]; D.site=[];
+      step=0; draw(); window.scrollTo(0,0);
+    };
+  }
+}
+
+function lvlTag(l){
+  const m={"必選":"t-must","關鍵":"t-key","建議":"t-rec","選配":"t-opt","不適用":"t-na"};
+  return `<span class="tag ${m[l]}">${l}</span>`;
+}
+
+function result(r){
+  const SC = r.mk==="RS" ? RULES.scoreRS : RULES.scoreBC;
+  const S = r.mk==="GF" ? "Ts" : "RS";
+  const gl = (g)=>{const a=r.gradeTable[g];
+    return r.mk==="GF" ? (a[1]===null?`${S} ＞ ${a[0]}`:`${a[0]} ＜ ${S} ≦ ${a[1]}`)
+                       : (a[1]===null?`${a[0]} ≦ ${S}`:`${a[0]} ≦ ${S} ＜ ${a[1]}`);};
+
+  let h = `<div class="card res">`;
+
+  h += `<h3>一、適用判定</h3>
+  <div class="kv"><b>適用手冊</b><span>${r.manual}<br><span style="color:#5a6460;font-size:14px">${esc(r.manualWhy)}</span></span></div>
+  <div class="kv"><b>適用版本</b><span>${r.version}<br><span style="color:#5a6460;font-size:14px">${esc(r.versionWhy)}</span></span></div>
+  <div class="kv"><b>日常節能架構</b><span>${esc(r.efName)}<br><span style="color:#5a6460;font-size:14px">${esc(r.ef.split.map(x=>x[0]+"（"+x[3].split("≦").pop()+"分）").join("、"))}</span></span></div>
+  <div class="kv"><b>生物多樣性指標</b><span>${r.bio?"適用，採九大指標全評估界線":"不適用，採免評估生物多樣性界線"}<br><span style="color:#5a6460;font-size:14px">${esc(r.bioWhy)}</span></span></div>`;
+
+  h += `<h3>二、等級與門檻</h3>
+  <div class="kv"><b>法規最低等級</b><span>${r.legal||"系統未內建，須自行查核"}</span></div>
+  <div class="kv"><b>施行細則最低等級</b><span>${r.localMin||"無或尚未查明"}</span></div>
+  <div class="kv"><b>容積獎勵起算級</b><span>${r.bonusStart||"未申請容積獎勵"}</span></div>
+  <div class="kv"><b>建議目標等級</b><span style="font-weight:700;color:#1f4d3d;font-size:18px">${r.target}</span></div>
+  <div class="kv"><b>所需總得分</b><span style="font-weight:700;color:#1f4d3d;font-size:18px">${gl(r.target)}</span><br><span style="color:#5a6460;font-size:14px">${esc(r.gradeLabel)}</span></div>
+  <ul style="margin:8px 0 0;padding-left:20px;font-size:15px">${r.targetWhy.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+
+  h += `<details><summary>各等級所需總得分（${esc(r.gradeLabel)}）</summary>
+    <div class="scroll"><table><tr><th>等級</th><th>總得分範圍</th><th>都更獎勵容積</th><th>是否可取得獎勵</th></tr>
+    ${RULES.order.map(g=>{
+      const can = r.bonusStart && RULES.order.indexOf(g)>=RULES.order.indexOf(r.bonusStart);
+      return `<tr${g===r.target?' style="background:#e8f0ec;font-weight:700"':''}><td>${g}</td><td>${gl(g)}</td><td class="n">${RULES.bonusUR[g]}%</td><td>${D.bonus==="none"?"—":(can?"可":"不可（未高於施行細則最低等級）")}</td></tr>`;
+    }).join("")}</table></div>
+    <div style="font-size:14px;color:#5a6460;margin-top:6px">銅級與合格級的獎勵容積，限依都市更新條例第7條第1項第3款實施且面積未達五百平方公尺者。各款獎勵容積不得累計申請。</div>
+    </details>`;
+
+  if(r.legalWhy.length) h += `<div class="note g"><b>法規依據</b>${r.legalWhy.map(x=>esc(x)).join("<br>")}</div>`;
+
+  if(r.calc.length){
+    h += `<h3>三、計算過程</h3>`;
+    r.calc.forEach(c=>{
+      h+=`<div class="calc"><div style="font-weight:700;margin-bottom:4px">${esc(c.title)}</div>`+
+        c.lines.map(([a,b])=>`<div><span class="eq">${esc(a)}：</span>${esc(b)}</div>`).join("")+
+        `<div class="out">${esc(c.out)}</div></div>`;
+    });
+    if(r.bonusCalc){
+      h+=`<div class="scroll"><table><tr><th>等級</th><th>獎勵百分比</th><th>獎勵容積（m²）</th></tr>
+        ${r.bonusCalc.rows.map(([g,p,v])=>`<tr${g===r.target?' style="background:#e8f0ec;font-weight:700"':''}><td>${g}</td><td class="n">${p}</td><td class="n">${v}</td></tr>`).join("")}</table></div>
+        <div style="font-size:14px;color:#5a6460">基準容積 ${fmt(r.bonusCalc.base)} m²。此為概算，實際應依核定之基準容積計算，且各款獎勵不得累計。</div>`;
+    }
+  }
+
+  if(r.mk==="GF"){
+    const ctr = D.hvac==="central";
+    const hl = ' style="background:#eaf3ee;font-weight:700"';
+    h += `<h3>四、EEWH-GF 評估架構與計分權重（2025 年版表 1.6）</h3>`;
+    h += `<div style="font-size:15px;color:#5a6460;margin-bottom:8px">本案判為${ctr?"中央空調型":"非中央空調型"}廠房，下表以底色標示本案適用之權重欄。總得分 Ts ＝ 生態 A ＋ 節能 B ＋ 減廢 C ＋ 健康 D ＋ 創新加分 E，各範疇得分為 ΣRi×Wi。</div>`;
+    h += `<div class="scroll"><table><tr><th>範疇</th><th>指標</th><th>非中央空調型權重</th><th>中央空調型權重</th></tr>`;
+    RULES.scoreGF.forEach(function(row){
+      h += `<tr><td>${row[0]}</td><td>${esc(row[1])}</td><td class="n"${ctr?'':hl}>${row[2]===0?"無得分":row[2]}</td><td class="n"${ctr?hl:''}>${row[3]===0?"無得分":row[3]}</td></tr>`;
+    });
+    h += `<tr><td colspan="2"><b>合計（採逐項節能評估法）</b></td><td class="n"${ctr?'':hl}><b>100</b></td><td class="n"${ctr?hl:''}><b>100</b></td></tr>`;
+    h += `</table></div>`;
+    h += `<div class="note o"><b>採能源成本評估法時的配分</b>以 En4 動態能源解析（權重 35）取代 En1 至 En3（權重合計 35），節能範疇小計不變，總分仍為 100。兩法只能任選一法計算，不得並計。</div>`;
+  } else {
+  h += `<h3>四、指標優先序</h3>
+  <div style="font-size:15px;color:#5a6460;margin-bottom:8px">依本案條件排序。得分上限依 ${r.mk==="RS"?"EEWH-RS":"EEWH-BC"} 2023年版表1.4，以本案適用手冊評定書表 D-1 為準。基準分是指該指標達到基準值即可取得的常數項得分。</div>
+  <div class="scroll"><table>
+  <tr><th>優先度</th><th>指標</th><th>上限</th><th>基準分</th><th>理由與本案提示</th></tr>
+  ${r.ind.map(x=>`<tr>
+    <td>${lvlTag(x.lvl)}</td>
+    <td><b>${x.n}</b>${x.sub?`<br><span style="font-size:13px;color:#5a6460">${esc(x.sub)}</span>`:""}</td>
+    <td class="n">${x.cap}</td><td class="n">${x.base||"無"}</td>
+    <td>${esc(x.why)}<br><span style="color:#5a6460">${esc(x.tip)}</span></td></tr>`).join("")}
+  </table></div>`;
+
+  h += `<div class="note o"><b>放棄指標的真實成本</b>
+    手冊明定「未申請該項指標者，該項系統得分 RSi 為零」，而「依法或依手冊規定免評估者，仍應給予 c 之基本分」。
+    本案列為建議或選配的 ${r.ind.filter(x=>x.lvl==="建議"||x.lvl==="選配").length} 項指標，基準分合計 ${r.baseLoss} 分。
+    全部放棄等於先扣掉 ${r.baseLoss} 分，而相鄰等級的界線差距多在 7 至 11 分之間。</div>`;
+  }
+
+  h += `<h3>五、歷屆案例比對</h3>
+  <div style="font-size:15px;color:#5a6460;margin-bottom:8px">案例庫共 ${r.cases.total} 筆。資料來源為高雄市工務局新工處 49 件公有案件統計（100 至 105 年）、臺北市都市更新事業計畫書 3 案，以及手冊所附實例 1 案。樣本偏公有與學校建築，適用手冊版本較舊，請作為指標投入順序的參考，不要用於預測本案得分。</div>`;
+
+  if(r.freq.n>0){
+    const ks=Object.keys(SC);
+    h += `<div style="font-size:15px;margin-bottom:6px"><b>目標等級（${r.target}）案例的指標檢討頻率</b>　樣本 ${r.freq.n} 件</div>
+    <div class="scroll"><table><tr><th>指標</th><th>檢討件數</th><th>比例</th></tr>
+    ${ks.map(k=>{const c=r.freq.map[k]||0;const p=Math.round(c/r.freq.n*100);
+      return `<tr><td>${SC[k].n}</td><td class="n">${c} / ${r.freq.n}</td><td class="n">${p}%</td></tr>`}).join("")}
+    </table></div>`;
+  } else {
+    h += `<div class="note y"><b>目標等級無對應案例</b>案例庫中沒有 ${r.target} 的案件，無法提供頻率分析。取得更多實際審查報告後即可補上。</div>`;
+  }
+
+  if(r.cases.byType.length){
+    h += `<details><summary>同類型案例（${r.cases.myType}，${r.cases.byType.length} 件）</summary>
+      <div class="scroll"><table><tr><th>案件</th><th>檢討指標</th><th>項數</th><th>等級</th><th>總分</th></tr>
+      ${r.cases.byType.map(c=>`<tr><td>${esc(c.name)}</td><td style="font-size:13.5px">${c.idx.map(k=>SC[k]?SC[k].n:k).join("、")}</td><td class="n">${c.idx.length}</td><td>${c.g}</td><td class="n">${c.rs??"—"}</td></tr>`).join("")}
+      </table></div></details>`;
+  }
+
+  if(r.warn.length){ h += `<h3>六、重點提醒</h3>`; r.warn.forEach(w=>h+=`<div class="note o"><b>${esc(w.t)}</b>${esc(w.m)}</div>`); }
+  if(r.risk.length){ h += `<h3>七、風險清單</h3>`; r.risk.forEach(w=>h+=`<div class="note r"><b>${esc(w.t)}</b>${esc(w.m)}</div>`); }
+
+  // 八、2026 年版對照
+  {
+    const V = RULES.v2026, mk = (r.mk==="RS") ? "RS" : "BC";
+    const SC = V.score[mk], FM = V.formula[mk], GR = V.grade[mk];
+    const mkName = mk==="RS" ? "EEWH-RS" : "EEWH-BC";
+    h += `<h3>八、2026 年版對照（自民國 119 年 7 月 1 日起實施）</h3>`;
+    h += `<div class="note ${r.is2026?"r":"o"}"><b>${r.is2026?"本案適用 2026 年版，以下為正式依據":"本案適用現行 2023 年版，以下僅供對照"}</b>2026 年版將九大指標簡化為六大指標，配分、計分公式與等級界線全面改寫，且 EEWH-BC 與 EEWH-RS 首次採用不同的等級尺度。以下依本案適用之 ${mkName} 列出。</div>`;
+    h += `<div class="scroll"><table><thead><tr><th>六大指標</th><th>配分</th><th>計分公式與上限</th></tr></thead><tbody>`;
+    ["bio","water","ee","lec","indoor","wres"].forEach(k=>{
+      const hi = (k==="ee"||k==="lec") ? ' style="background:#fff7e0"' : '';
+      h += `<tr${hi}><td>${esc(V.name[k])}</td><td>${SC[k]}</td><td style="font-size:14px">${esc(FM[k])}</td></tr>`;
+    });
+    h += `<tr><td><b>合計</b></td><td><b>100</b></td><td></td></tr>`;
+    h += `</tbody></table></div>`;
+
+    const eeC = V.eeCoef[mk], lecC = V.lecCoef[mk];
+    const f2 = v => v.toFixed(2);
+    h += `<div class="calc"><div style="font-weight:700;margin-bottom:4px">2026 年版兩項外部引用指標的取分試算（${mkName}）</div>`;
+    h += `<div><span class="eq">建築能效 2 級（SCORE_EE 70）：</span>RS3 ＝ ${eeC}×(70−50) ＝ ${f2(eeC*20)} 分</div>`;
+    h += `<div><span class="eq">建築能效 1 級（SCORE_EE 80）：</span>RS3 ＝ ${eeC}×(80−50) ＝ ${f2(eeC*30)} 分</div>`;
+    h += `<div><span class="eq">建築能效 1+ 級（SCORE_EE 90）：</span>RS3 ＝ ${eeC}×(90−50) ＝ ${f2(eeC*40)} 分，仍未達上限 ${SC.ee} 分</div>`;
+    h += `<div><span class="eq">建築能效上限 ${SC.ee} 分：</span>須 SCORE_EE 達 ${f2(50+SC.ee/eeC)} 分</div>`;
+    h += `<div><span class="eq">低蘊含碳 LEBR 4 級（CFR 3％）：</span>RS4 ＝ ${lecC}×3 ＝ ${f2(lecC*3)} 分</div>`;
+    h += `<div><span class="eq">低蘊含碳 LEBR 1+ 級（CFR 20％）：</span>RS4 ＝ ${lecC}×20 ＝ ${f2(lecC*20)} 分，僅為上限 ${SC.lec} 分的一半</div>`;
+    h += `<div><span class="eq">低蘊含碳上限 ${SC.lec} 分：</span>須 CFR 達 ${f2(SC.lec/lecC)}％</div>`;
+    h += `<div class="out">取得近零碳建築 1+ 級，建築能效指標仍只拿到 ${f2(eeC*40)} 分；取得低碳建築最高的 1+ 級，低蘊含碳指標也只拿到 ${f2(lecC*20)} 分。這兩項在 2026 年版都不設 1.5 分基本得分，合計 ${SC.ee+SC.lec} 分全靠實績</div></div>`;
+
+    h += `<div class="scroll"><table><thead><tr><th>等級</th><th>${mkName} 2026 年版界線</th><th>現行 2023 年版界線（九大指標全評估）</th></tr></thead><tbody>`;
+    const cur = RULES.grade.full;
+    ["合格級","銅級","銀級","黃金級","鑽石級"].forEach(g=>{
+      const n = GR[g], o = cur[g];
+      const ns = (n[0]===null? "RS ＜ "+n[1] : (n[1]===null? n[0]+" ≦ RS" : n[0]+" ≦ RS ＜ "+n[1]));
+      const os = (o[1]===null? o[0]+" ≦ RS" : o[0]+" ≦ RS ＜ "+o[1]);
+      const hi = g===r.target ? ' style="background:#eaf3ee"' : '';
+      h += `<tr${hi}><td>${g}</td><td><b>${ns}</b></td><td>${os}</td></tr>`;
+    });
+    h += `</tbody></table></div>`;
+    h += `<div class="note o"><b>等級界線為什麼整組提高</b>${esc(V.shift)}</div>`;
+    h += `<div class="note r"><b>免評估生物多樣性的路徑消失</b>${esc(V.nobio)}</div>`;
+    h += `<div class="note o"><b>門檻指標的變動</b>${esc(V.gate)}</div>`;
+  }
+
+  h += `<h3>九、交給 Claude Project 做深度判斷</h3>
+  <div style="font-size:15px;color:#5a6460;margin-bottom:8px">以下內容已整理為結構化簡報。複製後貼進綠建築評估系統的 Claude Project，可接著做兩種算法的試算比較、指標計算、以及審查報告的比對分析。</div>
+  <textarea id="brief" readonly>${esc(brief(r))}</textarea>
+  <div class="nav no-print">
+    <button class="btn orange" data-copy>複製給 Claude Project</button>
+    <button class="btn ghost" id="back">回上一步修改</button>
+    <button class="btn ghost" id="restart">重新評估</button>
+  </div>`;
+
+  h += `</div>`;
+  return h;
+}
+
+function brief(r){
+  const L=[];
+  const lab=(k,arr)=>{const q=STEPS.flatMap(s=>s.qs).find(x=>x.k===k);
+    if(!q||!q.o) return D[k]??"";
+    if(Array.isArray(arr)) return arr.map(v=>(q.o.find(o=>o[0]===v)||[,v])[1]).join("、")||"無";
+    return (q.o.find(o=>o[0]===D[k])||[,D[k]])[1]??"";};
+  L.push("【綠建築前期評估　系統判定結果】");
+  L.push("");
+  L.push("一、輸入條件");
+  L.push("・身分："+lab("role"));
+  L.push("・縣市："+lab("city")+"　建築類組："+lab("use"));
+  L.push("・基地面積："+fmt(num(D.area))+" m²　法定建蔽率："+(D.bcr||"—")+"%　法定容積率："+(D.far||"—")+"%");
+  L.push("・預計總樓地板面積："+(D.gfa?fmt(num(D.gfa))+" m²":"未填"));
+  L.push("・產權："+lab("owner")+(D.cost?"　工程總造價："+D.cost+"萬元":""));
+  L.push("・容積獎勵法源："+lab("bonus")+"　施行細則最低等級："+lab("minlocal"));
+  L.push("・建造執照申請日："+(D.permit||"未填")+"　預計評定申請日："+(D.assess||"未填"));
+  L.push("・進階欄位：使用分區 "+(r.zoneName||"未填")+"　地上樓層 "+(D.floors||"未填")+"　建築高度 "+(D.height||"未填")+"　海拔800公尺以上 "+(D.alt800==="yes"?"是":D.alt800==="no"?"否":"未填")+"　社會住宅 "+(D.social==="yes"?"是":D.social==="no"?"否":"未填")+"　複合用途 "+(D.mixed==="yes"?"是":D.mixed==="no"?"否":"未填")+"　空調冷卻能力 "+(D.cooling?D.cooling+"kW":"未填")+"　預估SCORE_EE "+(D.scoreee||"未填")+"　預估CFR "+(D.cfr?D.cfr+"%":"未填"));
+  L.push("・空調型式："+lab("hvac")+"　併同申請 BERS："+lab("bers"));
+  L.push("・綠地比例："+(D.greenratio?D.greenratio+"%":"未填"));
+  L.push("・大耗水項目："+lab("heavy",D.heavy));
+  L.push("・基地特殊條件："+lab("site",D.site));
+  L.push("");
+  L.push("二、系統判定");
+  L.push("・適用手冊："+r.manual);
+  L.push("・適用版本："+r.version);
+  L.push("・生物多樣性指標："+(r.bio?"適用（九大指標全評估界線）":"不適用（免評估生物多樣性界線）"));
+  L.push("・法規最低等級："+(r.legal||"未內建，須查核"));
+  L.push("・容積獎勵起算級："+(r.bonusStart||"未申請容積獎勵"));
+  L.push("・建議目標等級："+r.target);
+  if(r.bers17) L.push("・建築能效分階段導入（手冊表1.7）："+r.bers17.cat+"　"+(r.bers17.pub?"公有":"民間")+"新建預定時程 民國"+r.bers17.when+"　"+(r.bers17.conf?"已查得評定機構公告":"尚未查得函頒公告，須向評定機構確認"));
+  const a=r.gradeTable[r.target];
+  L.push("・所需總得分："+(a[1]===null?a[0]+" 以上":a[0]+" 以上、未達 "+a[1])+"（"+r.gradeLabel+"）");
+  if(r.lambdaC!==undefined) L.push("・基地保水基準值 λc："+r.lambdaC.toFixed(3));
+  L.push("・日常節能適用架構："+r.efName+"，分項評估法子項為 "+r.ef.split.map(x=>x[0]).join("、")+"；建築能效評估法 "+r.ef.bers);
+  if(r.bonusCalc) L.push("・基準容積："+fmt(r.bonusCalc.base)+" m²");
+  L.push("");
+  L.push("三、指標優先序");
+  r.ind.forEach(x=>L.push("・["+x.lvl+"] "+x.n+"（上限 "+x.cap+" 分，基準分 "+(x.base||"無")+"）"));
+  L.push("");
+  L.push("四、請接著協助");
+  L.push("1. 以本案條件分別試算日常節能的分項評估法與能效評估法，列出完整計算過程後比較何者有利。");
+  L.push("2. 針對列為必選與關鍵的指標，逐項說明本案可採取的設計策略與預估得分區間，並列出計算所需的資料清單。");
+  L.push("3. 檢核本案是否有尚未發現的法規義務或退審風險。");
+  L.push("4. 若知識庫中已有條件相近的實際審查報告，請比對其指標得分結構與本案的差異。");
+  L.push("");
+  L.push("註：以上判定依本案適用手冊之現行版本（基本型與住宿類 2023 年版，廠房類與社區類 2025 年版）之配分與等級界線。請於回覆中標明所引用的手冊版本與表號，並提醒須以本案評定書表 D-1 核對之處。本評估為前期規劃參考，不具評定效力，亦非簽證依據。");
+  return L.join("\n");
+}
+
+$("#dbinfo").textContent = "案例庫 "+CASES.length+" 筆　｜　"+RULES.manualVer;
+draw();
+</script>
+</body>
+</html>
