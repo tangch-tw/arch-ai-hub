@@ -1,0 +1,1322 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>設計構想發展工具｜中國科技大學 規劃與設計學院</title>
+<meta name="description" content="依據 Tang (2023) 設計概念持續發展研究建置的學生工具：輸入基地、衝突與操作，產出概念生成過程、中文說明文字與可下載的高解析概念圖。">
+<style>
+:root{
+  --green:#18584d;
+  --green-d:#0f3b33;
+  --green-l:#2d7a6b;
+  --ink:#18332f;
+  --muted:#536b64;
+  --paper:#f5f3eb;
+  --card:#ffffff;
+  --line:#d3ddd4;
+  --gold:#d7a555;
+  --gold-d:#8a6226;
+  --soft:#e3ebe1;
+  --warn:#f0e8d7;
+  --font:"Microsoft JhengHei","微軟正黑體","PingFang TC","Noto Sans TC","Heiti TC",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);line-height:1.75;font-size:16px}
+main{max-width:880px;margin:auto;padding:16px 18px 64px}
+
+header{background:var(--green);color:#fff;border-radius:20px;padding:26px 24px;margin-bottom:20px}
+.eyebrow{font-size:12px;letter-spacing:2px;color:#dae8d5}
+header h1{font-size:30px;line-height:1.35;margin:14px 0 10px}
+header p{color:#e0ebe5;margin:0;font-size:15px}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.tags span{border:1px solid #7c9e92;border-radius:30px;font-size:12px;padding:3px 11px;color:#e8f1ec}
+
+h2{font-size:20px;margin:30px 0 10px;display:flex;align-items:center;gap:10px}
+h2 .n{background:var(--green);color:#fff;font-size:13px;width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:0 0 26px}
+h3{font-size:17px;margin:0 0 8px}
+p{margin:8px 0}
+small,.muted{color:var(--muted);font-size:13px;line-height:1.7}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:12px 0}
+.card.gold{border-left:4px solid var(--gold)}
+.intro{background:var(--soft);border-radius:14px;padding:16px 18px;font-size:15px}
+
+.field{margin:16px 0}
+.field > label.q{display:block;font-weight:bold;font-size:15px;margin-bottom:4px}
+.field .hint{display:block;color:var(--muted);font-size:13px;margin-bottom:8px;line-height:1.6}
+.req{color:var(--gold-d);font-size:12px;font-weight:normal;margin-left:6px}
+.opt{color:var(--muted);font-size:12px;font-weight:normal;margin-left:6px}
+
+input[type=text],input[type=number],textarea,select{
+  width:100%;font-family:var(--font);font-size:15px;color:var(--ink);
+  background:#fcfcfa;border:1px solid var(--line);border-radius:10px;padding:10px 12px;line-height:1.6}
+textarea{resize:vertical;min-height:72px}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--green-l);outline-offset:1px;border-color:var(--green-l)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row > div{flex:1 1 150px}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;width:0;height:0}
+.chip span{display:inline-block;border:1px solid var(--line);background:#fcfcfa;border-radius:30px;
+  padding:7px 14px;font-size:14px;cursor:pointer;user-select:none;transition:.15s}
+.chip input:checked + span{background:var(--green);color:#fff;border-color:var(--green)}
+.chip input:focus-visible + span{outline:2px solid var(--gold);outline-offset:2px}
+.chip.g input:checked + span{background:var(--gold-d);border-color:var(--gold-d)}
+
+.stage-opt{display:block;border:1px solid var(--line);background:#fcfcfa;border-radius:12px;padding:12px 14px;margin-bottom:8px;cursor:pointer}
+.stage-opt input{margin-right:8px}
+.stage-opt strong{font-size:15px}
+.stage-opt em{display:block;font-style:normal;color:var(--muted);font-size:13px;margin-top:2px;padding-left:22px}
+.stage-opt:has(input:checked){border-color:var(--green);background:var(--soft);border-left:4px solid var(--gold)}
+
+.metricline{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.metricline label{flex:1 1 180px;font-size:14px}
+.metricline input[type=text]{flex:0 1 150px;width:auto}
+
+button{font-family:var(--font);cursor:pointer;border:0;border-radius:30px;font-size:15px;padding:12px 24px;transition:.15s}
+.btn-main{background:var(--green);color:#fff;font-size:17px;padding:15px 34px;width:100%;font-weight:bold;letter-spacing:1px}
+.btn-main:hover{background:var(--green-d)}
+.btn-s{background:var(--soft);color:var(--green);border:1px solid var(--line);font-size:14px;padding:8px 16px}
+.btn-s:hover{background:#d5e2d2}
+.btn-g{background:var(--gold-d);color:#fff;font-size:14px;padding:9px 18px}
+.btn-g:hover{background:#6f4e1d}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+#result{display:none}
+#result.on{display:block}
+
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin:22px 0 0;padding-bottom:0}
+.tab{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 14px;font-size:15px;color:var(--muted)}
+.tab.on{color:var(--green);border-bottom-color:var(--gold);font-weight:bold}
+.pane{display:none;padding-top:6px}
+.pane.on{display:block}
+
+.advice{border-left:4px solid var(--green);background:#fff;border:1px solid var(--line);border-left-width:4px;border-radius:12px;padding:16px 18px;margin:12px 0}
+.advice.alert{border-left-color:var(--gold-d);background:var(--warn)}
+.advice h4{margin:0 0 6px;font-size:16px}
+.advice .tagline{font-size:12px;letter-spacing:1px;color:var(--green);font-weight:bold}
+.advice.alert .tagline{color:var(--gold-d)}
+.advice ul{margin:8px 0 0;padding-left:20px}
+.advice li{margin:4px 0}
+.ev{font-size:12px;color:var(--muted);margin-top:8px;display:block;border-top:1px dashed var(--line);padding-top:6px}
+
+.txtbox{background:#fcfcfa;border:1px solid var(--line);border-radius:12px;padding:16px;margin:10px 0;white-space:pre-wrap;line-height:2;font-size:15px}
+.txtbox.lead{background:var(--soft);font-size:17px;font-weight:bold;line-height:1.9}
+.counter{font-size:12px;color:var(--muted);text-align:right}
+.speech b{color:var(--green)}
+
+.figwrap{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;overflow-x:auto}
+.figwrap svg{display:block;width:100%;height:auto;min-width:320px}
+
+.notice{background:var(--warn);padding:14px 16px;border-radius:12px;font-size:13px;line-height:1.8;margin:16px 0}
+.err{background:#f6e2dd;border:1px solid #d8b4a8;color:#7a3a28;padding:12px 16px;border-radius:12px;margin:12px 0;display:none}
+.err.on{display:block}
+
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--green);white-space:nowrap}
+.table-wrap{overflow-x:auto}
+
+footer{border-top:1px solid var(--line);font-size:12px;color:var(--muted);margin-top:40px;padding-top:18px;line-height:1.9}
+footer a{color:var(--green)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:28px;background:var(--green-d);color:#fff;
+  padding:11px 22px;border-radius:30px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:50}
+.toast.on{opacity:1}
+
+@media(max-width:560px){
+  main{padding:12px 12px 48px}
+  header{padding:20px 18px}
+  header h1{font-size:25px}
+  .card{padding:14px}
+  .btn-main{font-size:16px}
+}
+@media print{
+  body{background:#fff}
+  header{background:#fff;color:var(--ink);border:2px solid var(--green)}
+  header p,.eyebrow{color:var(--muted)}
+  .tags span{border-color:var(--line);color:var(--muted)}
+  form,.tabs,.btnrow,button{display:none !important}
+  .pane{display:block !important}
+  .card,.advice,.figwrap{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <div class="eyebrow">建築系設計課 · 概念發展階段</div>
+  <h1>設計構想發展工具</h1>
+  <p>把一句講不清楚的構想，變成有來源、可操作、能檢驗、也說得出口的設計概念。</p>
+  <div class="tags">
+    <span>大學部設計課</span><span>D2 概念發展</span><span>可輸出高解析圖檔</span><span>繁體中文</span>
+  </div>
+</header>
+
+<div class="intro">
+  <strong>這個工具在幫你做什麼。</strong>依據 Tang（2023）對設計概念發展歷程的問卷研究，概念的成形是一個反覆循環：先從案例取得一個<strong>基模</strong>，再依基地特性<strong>同化</strong>，以圖面或模型<strong>調節</strong>，最後讓它與機能及基地條件達成<strong>平衡</strong>。你把手上已知的條件填進去，工具會指出你現在位於哪一段、下一步該做什麼，並產出三份可直接帶進評圖的成果。
+  <div class="btnrow">
+    <button type="button" class="btn-s" onclick="loadDemo()">載入示範資料看看</button>
+    <button type="button" class="btn-s" onclick="clearAll()">清空重填</button>
+  </div>
+</div>
+
+<form id="form" onsubmit="return false;">
+
+<h2><span class="n">1</span>基地與課題</h2>
+<div class="card">
+  <div class="field">
+    <label class="q" for="f_type">設計題目或建築類型<span class="req">必填</span></label>
+    <span class="hint">例如：社區活動中心、半戶外共學亭、小型圖書館、社會住宅公共空間。</span>
+    <input type="text" id="f_type" list="l_type" placeholder="例：校園邊界的半戶外共學亭">
+    <datalist id="l_type">
+      <option value="社區活動中心"><option value="半戶外共學亭"><option value="小型圖書館">
+      <option value="社會住宅公共空間"><option value="市場改造"><option value="老屋再利用">
+      <option value="幼兒園"><option value="濱水休憩設施"><option value="青年住宅">
+    </datalist>
+  </div>
+  <div class="field">
+    <label class="q">基地尺寸<span class="req">必填</span></label>
+    <span class="hint">概估即可，用來決定示意平面的長寬比例。</span>
+    <div class="row">
+      <div><input type="number" id="f_w" min="1" placeholder="東西向 (m)"></div>
+      <div><input type="number" id="f_d" min="1" placeholder="南北向 (m)"></div>
+    </div>
+  </div>
+  <div class="field">
+    <label class="q">基地環境特徵<span class="req">至少一項</span></label>
+    <span class="hint">這些會標示在示意平面的對應方位上，成為概念必須回應的條件。</span>
+    <div class="chips" id="c_env"></div>
+  </div>
+  <div class="field">
+    <label class="q" for="f_context">地方與文化脈絡<span class="opt">選填</span></label>
+    <span class="hint">論文指出，基地調查得到的文化脈絡是概念「同化」的主要素材，學生在這一項多半能自行勝任。</span>
+    <textarea id="f_context" placeholder="例：舊市場旁的巷弄，傍晚有固定的攤販聚集；里民習慣在廟埕前的榕樹下乘涼。"></textarea>
+  </div>
+</div>
+
+<h2><span class="n">2</span>使用者與衝突</h2>
+<div class="card gold">
+  <p class="muted" style="margin-top:0">概念的起點是一組真實的衝突，不是一個形容詞。沒有衝突，概念就無法指導設計決策。</p>
+  <div class="field">
+    <label class="q">主要使用者<span class="req">至少一項</span></label>
+    <div class="chips" id="c_users"></div>
+    <input type="text" id="f_users_other" placeholder="其他使用者，以頓號分隔" style="margin-top:10px">
+  </div>
+  <div class="field">
+    <label class="q" for="f_cA">甲方使用者或活動需要什麼<span class="req">必填</span></label>
+    <input type="text" id="f_cA" placeholder="例：雨天需要一條不中斷、可快速穿越的通路">
+  </div>
+  <div class="field">
+    <label class="q" for="f_cB">乙方使用者或活動需要什麼<span class="req">必填</span></label>
+    <input type="text" id="f_cB" placeholder="例：需要能安靜停留一小時以上的共讀座席">
+  </div>
+  <div class="field">
+    <label class="q" for="f_where">兩者在哪裡、什麼時候互相干擾<span class="opt">選填但強烈建議</span></label>
+    <input type="text" id="f_where" placeholder="例：放學後十六時至十八時，在基地中央的南北向路徑上">
+  </div>
+</div>
+
+<h2><span class="n">3</span>概念從哪裡來</h2>
+<div class="card">
+  <div class="field">
+    <label class="q">靈感來源<span class="req">至少一項</span></label>
+    <span class="hint">論文的相關分析指出，教師引導與其他各途徑皆相關，其中與案例研究的相關最高（r = 0.517）。勾選愈貼近實情愈好，工具會針對缺口提醒。</span>
+    <div class="chips" id="c_src"></div>
+  </div>
+  <div class="field">
+    <label class="q" for="f_case">參考案例，以及你要借用的「機制」<span class="opt">選填</span></label>
+    <span class="hint">寫下它解決了什麼問題、靠什麼空間關係解決，不要只寫外形或建築師名字。</span>
+    <textarea id="f_case" placeholder="例：某社區圖書館以兩條平行帶分開通行與閱讀，借用的是「把速度不同的活動並置但不互相阻斷」這個機制，不是它的屋頂造型。"></textarea>
+  </div>
+</div>
+
+<h2><span class="n">4</span>你打算怎麼操作</h2>
+<div class="card">
+  <div class="field">
+    <label class="q">主要空間操作<span class="req">一至三項</span></label>
+    <span class="hint">第一個勾選的動詞會決定示意平面的空間結構。操作動詞必須能在平面或剖面上畫出來。</span>
+    <div class="chips" id="c_ops"></div>
+  </div>
+  <div class="field">
+    <label class="q">發展媒介<span class="req">必填</span></label>
+    <span class="hint">論文發現圖像與模型是最常用的兩種媒介，且一般大學學生偏好模型、科技大學學生偏好圖像。</span>
+    <div class="chips" id="c_medium"></div>
+  </div>
+</div>
+
+<h2><span class="n">5</span>你要用什麼證據檢驗</h2>
+<div class="card">
+  <div class="field">
+    <label class="q">可檢驗指標<span class="req">至少一項</span></label>
+    <span class="hint">勾選後填入你這一版實際量到的數值。沒有數值就先留白，但要知道這一項還沒被檢驗過。</span>
+    <div id="c_metrics"></div>
+  </div>
+</div>
+
+<h2><span class="n">6</span>永續議題</h2>
+<div class="card">
+  <div class="field">
+    <label class="q" for="f_sdg">連結的永續發展目標<span class="opt">選填</span></label>
+    <span class="hint">論文發現主動把 SDGs 納入概念的學生，評圖時傾向得到較好的評價（E2 與 E4 呈相關）。選了之後必須說明它對應哪一項空間決策，不是貼標誌。</span>
+    <select id="f_sdg">
+      <option value="">暫不連結</option>
+      <option value="SDG 3 健康與福祉">SDG 3　健康與福祉</option>
+      <option value="SDG 4 優質教育">SDG 4　優質教育</option>
+      <option value="SDG 6 淨水與衛生">SDG 6　淨水與衛生</option>
+      <option value="SDG 7 可負擔能源">SDG 7　可負擔能源</option>
+      <option value="SDG 10 減少不平等">SDG 10　減少不平等</option>
+      <option value="SDG 11 永續城鄉">SDG 11　永續城鄉與公共空間</option>
+      <option value="SDG 12 責任消費與生產">SDG 12　責任消費與生產</option>
+      <option value="SDG 13 氣候行動">SDG 13　氣候行動</option>
+      <option value="SDG 15 陸域生態">SDG 15　陸域生態</option>
+    </select>
+  </div>
+  <div class="field">
+    <label class="q" for="f_sdgact">它對應你的哪一項空間決策<span class="opt">選填</span></label>
+    <input type="text" id="f_sdgact" placeholder="例：保留連續且無高差的南北通路，讓推車與輪椅使用者都能穿越">
+  </div>
+</div>
+
+<h2><span class="n">7</span>你現在卡在哪裡</h2>
+<div class="card gold">
+  <p class="muted" style="margin-top:0">這一題決定工具給你哪一組建議。論文指出，基模與同化適合學習成效一般的學生著力，調節與平衡適合學習成效較佳的學生推進。誠實回答比較有用。</p>
+  <div id="c_stage"></div>
+</div>
+
+<div class="err" id="err"></div>
+<button type="button" class="btn-main" onclick="run()">產出我的設計構想</button>
+
+</form>
+
+<div id="result">
+
+<div class="tabs" id="tabs">
+  <button class="tab on" data-p="p1" onclick="tab('p1')">方向建議</button>
+  <button class="tab" data-p="p2" onclick="tab('p2')">概念生成過程</button>
+  <button class="tab" data-p="p3" onclick="tab('p3')">中文說明文字</button>
+  <button class="tab" data-p="p4" onclick="tab('p4')">概念成形圖</button>
+</div>
+
+<div class="pane on" id="p1">
+  <h2 style="margin-top:20px"><span class="n">A</span>你現在該做什麼</h2>
+  <div id="adviceBox"></div>
+</div>
+
+<div class="pane" id="p2">
+  <h2 style="margin-top:20px"><span class="n">B</span>概念生成過程</h2>
+  <p class="muted">這張圖說明你的概念目前走到哪裡。把它放在展板的概念發展區，可以讓評圖老師看見你的推論軌跡，而不是只看到最後的成果。</p>
+  <div class="figwrap"><div id="fig1"></div></div>
+  <div class="btnrow">
+    <button class="btn-g" onclick="dl('fig1','concept-process','png')">下載 PNG 透明底</button>
+    <button class="btn-g" onclick="dl('fig1','concept-process','jpg')">下載 JPG 白底</button>
+    <button class="btn-s" onclick="dl('fig1','concept-process','svg')">下載 SVG 向量</button>
+  </div>
+</div>
+
+<div class="pane" id="p3">
+  <h2 style="margin-top:20px"><span class="n">C</span>中文說明文字</h2>
+  <p class="muted">論文中「評圖時能清楚表達概念」是全問卷平均最低的一項（4.61）。以下三段文字由你填的同一組條件生成，三者口徑一致，可以直接改寫後使用。</p>
+
+  <h3 style="margin-top:20px">一句話概念</h3>
+  <div class="txtbox lead" id="t_lead"></div>
+  <div class="btnrow"><button class="btn-s" onclick="cp('t_lead')">複製</button></div>
+
+  <h3 style="margin-top:22px">書面概念說明</h3>
+  <div class="txtbox" id="t_para"></div>
+  <div class="counter" id="t_count"></div>
+  <div class="btnrow"><button class="btn-s" onclick="cp('t_para')">複製</button></div>
+
+  <h3 style="margin-top:22px">六十秒口述稿</h3>
+  <div class="txtbox speech" id="t_speech"></div>
+  <div class="btnrow"><button class="btn-s" onclick="cp('t_speech')">複製</button></div>
+
+  <h3 style="margin-top:22px">拿去 AI 深化的提示詞</h3>
+  <p class="muted">上面的文字是依你的輸入組出來的骨架，句型會比較固定。把這段提示詞複製到 Claude 或其他語言模型，可以得到更貼近你自己語氣的版本。提示詞已經寫好限制條件，不會讓 AI 替你編造沒有檢驗過的數據。</p>
+  <div class="txtbox" id="t_prompt" style="font-size:14px;line-height:1.85"></div>
+  <div class="btnrow"><button class="btn-g" onclick="cp('t_prompt')">複製提示詞</button></div>
+</div>
+
+<div class="pane" id="p4">
+  <h2 style="margin-top:20px"><span class="n">D</span>概念成形圖</h2>
+
+  <h3 style="margin-top:18px">圖一　概念關係圖</h3>
+  <p class="muted">說明衝突如何經由空間操作被化解。這張圖不涉及具體形狀，適合放在展板概念區的最上方。</p>
+  <div class="figwrap"><div id="fig2"></div></div>
+  <div class="btnrow">
+    <button class="btn-g" onclick="dl('fig2','concept-relation','png')">下載 PNG 透明底</button>
+    <button class="btn-g" onclick="dl('fig2','concept-relation','jpg')">下載 JPG 白底</button>
+    <button class="btn-s" onclick="dl('fig2','concept-relation','svg')">下載 SVG 向量</button>
+  </div>
+
+  <h3 style="margin-top:26px">圖二　基地示意平面</h3>
+  <p class="muted">依你勾選的第一個操作動詞生成空間結構，並把環境特徵標在對應方位。這是概念的空間假說，不是設計成果，請以自己的手繪或模型檢驗後再修改。</p>
+  <div class="figwrap"><div id="fig3"></div></div>
+  <div class="btnrow">
+    <button class="btn-g" onclick="dl('fig3','concept-plan','png')">下載 PNG 透明底</button>
+    <button class="btn-g" onclick="dl('fig3','concept-plan','jpg')">下載 JPG 白底</button>
+    <button class="btn-s" onclick="dl('fig3','concept-plan','svg')">下載 SVG 向量</button>
+  </div>
+
+  <div class="notice">
+    <strong>貼進展板前請先確認。</strong>PNG 為透明底，疊在淺色或中間調的展板底色上不會出現白框；若你的展板是深色底，圖中的深色文字會讀不出來，請改用 SVG 在繪圖軟體中反白後再置入。JPG 為白底，長邊輸出 3600 px，在 A1 展板上放大到三分之一版面約相當於 450 dpi，列印仍然清晰。SVG 為向量檔，可在 Illustrator 或 Affinity 中改色與改字。這三張圖是你概念的圖解，不能取代平面圖、剖面圖與模型照片。
+  </div>
+</div>
+
+</div>
+
+<footer>
+  <p><strong>學理依據</strong>　Tang, C.-H. (2023). Constructing Operational Methods for the Continuous Development of Design Concepts. <em>Sustainability</em>, 15(11), 8444. <a href="https://doi.org/10.3390/su15118444" target="_blank" rel="noopener">doi:10.3390/su15118444</a>（CC BY 4.0）。工具中引述的平均值、相關係數與四階段歷程均取自該文研究結果段。</p>
+  <p><strong>使用界線</strong>　原研究對象為建築系四年級學生，採自陳式問卷，並非教學介入實驗。本工具將其研究發現轉為大學部設計課的操作提示，屬教學改編，未經效度驗證。工具產出的示意平面為依輸入條件生成的圖解假說，不構成法規檢討、結構安全或環境效能的證明。</p>
+  <p>中國科技大學　規劃與設計學院　建築系｜本工具為教學用途，歡迎自由使用與改作，請保留出處。</p>
+</footer>
+
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* ========== 選項定義 ========== */
+
+const ENV = [
+  {k:"west_sun", t:"西側午後日曬", side:"W", icon:"sun"},
+  {k:"east_sun", t:"東側晨光",     side:"E", icon:"sun"},
+  {k:"wind",     t:"夏季西南風",   side:"SW",icon:"wind"},
+  {k:"road",     t:"臨主要道路",   side:"S", icon:"road"},
+  {k:"lane",     t:"臨巷弄",       side:"N", icon:"road"},
+  {k:"noise",    t:"噪音源",       side:"S", icon:"noise"},
+  {k:"tree",     t:"既有喬木",     side:"NE",icon:"tree"},
+  {k:"slope",    t:"地形高差",     side:"E", icon:"slope"},
+  {k:"neighbor", t:"鄰棟遮擋",     side:"N", icon:"block"},
+  {k:"view",     t:"景觀視野",     side:"W", icon:"view"},
+  {k:"water",    t:"臨水岸",       side:"W", icon:"water"},
+  {k:"flow",     t:"既有人流穿越", side:"NS",icon:"flow"}
+];
+
+const USERS = ["社區居民","高齡者","學齡兒童","學生","通勤者","攤商","照顧者與嬰幼兒","輪椅使用者","訪客"];
+
+const SRC = [
+  {k:"B1", t:"案例研究",      note:"論文中與教師引導相關最高（r = 0.517），也是第二重要的生成途徑"},
+  {k:"B2", t:"基地文化脈絡",  note:"由基地調查取得，是概念「同化」階段的主要素材"},
+  {k:"B3", t:"材料與構造",    note:"論文指出此項最需教師介入，學生不易自行整合"},
+  {k:"B4", t:"教師引導或桌評",note:"論文認定為最關鍵途徑，與其他各途徑皆相關"},
+  {k:"B5", t:"設計過程中才浮現",note:"容易變成替完成造形補故事，需保留修改軌跡"}
+];
+
+const OPS = [
+  {k:"juxtapose", t:"並置", d:"把兩種活動並排安置，彼此可見但不互相阻斷"},
+  {k:"separate",  t:"分隔", d:"以實體或綠帶把兩種活動明確分開"},
+  {k:"stagger",   t:"錯開", d:"兩個量體前後錯位，在交界處擠出空隙"},
+  {k:"setback",   t:"退縮", d:"量體退離邊界，留出緩衝的前院或廊道"},
+  {k:"lift",      t:"抬升", d:"量體抬起，底層釋放為通透的半戶外空間"},
+  {k:"sink",      t:"下沉", d:"局部下沉，以高程差界定不同性質的空間"},
+  {k:"link",      t:"串連", d:"數個小量體以一條路徑串起"},
+  {k:"enclose",   t:"圍塑", d:"量體圍出一個中介的院落"},
+  {k:"penetrate", t:"穿越", d:"讓一條路徑貫穿量體，內外連成一氣"},
+  {k:"fold",      t:"折疊", d:"量體順應邊界折線配置，產生數個不同朝向的面"}
+];
+
+const MEDIUM = [
+  {k:"C3", t:"圖像與圖解"},
+  {k:"C4", t:"實體模型"},
+  {k:"C2", t:"文字描述"},
+  {k:"C5", t:"案例轉化"}
+];
+
+const METRICS = [
+  {k:"width",  t:"主要通路最窄淨寬", unit:"m"},
+  {k:"shade",  t:"停留區遮蔽比例",   unit:"%"},
+  {k:"seats",  t:"座位或容納人數",   unit:"席"},
+  {k:"area",   t:"樓地板或屋頂投影面積", unit:"m²"},
+  {k:"open",   t:"立面開口率",       unit:"%"},
+  {k:"green",  t:"透水或綠覆面積",   unit:"m²"},
+  {k:"sight",  t:"視線可及的停留點數", unit:"處"},
+  {k:"step",   t:"無高差路徑長度",   unit:"m"}
+];
+
+const STAGES = [
+  {k:"base", t:"我還沒有概念，或只想得到形容詞",
+   e:"例如只寫得出「流動」「共融」「與自然共生」，但不知道它要處理什麼問題。",
+   zh:"基模 base model"},
+  {k:"assim", t:"我有一個概念，但它跟這塊基地沒什麼關係",
+   e:"換到另一塊基地也成立，代表概念還沒有被基地的條件修改過。",
+   zh:"同化 assimilation"},
+  {k:"mod", t:"我畫出來了，但不知道這樣改對不對",
+   e:"有圖有模型，卻缺少判斷修改方向的依據。",
+   zh:"調節 moderation"},
+  {k:"bal", t:"我畫得出來，但講不清楚，或概念撐不到最後",
+   e:"評圖被問就答不上來，或概念只出現在第一張圖。",
+   zh:"平衡 balance"}
+];
+
+/* ========== 建立表單 ========== */
+
+function chip(group, val, label, cls){
+  return '<label class="chip ' + (cls||'') + '"><input type="checkbox" name="' + group + '" value="' + val + '"><span>' + label + '</span></label>';
+}
+function radioChip(group, val, label){
+  return '<label class="chip"><input type="radio" name="' + group + '" value="' + val + '"><span>' + label + '</span></label>';
+}
+
+document.getElementById("c_env").innerHTML = ENV.map(function(e){ return chip("env", e.k, e.t); }).join("");
+document.getElementById("c_users").innerHTML = USERS.map(function(u){ return chip("users", u, u); }).join("");
+document.getElementById("c_src").innerHTML = SRC.map(function(s){ return chip("src", s.k, s.t); }).join("");
+document.getElementById("c_ops").innerHTML = OPS.map(function(o){ return chip("ops", o.k, o.t, "g"); }).join("");
+document.getElementById("c_medium").innerHTML = MEDIUM.map(function(m){ return radioChip("medium", m.k, m.t); }).join("");
+
+document.getElementById("c_metrics").innerHTML = METRICS.map(function(m){
+  return '<div class="metricline">' +
+    '<label class="chip"><input type="checkbox" name="metric" value="' + m.k + '"><span>' + m.t + '</span></label>' +
+    '<input type="text" id="mv_' + m.k + '" placeholder="本版數值（' + m.unit + '）">' +
+  '</div>';
+}).join("");
+
+document.getElementById("c_stage").innerHTML = STAGES.map(function(s){
+  return '<label class="stage-opt"><input type="radio" name="stage" value="' + s.k + '">' +
+    '<strong>' + s.t + '</strong><em>' + s.e + '</em></label>';
+}).join("");
+
+/* 限制操作動詞最多三項 */
+document.getElementById("c_ops").addEventListener("change", function(){
+  var on = document.querySelectorAll('input[name=ops]:checked');
+  if(on.length > 3){
+    on[on.length-1].checked = false;
+    toast("空間操作最多勾選三項，第一項決定示意平面的結構");
+  }
+});
+
+/* ========== 讀取輸入 ========== */
+
+function val(id){ var el = document.getElementById(id); return el ? el.value.trim() : ""; }
+function checked(name){
+  return Array.prototype.slice.call(document.querySelectorAll('input[name=' + name + ']:checked')).map(function(i){ return i.value; });
+}
+function radio(name){
+  var el = document.querySelector('input[name=' + name + ']:checked');
+  return el ? el.value : "";
+}
+
+function gather(){
+  var users = checked("users");
+  var other = val("f_users_other");
+  if(other){ users = users.concat(other.split(/[、,，]/).map(function(s){return s.trim();}).filter(Boolean)); }
+  var metrics = checked("metric").map(function(k){
+    var m = METRICS.filter(function(x){ return x.k === k; })[0];
+    return { k:k, t:m.t, unit:m.unit, v:val("mv_" + k) };
+  });
+  return {
+    type: val("f_type"),
+    w: parseFloat(val("f_w")) || 0,
+    d: parseFloat(val("f_d")) || 0,
+    env: checked("env"),
+    context: val("f_context"),
+    users: users,
+    cA: val("f_cA"),
+    cB: val("f_cB"),
+    where: val("f_where"),
+    src: checked("src"),
+    caseNote: val("f_case"),
+    ops: checked("ops"),
+    medium: radio("medium"),
+    metrics: metrics,
+    sdg: val("f_sdg"),
+    sdgAct: val("f_sdgact"),
+    stage: radio("stage")
+  };
+}
+
+function validate(D){
+  var miss = [];
+  if(!D.type) miss.push("設計題目或建築類型");
+  if(!D.w || !D.d) miss.push("基地尺寸");
+  if(!D.env.length) miss.push("基地環境特徵（至少一項）");
+  if(!D.users.length) miss.push("主要使用者（至少一項）");
+  if(!D.cA) miss.push("甲方使用者的需求");
+  if(!D.cB) miss.push("乙方使用者的需求");
+  if(!D.src.length) miss.push("靈感來源（至少一項）");
+  if(!D.ops.length) miss.push("主要空間操作（至少一項）");
+  if(!D.medium) miss.push("發展媒介");
+  if(!D.metrics.length) miss.push("可檢驗指標（至少一項）");
+  if(!D.stage) miss.push("目前卡在哪裡");
+  return miss;
+}
+
+/* ========== 建議引擎 ========== */
+
+var STAGE_ADVICE = {
+  base: {
+    title: "你在「基模」這一段：先借一個可操作的結構，不要先找形容詞",
+    tag: "BASE MODEL　基模",
+    items: [
+      "從兩到三個案例中各讀出一條<strong>機制</strong>，寫法是「它用什麼空間關係，解決了什麼衝突」。不要記屋頂造形、不要記建築師名字。",
+      "把你填的甲乙兩方需求放在一起看，問自己：這個案例的機制若搬到我的基地，會先失效在哪裡。能回答這一句，基模就成立了。",
+      "帶著這兩三條機制去找老師討論，不要帶空白的紙。論文的相關分析顯示，教師引導與案例研究的相關最高，兩者一起用才有效。"
+    ],
+    ev: "依據：論文 §4.1 指出概念（基模）通常經由案例研究取得後應用於設計；Table 5 顯示教師引導與案例研究相關係數 0.517，為所有途徑中最高。"
+  },
+  assim: {
+    title: "你在「同化」這一段：讓基地條件去修改你的概念",
+    tag: "ASSIMILATION　同化",
+    items: [
+      "逐條檢查你勾的環境特徵，每一項都回答「這一項會把我的概念改成什麼樣子」。若有任何一項的答案是「沒有影響」，代表概念還浮在基地上面。",
+      "把地方脈絡轉成具體的空間要求。例如「傍晚有攤販聚集」要能變成「南側需要一段可停留三至五攤、不擋住通路的半戶外騎樓」。",
+      "做一個能快速替換的測試：把概念套到隔壁一塊假想基地，如果它照樣成立，就表示同化還沒發生。"
+    ],
+    ev: "依據：論文 §4.1 將概念依基地環境特性與文化脈絡調整的歷程對應 Piaget 的「同化」，並指出基模與同化是學習成效一般的學生最應著力之處。"
+  },
+  mod: {
+    title: "你在「調節」這一段：固定方法，用同一把尺比較兩個版本",
+    tag: "MODERATION　調節",
+    items: [
+      "把你勾選的指標定成固定的量測方法，記下量測位置、條件與時間，兩個版本之間只能改設計，不能改方法。",
+      "每改一次就留下前後對照。論文研究的是「反覆調整直到滿足條件」的歷程，評圖看的是這段軌跡，不是最後一張圖。",
+      "每一項改善都要同時寫出代價。沒有代價的修改通常代表你還沒真正量過。"
+    ],
+    ev: "依據：論文 §4.1 指出無論使用圖像或模型，經數次調整（moderation）後達成基地條件或機能需求；該階段適合學習成效較佳的學生推進。"
+  },
+  bal: {
+    title: "你在「平衡」這一段：讓概念從第一張圖撐到最後一張圖",
+    tag: "BALANCE　平衡",
+    items: [
+      "用右側產出的六十秒口述稿練三次，然後請同學複述一次。他講錯的地方，通常是你的圖沒畫清楚，不是他沒聽懂。",
+      "翻過你的每一張圖，問「這張圖上哪一個決定是從概念來的」。答不出來的那幾張，就是概念斷掉的位置。",
+      "把構造也拉進來檢查：柱位、落水點、接頭會不會剛好破壞你最在意的那條空間關係。論文指出材料與構造是學生最難自行整合的一環，這一題建議直接帶到桌評問老師。"
+    ],
+    ev: "依據：論文 Table 8 顯示「評圖時能清楚表達概念」平均 4.61，為全問卷最低項；§4.2 指出概念經圖面與口述多次轉譯後容易失真，表達能力需要教師協助培養。"
+  }
+};
+
+function buildAdvice(D){
+  var out = [];
+  var s = STAGE_ADVICE[D.stage];
+  out.push({ cls:"", tag:s.tag, title:s.title, items:s.items, ev:s.ev });
+
+  // 來源缺口檢查
+  if(D.src.indexOf("B1") < 0){
+    out.push({ cls:"alert", tag:"來源缺口", title:"你沒有把案例研究當成來源",
+      items:["論文的相關分析把案例研究列為僅次於教師引導的生成途徑，並指出它可以再引發文化脈絡與材料構造兩條線。",
+             "建議本週至少讀兩個案例，每個只讀一條機制，寫在學習單上帶到桌評。"],
+      ev:"依據：論文 Table 5 與 §3.2。研究也發現科技大學學生在案例研究這一項有顯著差異（p = 0.012），多因不易把案例整合進設計過程。" });
+  }
+  if(D.src.indexOf("B3") < 0){
+    out.push({ cls:"alert", tag:"來源缺口", title:"材料與構造還沒有進入你的概念",
+      items:["論文明確指出材料與構造涉及較多專業知識，學生不易自行整合，是最需要教師介入的一條途徑。",
+             "下次桌評請直接問一題：我這個概念要用什麼構造方式才撐得住，哪一個接頭會破壞它。"],
+      ev:"依據：論文 §4.2 教學建議段。" });
+  }
+  if(D.src.length === 1 && D.src[0] === "B5"){
+    out.push({ cls:"alert", tag:"風險提醒", title:"概念只在設計後期才浮現，要留意方向",
+      items:["這在研究中是有顯著差異的一項（全體 p = 0.001）。後期才生成概念本身不是錯誤，問題在於它容易變成替已完成的造形補一段故事。",
+             "補救方式是誠實保留修改軌跡：把前一版與這一版並陳，說明是什麼證據讓你改變想法。"],
+      ev:"依據：論文 Table 4。研究同時指出，後期生成的概念仍與教師引導高度相關（r = 0.456）。" });
+  }
+  if(D.src.indexOf("B4") < 0){
+    out.push({ cls:"", tag:"可以更有效", title:"把桌評當成概念的來源之一",
+      items:["論文認定教師引導是協助學生發展概念最關鍵的途徑，與案例研究、文化脈絡、材料構造、後期調整四項皆呈相關。",
+             "帶著具體的兩個方案去問，比帶著一個模糊的想法去問，得到的回饋密度差很多。"],
+      ev:"依據：論文 Table 5 與 §4.2。" });
+  }
+
+  // 衝突品質檢查
+  if(!D.where){
+    out.push({ cls:"alert", tag:"待補", title:"還沒指出衝突發生的位置與時段",
+      items:["衝突若沒有落在特定的位置與時間上，就無法用平面或剖面檢驗，概念也就無法被推翻。",
+             "補上一句「在哪裡、幾點、誰跟誰」，你的概念句立刻會變得可以操作。"],
+      ev:"" });
+  }
+
+  // 指標檢查
+  var noVal = D.metrics.filter(function(m){ return !m.v; });
+  if(noVal.length === D.metrics.length){
+    out.push({ cls:"alert", tag:"待補", title:"指標都還沒有量過",
+      items:["你選了檢驗指標，但沒有填入任何數值。在你量到第一個數字之前，這個概念都還停在假設階段。",
+             "先量現在這一版，數字不漂亮沒關係，它是下一版的比較基準。"],
+      ev:"" });
+  } else if(noVal.length > 0){
+    out.push({ cls:"", tag:"待補", title:"還有 " + noVal.length + " 項指標沒有數值",
+      items:[ "尚未量測：" + noVal.map(function(m){ return m.t; }).join("、") + "。",
+              "評圖時被問到這幾項，直接說還沒量比臨時編一個數字安全。"],
+      ev:"" });
+  }
+
+  // SDGs
+  if(!D.sdg){
+    out.push({ cls:"", tag:"可以加分", title:"還沒有連結永續議題",
+      items:["論文發現主動把 SDGs 納入設計概念的學生，評圖時傾向獲得較好的評價。",
+             "選一項就好，並且說明它對應你的哪一個空間決策。只貼標誌不會被認可。"],
+      ev:"依據：論文 §4.3 及 Table 10，E2「主動納入」與 E4「獲得較好評價」之間存在相關（p < 0.05）。" });
+  } else if(!D.sdgAct){
+    out.push({ cls:"alert", tag:"待補", title:"選了 " + D.sdg + "，但沒有對應的空間決策",
+      items:["論文指出學生普遍知道 SDGs，卻不熟悉如何納入設計，這一步正是關鍵。",
+             "寫出一句「我用哪一個空間做法回應它」，否則這一項在評圖時會被視為標語。"],
+      ev:"依據：論文 §4.3。" });
+  }
+
+  // 媒介提醒
+  if(D.medium === "C2"){
+    out.push({ cls:"", tag:"媒介提醒", title:"以文字為主要媒介，記得補上圖解",
+      items:["論文發現圖像與模型是學生最常用也最有效的兩種操作媒介，文字描述的使用相對較少。",
+             "文字適合釐清邏輯，但概念要能被看見才進得了評圖。至少補一張關係圖解。"],
+      ev:"依據：論文 §3.3 與 Figure 4。" });
+  }
+
+  return out;
+}
+
+/* ========== 文字生成 ========== */
+
+function opText(k){ var o = OPS.filter(function(x){ return x.k === k; })[0]; return o ? o.t : k; }
+function opDesc(k){ var o = OPS.filter(function(x){ return x.k === k; })[0]; return o ? o.d : ""; }
+function envText(k){ var e = ENV.filter(function(x){ return x.k === k; })[0]; return e ? e.t : k; }
+function medText(k){ var m = MEDIUM.filter(function(x){ return x.k === k; })[0]; return m ? m.t : k; }
+
+function buildText(D){
+  var envStr = D.env.map(envText).join("、");
+  var opStr = D.ops.map(opText).join("、");
+  var mainOp = D.ops[0];
+  var metricStr = D.metrics.map(function(m){
+    return m.v ? (m.t + " " + m.v + " " + m.unit) : m.t;
+  }).join("、");
+  var whereStr = D.where || "兩者交會處";
+
+  // 一句話概念
+  var lead = "因為「" + D.cA + "」與「" + D.cB + "」會在" + whereStr + "互相干擾，加上基地有" + envStr +
+    "，所以採取「" + opStr + "」的空間操作，使兩種活動得以同時成立，並以" + metricStr + "檢驗是否達成。";
+
+  // 書面說明
+  var p = [];
+  p.push("本案為" + D.type + "，基地東西向約 " + D.w + " 公尺、南北向約 " + D.d + " 公尺。");
+  if(D.context){ p.push("基地脈絡上，" + D.context.replace(/[。\s]+$/,"") + "。"); }
+  p.push("主要使用者為" + D.users.join("、") + "。設計的核心問題在於：" + D.cA + "，同時" + D.cB +
+    "，兩者在" + whereStr + "形成衝突。");
+  p.push("本案以「" + opText(mainOp) + "」作為主要操作，" + opDesc(mainOp) + "；");
+  if(D.ops.length > 1){
+    p.push("並輔以" + D.ops.slice(1).map(opText).join("與") + "處理" + envStr + "帶來的條件限制。");
+  } else {
+    p.push("並藉此同時回應" + envStr + "所帶來的條件限制。");
+  }
+  p.push("概念以" + medText(D.medium) + "反覆發展，以" + metricStr + "作為判斷修改方向的依據。");
+  if(D.sdg && D.sdgAct){
+    p.push("在永續議題上，本案連結" + D.sdg + "，具體做法為" + D.sdgAct.replace(/[。\s]+$/,"") + "。");
+  }
+  p.push("目前尚待檢驗的部分為" + (D.metrics.filter(function(m){return !m.v;}).map(function(m){return m.t;}).join("、") || "後續版本的實際量測") + "。");
+  var para = p.join("");
+
+  // 六十秒口述稿
+  var speech =
+"【0 到 15 秒　問題與概念】\n" +
+"這個基地最難的地方在於，" + D.cA + "，但同時" + D.cB + "，兩者在" + whereStr + "會互相干擾。\n" +
+"我的概念是：以「" + opText(mainOp) + "」讓這兩件事同時成立。\n\n" +
+"【15 到 35 秒　兩個看得見的操作】\n" +
+"請看平面，我在這裡" + opDesc(mainOp) + "。\n" +
+"再看剖面，" + (D.ops[1] ? ("我用「" + opText(D.ops[1]) + "」處理" + (D.env[0] ? envText(D.env[0]) : "基地條件") + "。") :
+   ("我用斷面高度與開口的變化，處理" + (D.env[0] ? envText(D.env[0]) : "基地條件") + "。")) + "\n\n" +
+"【35 到 50 秒　我改了什麼，根據什麼】\n" +
+"從上一版到這一版，我量的是" + metricStr + "。" +
+(D.metrics.filter(function(m){return m.v;}).length ?
+  ("目前這一版是" + D.metrics.filter(function(m){return m.v;}).map(function(m){return m.t + " " + m.v + " " + m.unit;}).join("、") + "。") :
+  "這幾項我還在量，下一次桌評會帶數字來。") + "\n" +
+"為了這個改善，我付出的代價是＿＿＿＿（請自行填入，評圖老師一定會問）。\n\n" +
+"【50 到 60 秒　還沒解決的事】\n" +
+"我還沒有把握的是" + (D.metrics.filter(function(m){return !m.v;}).map(function(m){return m.t;}).join("、") || "這個操作在使用尖峰時段是否仍然成立") +
+"，這是我下一步要檢查的。";
+
+  // AI 提示詞
+  var prompt =
+"你是建築設計課的助教，請協助我把下列設計概念寫得更清楚。\n\n" +
+"【我的設計條件】\n" +
+"題目：" + D.type + "\n" +
+"基地：東西 " + D.w + " m × 南北 " + D.d + " m，環境特徵為" + envStr + "\n" +
+(D.context ? ("地方脈絡：" + D.context + "\n") : "") +
+"使用者：" + D.users.join("、") + "\n" +
+"衝突：甲方需要「" + D.cA + "」，乙方需要「" + D.cB + "」，在" + whereStr + "互相干擾\n" +
+"空間操作：" + opStr + "\n" +
+"發展媒介：" + medText(D.medium) + "\n" +
+"檢驗指標：" + metricStr + "\n" +
+(D.sdg ? ("永續連結：" + D.sdg + (D.sdgAct ? ("，做法為" + D.sdgAct) : "（尚未對應具體空間決策）") + "\n") : "") +
+(D.caseNote ? ("參考案例機制：" + D.caseNote + "\n") : "") +
+"\n【請你產出】\n" +
+"1. 一句概念句，句型為「因為（條件或衝突），所以（空間操作），使（使用關係改變），並以（證據）檢驗」。\n" +
+"2. 一段 150 到 200 字的書面概念說明，語氣為建築系學生的設計論述，繁體中文、台灣用語。\n" +
+"3. 一份 60 秒口述稿，分成四段：問題與概念、兩個看得見的操作、改了什麼及依據、尚未解決的事。\n" +
+"4. 指出我這個概念最可能被老師問倒的三個問題，以及建議的準備方向。\n\n" +
+"【限制】\n" +
+"不要替我編造我沒有提供的數據、法規條號或實測結果。\n" +
+"不要使用「流動」「共融」「與自然對話」這類無法對應空間操作的形容詞。\n" +
+"若我提供的條件彼此矛盾或資訊不足，請直接指出，不要自行補滿。";
+
+  return { lead:lead, para:para, speech:speech, prompt:prompt };
+}
+
+/* ========== SVG 工具 ========== */
+
+var FF = "'Microsoft JhengHei','PingFang TC','Noto Sans TC','Heiti TC',sans-serif";
+var C = { green:"#18584d", greenL:"#2d7a6b", gold:"#d7a555", goldD:"#8a6226",
+          ink:"#18332f", muted:"#536b64", soft:"#e3ebe1", line:"#c4d2c6", paper:"#f5f3eb" };
+
+function esc(s){
+  return String(s == null ? "" : s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+function txt(x,y,s,o){
+  o = o || {};
+  return '<text x="' + x + '" y="' + y + '" font-family="' + FF + '" font-size="' + (o.size||14) +
+    '" fill="' + (o.fill||C.ink) + '" text-anchor="' + (o.anchor||"start") +
+    '" font-weight="' + (o.weight||"normal") + '"' +
+    (o.spacing ? ' letter-spacing="' + o.spacing + '"' : '') + '>' + esc(s) + '</text>';
+}
+/* 中文斷行：依字數切，並避免標點落在行首 */
+var PUNCT = "、，。；：！？）」』》〉，,.;:!?)]}％%";
+function wrap(s, n){
+  s = String(s || "");
+  var lines = [], cur = "";
+  for(var i = 0; i < s.length; i++){
+    cur += s[i];
+    if(cur.length >= n){
+      while(i + 1 < s.length && PUNCT.indexOf(s[i+1]) >= 0){ cur += s[++i]; }
+      lines.push(cur); cur = "";
+    }
+  }
+  if(cur) lines.push(cur);
+  return lines;
+}
+function multiline(x, y, s, n, lh, o){
+  var ls = wrap(s, n), out = "";
+  for(var i = 0; i < ls.length; i++){ out += txt(x, y + i*lh, ls[i], o); }
+  return out;
+}
+
+/* ========== 圖一　概念生成過程 ========== */
+
+function figProcess(D){
+  var W = 1200, H = 830;
+  var stages = [
+    {k:"base",  zh:"基模",   en:"base model",   x:330, y:270},
+    {k:"assim", zh:"同化",   en:"assimilation", x:870, y:270},
+    {k:"mod",   zh:"調節",   en:"moderation",   x:870, y:580},
+    {k:"bal",   zh:"平衡",   en:"balance",      x:330, y:580}
+  ];
+  var envStr = D.env.map(envText).join("、");
+  var content = {
+    base:  (D.caseNote ? "借用案例機制" : "尚未取得案例機制"),
+    assim: (D.context ? "依脈絡調整" : "依基地條件調整"),
+    mod:   medText(D.medium) + "反覆修改",
+    bal:   "滿足機能與基地條件"
+  };
+  var detail = {
+    base:  D.src.map(function(k){ var s = SRC.filter(function(x){return x.k===k;})[0]; return s ? s.t : k; }).join("、"),
+    assim: envStr,
+    mod:   D.metrics.map(function(m){ return m.t + (m.v ? ("　" + m.v + m.unit) : "　未量"); }).join("\n"),
+    bal:   D.ops.map(opText).join("、")
+  };
+
+  var s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '">';
+  s += '<defs><marker id="ah" markerWidth="12" markerHeight="12" refX="9" refY="4" orient="auto">' +
+       '<path d="M0,0 L9,4 L0,8 z" fill="' + C.goldD + '"/></marker>' +
+       '<marker id="ah2" markerWidth="12" markerHeight="12" refX="9" refY="4" orient="auto">' +
+       '<path d="M0,0 L9,4 L0,8 z" fill="' + C.greenL + '"/></marker></defs>';
+
+  // 標題
+  s += txt(60, 62, "概念生成過程", {size:30, weight:"bold", fill:C.green});
+  s += txt(60, 94, "Continuous development of design concepts　依 Tang (2023) 四階段歷程", {size:15, fill:C.muted});
+  s += txt(W-60, 62, D.type, {size:17, anchor:"end", fill:C.goldD, weight:"bold"});
+  s += '<line x1="60" y1="112" x2="' + (W-60) + '" y2="112" stroke="' + C.gold + '" stroke-width="2.5"/>';
+
+  // 連接線：順時針循環
+  s += '<path d="M465,255 L725,255" stroke="' + C.greenL + '" stroke-width="2.5" marker-end="url(#ah2)" fill="none"/>';
+  s += '<path d="M1010,290 Q1080,290 1080,370 L1080,480 Q1080,560 1015,560" stroke="' + C.greenL + '" stroke-width="2.5" marker-end="url(#ah2)" fill="none"/>';
+  s += '<path d="M725,605 L475,605" stroke="' + C.greenL + '" stroke-width="2.5" marker-end="url(#ah2)" fill="none"/>';
+  s += '<path d="M190,550 Q125,550 125,470 L125,360 Q125,290 185,290" stroke="' + C.goldD + '" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#ah)" fill="none"/>';
+  s += txt(600, 240, "取得可操作的機制", {size:14, anchor:"middle", fill:C.greenL});
+  s += txt(600, 591, "反覆調整至條件成立", {size:14, anchor:"middle", fill:C.greenL});
+  s += '<text x="108" y="425" font-family="' + FF + '" font-size="14" fill="' + C.goldD +
+       '" text-anchor="middle" transform="rotate(-90 108 425)">形成新基模，再次循環</text>';
+
+  // 四個節點
+  stages.forEach(function(st){
+    var on = (D.stage === st.k);
+    var bw = 280, bh = 120;
+    var x = st.x - bw/2, y = st.y - bh/2;
+    s += '<rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + bh + '" rx="14" ' +
+         'fill="' + (on ? C.green : "#ffffff") + '" stroke="' + (on ? C.gold : C.line) + '" stroke-width="' + (on ? 4 : 2) + '"/>';
+    s += txt(st.x, st.y - 32, st.zh, {size:27, weight:"bold", anchor:"middle", fill: on ? "#ffffff" : C.green});
+    s += txt(st.x, st.y - 8, st.en, {size:12, anchor:"middle", fill: on ? "#cfe2da" : C.muted, spacing:"1"});
+    var cl = wrap(content[st.k], 13);
+    for(var i = 0; i < cl.length && i < 2; i++){
+      s += txt(st.x, st.y + 22 + i*21, cl[i], {size:15, anchor:"middle", fill: on ? "#ffffff" : C.ink});
+    }
+    if(on){
+      s += '<rect x="' + (st.x-48) + '" y="' + (y-33) + '" width="96" height="26" rx="13" fill="' + C.gold + '"/>';
+      s += txt(st.x, y - 14, "你在這裡", {size:14, anchor:"middle", fill:"#3d2a08", weight:"bold"});
+    }
+    // 內容欄
+    var dy = st.y + bh/2 + 24;
+    var dls = String(detail[st.k] || "").split("\n");
+    var row = 0;
+    dls.forEach(function(d){
+      wrap(d, 15).slice(0,3).forEach(function(line){
+        s += txt(st.x, dy + row*20, line, {size:13, anchor:"middle", fill:C.muted});
+        row++;
+      });
+    });
+  });
+
+  // 底部說明
+  var tipMap = {
+    base:"現階段重點：取得一個可操作的機制，並確認它在這塊基地會先失效在哪裡。",
+    assim:"現階段重點：讓每一項基地條件都實際修改到概念，而不是只寫在旁邊。",
+    mod:"現階段重點：固定量測方法，兩個版本之間只改設計、不改方法。",
+    bal:"現階段重點：讓概念從第一張圖撐到最後一張圖，並且講得出口。"
+  };
+  s += '<rect x="60" y="716" width="' + (W-120) + '" height="58" rx="12" fill="' + C.soft + '"/>';
+  s += txt(84, 752, tipMap[D.stage] || "", {size:16, fill:C.green, weight:"bold"});
+  s += txt(60, 808, "依據 Tang, C.-H. (2023) Sustainability 15(11), 8444, doi:10.3390/su15118444（CC BY 4.0）；本圖為教學用圖解。", {size:12, fill:C.muted});
+
+  s += '</svg>';
+  return s;
+}
+
+/* ========== 圖二　概念關係圖 ========== */
+
+function figRelation(D){
+  var W = 1200, H = 820;
+  var mainOp = D.ops[0];
+  var s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '">';
+  s += '<defs><marker id="rh" markerWidth="12" markerHeight="12" refX="9" refY="4" orient="auto">' +
+       '<path d="M0,0 L9,4 L0,8 z" fill="' + C.green + '"/></marker></defs>';
+
+  s += txt(60, 62, "概念關係圖", {size:30, weight:"bold", fill:C.green});
+  s += txt(60, 94, "衝突如何經由空間操作被化解", {size:15, fill:C.muted});
+  s += txt(W-60, 62, D.type, {size:17, anchor:"end", fill:C.goldD, weight:"bold"});
+  s += '<line x1="60" y1="112" x2="' + (W-60) + '" y2="112" stroke="' + C.gold + '" stroke-width="2.5"/>';
+
+  // 兩方
+  function party(cx, cy, label, need, color){
+    var o = '<circle cx="' + cx + '" cy="' + cy + '" r="128" fill="#ffffff" stroke="' + color + '" stroke-width="3"/>';
+    o += txt(cx, cy - 78, label, {size:15, anchor:"middle", fill:color, weight:"bold"});
+    var ls = wrap(need, 10).slice(0,5);
+    var start = cy - 40 + (5 - ls.length) * 7;
+    ls.forEach(function(l, i){ o += txt(cx, start + i*25, l, {size:16, anchor:"middle", fill:C.ink}); });
+    return o;
+  }
+  s += party(250, 300, "甲　需求", D.cA, C.green);
+  s += party(950, 300, "乙　需求", D.cB, C.greenL);
+
+  // 衝突區：高度隨文字行數調整
+  var wl = wrap(D.where || "兩者交會處", 7).slice(0, 4);
+  var bh2 = Math.max(124, 76 + wl.length * 20);
+  var by = 300 - bh2/2;
+  s += '<path d="M378,300 L512,300" stroke="' + C.goldD + '" stroke-width="3" stroke-dasharray="7 5"/>';
+  s += '<path d="M822,300 L688,300" stroke="' + C.goldD + '" stroke-width="3" stroke-dasharray="7 5"/>';
+  s += '<rect x="512" y="' + by + '" width="176" height="' + bh2 + '" rx="16" fill="#f0e8d7" stroke="' + C.goldD + '" stroke-width="2.5"/>';
+  s += txt(600, by + 40, "衝突", {size:22, anchor:"middle", fill:C.goldD, weight:"bold"});
+  wl.forEach(function(l,i){ s += txt(600, by + 70 + i*20, l, {size:13, anchor:"middle", fill:C.goldD}); });
+
+  // 向下箭頭
+  s += '<path d="M600,' + (by + bh2 + 6) + ' L600,432" stroke="' + C.green + '" stroke-width="3" marker-end="url(#rh)" fill="none"/>';
+
+  // 操作帶
+  s += '<rect x="170" y="440" width="860" height="126" rx="16" fill="' + C.green + '"/>';
+  s += txt(600, 480, "空間操作", {size:15, anchor:"middle", fill:"#cfe2da", spacing:"3"});
+  s += txt(600, 520, D.ops.map(opText).join("　‧　"), {size:34, anchor:"middle", fill:"#ffffff", weight:"bold"});
+  s += txt(600, 549, opDesc(mainOp), {size:15, anchor:"middle", fill:"#d6e6df"});
+
+  // 向下箭頭
+  s += '<path d="M600,574 L600,620" stroke="' + C.green + '" stroke-width="3" marker-end="url(#rh)" fill="none"/>';
+
+  // 結果
+  s += '<rect x="170" y="628" width="860" height="96" rx="16" fill="#ffffff" stroke="' + C.green + '" stroke-width="2.5"/>';
+  s += txt(600, 664, "兩種活動得以同時成立", {size:23, anchor:"middle", fill:C.green, weight:"bold"});
+  var mstr = D.metrics.map(function(m){ return m.t + (m.v ? ("　" + m.v + " " + m.unit) : "　待量測"); }).join("　｜　");
+  s += txt(600, 697, "檢驗：" + mstr, {size:15, anchor:"middle", fill:C.muted});
+
+  // 環境條件側欄
+  s += txt(60, 772, "基地條件：" + D.env.map(envText).join("、") + (D.sdg ? ("　｜　永續連結：" + D.sdg) : ""), {size:14, fill:C.muted});
+  s += txt(60, 798, "依據 Tang (2023) doi:10.3390/su15118444（CC BY 4.0）；本圖為概念圖解，非設計成果。", {size:12, fill:C.muted});
+
+  s += '</svg>';
+  return s;
+}
+
+/* ========== 圖三　基地示意平面 ========== */
+
+function figPlan(D){
+  var W = 1200, H = 940;
+  var mainOp = D.ops[0];
+
+  // 基地框：依實際長寬比配置
+  var maxW = 700, maxH = 480;
+  var ratio = D.w / D.d;
+  var pw, ph;
+  if(ratio >= maxW/maxH){ pw = maxW; ph = maxW / ratio; }
+  else { ph = maxH; pw = maxH * ratio; }
+  var px = 250 + (maxW - pw)/2;
+  var py = 200 + (maxH - ph)/2;
+
+  var s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '">';
+  s += '<defs>' +
+    '<marker id="pa" markerWidth="20" markerHeight="16" refX="17" refY="8" orient="auto" markerUnits="userSpaceOnUse">' +
+      '<path d="M0,0 L18,8 L0,16 z" fill="' + C.goldD + '"/></marker>' +
+    '<marker id="pe" markerWidth="12" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">' +
+      '<path d="M0,0 L11,5 L0,10 z" fill="' + C.goldD + '"/></marker>' +
+    '<pattern id="hatch" width="9" height="9" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">' +
+      '<line x1="0" y1="0" x2="0" y2="9" stroke="' + C.greenL + '" stroke-width="3" opacity="0.4"/></pattern>' +
+    '</defs>';
+
+  s += txt(60, 62, "基地示意平面", {size:30, weight:"bold", fill:C.green});
+  s += txt(60, 94, "依「" + opText(mainOp) + "」生成的空間結構假說　‧　基地 " + D.w + " × " + D.d + " m　‧　北向上",
+           {size:15, fill:C.muted});
+  s += txt(W-60, 62, D.type, {size:17, anchor:"end", fill:C.goldD, weight:"bold"});
+  s += '<line x1="60" y1="112" x2="' + (W-60) + '" y2="112" stroke="' + C.gold + '" stroke-width="2.5"/>';
+
+  // 指北針
+  s += '<circle cx="1118" cy="178" r="30" fill="#ffffff" stroke="' + C.line + '" stroke-width="2"/>';
+  s += '<path d="M1118,156 L1126,184 L1118,178 L1110,184 z" fill="' + C.green + '"/>';
+  s += txt(1118, 220, "N", {size:15, anchor:"middle", fill:C.green, weight:"bold"});
+
+  // 基地框
+  s += '<rect x="' + px + '" y="' + py + '" width="' + pw + '" height="' + ph + '" fill="#ffffff" stroke="' + C.ink + '" stroke-width="3"/>';
+
+  // === 依主操作生成空間結構 ===
+  var g = pw * 0.055, iw = pw - g*2, ih = ph - g*2, ix = px + g, iy = py + g;
+  var PATH = C.goldD, MASS = C.green;
+  var body = "";
+  var legend = [];
+
+  function massRect(x,y,w,h,label){
+    var o = '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="6" fill="' + MASS + '" opacity="0.88"/>';
+    if(label && w > 70 && h > 34) o += txt(x + w/2, y + h/2 + 6, label, {size:16, anchor:"middle", fill:"#ffffff", weight:"bold"});
+    return o;
+  }
+  function stayRect(x,y,w,h,label){
+    var o = '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="6" fill="url(#hatch)" stroke="' + C.greenL + '" stroke-width="2"/>';
+    if(label && w > 70 && h > 34) o += txt(x + w/2, y + h/2 + 6, label, {size:16, anchor:"middle", fill:C.green, weight:"bold"});
+    return o;
+  }
+  /* 路徑不在圖面上標字，避免與基地框線及環境標記打架；說明統一寫在圖例 */
+  function pathLine(d){
+    return '<path d="' + d + '" stroke="' + PATH + '" stroke-width="9" fill="none" stroke-linecap="round" opacity="0.85" marker-end="url(#pa)"/>';
+  }
+
+  switch(mainOp){
+    case "juxtapose":
+      body += massRect(ix, iy, iw*0.46, ih, "量體");
+      body += stayRect(ix + iw*0.52, iy, iw*0.48, ih, "停留帶");
+      body += pathLine("M" + (ix + iw*0.49) + "," + (iy+ih+6) + " L" + (ix + iw*0.49) + "," + (iy-18), "通行帶", ix + iw*0.49 + 14, iy - 26);
+      legend = ["兩條平行帶並排，彼此可見", "通行帶貫穿於兩者之間", "停留活動不需橫越通路"];
+      break;
+    case "separate":
+      body += massRect(ix, iy, iw*0.42, ih, "活動 A");
+      body += massRect(ix + iw*0.58, iy, iw*0.42, ih, "活動 B");
+      body += '<rect x="' + (ix + iw*0.46) + '" y="' + iy + '" width="' + (iw*0.08) + '" height="' + ih + '" fill="' + C.gold + '" opacity="0.7"/>';
+      body += '<text x="' + (ix + iw*0.5) + '" y="' + (iy + ih/2) + '" font-family="' + FF + '" font-size="15" fill="' + C.goldD +
+              '" text-anchor="middle" font-weight="bold" transform="rotate(-90 ' + (ix + iw*0.5) + ' ' + (iy + ih/2) + ')">隔離帶</text>';
+      legend = ["以實體或綠帶明確分開兩種活動", "隔離帶本身可成為第三種空間", "須檢查兩側是否各有獨立出入口"];
+      break;
+    case "stagger":
+      body += massRect(ix, iy, iw*0.52, ih*0.56, "量體 A");
+      body += massRect(ix + iw*0.48, iy + ih*0.44, iw*0.52, ih*0.56, "量體 B");
+      body += pathLine("M" + (ix - 10) + "," + (iy + ih*0.62) + " L" + (ix + iw*0.46) + "," + (iy + ih*0.62) +
+                       " L" + (ix + iw*0.46) + "," + (iy - 18), "錯位通路", ix + iw*0.46 + 14, iy - 26);
+      legend = ["兩量體前後錯位，交界處擠出空隙", "空隙成為主要的穿越與停留點", "須檢查錯位處的採光與視線"];
+      break;
+    case "setback":
+      body += massRect(ix, iy, iw, ih*0.62, "主量體");
+      body += stayRect(ix, iy + ih*0.70, iw, ih*0.30, "退縮前庭");
+      body += pathLine("M" + (ix - 10) + "," + (iy + ih*0.85) + " L" + (ix + iw + 10) + "," + (iy + ih*0.85), "沿街通路", ix + iw*0.33, iy + ih + 26);
+      legend = ["量體退離南側邊界，留出緩衝前庭", "前庭吸收沿街人流，不進入主量體", "須檢查退縮深度是否足以停留"];
+      break;
+    case "lift":
+      body += '<rect x="' + ix + '" y="' + iy + '" width="' + iw + '" height="' + ih + '" rx="6" fill="' + MASS + '" opacity="0.18" stroke="' + MASS + '" stroke-width="2" stroke-dasharray="9 6"/>';
+      body += txt(ix + 16, iy + 28, "上層量體（虛線為投影）", {size:15, fill:C.green});
+      var cols = 4, rows = 3;
+      for(var ci = 0; ci < cols; ci++){
+        for(var ri = 0; ri < rows; ri++){
+          var cx2 = ix + iw*(0.14 + ci*0.24), cy2 = iy + ih*(0.26 + ri*0.26);
+          body += '<rect x="' + (cx2-11) + '" y="' + (cy2-11) + '" width="22" height="22" fill="' + MASS + '"/>';
+        }
+      }
+      body += pathLine("M" + (ix + iw*0.5) + "," + (iy + ih + 6) + " L" + (ix + iw*0.5) + "," + (iy - 18), "底層通透", ix + iw*0.5 + 14, iy - 26);
+      legend = ["量體抬升，底層釋放為半戶外空間", "柱列是唯一落地構件，須避讓通路", "須檢查柱距與淨高是否足夠"];
+      break;
+    case "sink":
+      body += massRect(ix, iy, iw, ih*0.3, "北側量體");
+      body += massRect(ix, iy + ih*0.78, iw, ih*0.22, "南側量體");
+      body += '<ellipse cx="' + (ix + iw/2) + '" cy="' + (iy + ih*0.55) + '" rx="' + (iw*0.33) + '" ry="' + (ih*0.19) + '" fill="url(#hatch)" stroke="' + C.greenL + '" stroke-width="2.5"/>';
+      body += txt(ix + iw/2, iy + ih*0.55 + 6, "下沉廣場", {size:17, anchor:"middle", fill:C.green, weight:"bold"});
+      legend = ["中央局部下沉，以高程界定空間性質", "下沉處成為聲音與視線的緩衝", "須檢查排水與無障礙替代路徑"];
+      break;
+    case "link":
+      for(var li = 0; li < 3; li++){
+        body += massRect(ix + iw*(0.03 + li*0.345), iy + ih*(li%2===0 ? 0.08 : 0.44), iw*0.28, ih*0.46, "單元 " + (li+1));
+      }
+      body += pathLine("M" + (ix - 10) + "," + (iy + ih*0.52) + " Q" + (ix + iw*0.33) + "," + (iy + ih*0.3) +
+                       " " + (ix + iw*0.52) + "," + (iy + ih*0.52) + " T" + (ix + iw + 10) + "," + (iy + ih*0.52),
+                       "串連路徑", ix + iw*0.3, iy + ih + 26);
+      legend = ["數個小量體以一條路徑串起", "量體之間的間隙是真正的公共空間", "須檢查路徑在雨天是否仍連續"];
+      break;
+    case "enclose":
+      body += massRect(ix, iy, iw, ih*0.22, "北翼");
+      body += massRect(ix, iy, iw*0.22, ih, "西翼");
+      body += massRect(ix + iw*0.78, iy, iw*0.22, ih, "東翼");
+      body += stayRect(ix + iw*0.26, iy + ih*0.26, iw*0.48, ih*0.6, "中庭");
+      body += pathLine("M" + (ix + iw*0.5) + "," + (iy + ih + 4) + " L" + (ix + iw*0.5) + "," + (iy + ih*0.90));
+      legend = ["三面圍塑，留南側開口", "中庭為半公共的中介空間", "須檢查冬季日照與通風是否受阻"];
+      break;
+    case "penetrate":
+      body += massRect(ix, iy, iw, ih*0.4, "北棟");
+      body += massRect(ix, iy + ih*0.56, iw, ih*0.44, "南棟");
+      body += '<rect x="' + ix + '" y="' + (iy + ih*0.4) + '" width="' + iw + '" height="' + (ih*0.16) + '" fill="' + C.gold + '" opacity="0.35"/>';
+      body += pathLine("M" + (ix - 10) + "," + (iy + ih*0.48) + " L" + (ix + iw + 10) + "," + (iy + ih*0.48), "貫穿路徑", ix + iw*0.36, iy + ih*0.48 - 18);
+      legend = ["一條路徑貫穿量體，內外連成一氣", "穿越處同時是兩棟的共用入口", "須檢查穿越段的遮雨與夜間照明"];
+      break;
+    case "fold":
+      var p1 = (ix) + "," + (iy + ih);
+      var p2 = (ix + iw*0.3) + "," + (iy + ih*0.42);
+      var p3 = (ix + iw*0.62) + "," + (iy + ih*0.64);
+      var p4 = (ix + iw) + "," + (iy + ih*0.1);
+      body += '<polyline points="' + p1 + ' ' + p2 + ' ' + p3 + ' ' + p4 + '" fill="none" stroke="' + MASS + '" stroke-width="26" stroke-linejoin="round" opacity="0.88"/>';
+      body += txt(ix + iw*0.40, iy + ih*0.86, "折線量體", {size:17, fill:C.green, weight:"bold"});
+      body += stayRect(ix + iw*0.08, iy + ih*0.08, iw*0.3, ih*0.26, "面 A");
+      body += stayRect(ix + iw*0.66, iy + ih*0.56, iw*0.3, ih*0.3, "面 B");
+      legend = ["量體順邊界折線配置", "每一折面朝向不同，可分配不同用途", "須檢查折點處的構造與排水"];
+      break;
+    default:
+      body += massRect(ix, iy, iw, ih, "量體");
+      legend = ["請回上方勾選一個空間操作"];
+  }
+  s += body;
+
+  // === 環境特徵標示 ===
+  function envMark(e){
+    var o = "";
+    var cx, cy, lx, ly, anc = "start";
+    var pad = 32;
+    switch(e.side){
+      case "W":  cx = px - pad; cy = py + ph*0.30; lx = cx - 16; ly = cy + 5; anc = "end"; break;
+      case "SW": cx = px - pad; cy = py + ph*0.76; lx = cx - 16; ly = cy + 5; anc = "end"; break;
+      case "E":  cx = px + pw + pad; cy = py + ph*0.30; lx = cx + 16; ly = cy + 5; break;
+      case "NE": cx = px + pw + pad; cy = py + ph*0.76; lx = cx + 16; ly = cy + 5; break;
+      case "N":  cx = px + pw*0.32; cy = py - pad; lx = cx; ly = cy - 18; anc = "middle"; break;
+      case "S":  cx = px + pw*0.68; cy = py + ph + pad; lx = cx; ly = cy + 30; anc = "middle"; break;
+      default:   cx = px + pw*0.5; cy = py - pad; lx = cx; ly = cy - 18; anc = "middle";
+    }
+    var inx = (cx < px) ? 24 : (cx > px + pw ? -24 : 0);
+    var iny = (cy < py) ? 20 : (cy > py + ph ? -20 : 0);
+    o += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + inx) + '" y2="' + (cy + iny) + '" stroke="' + C.goldD +
+         '" stroke-width="2.5" stroke-dasharray="5 4" marker-end="url(#pe)"/>';
+    o += '<circle cx="' + cx + '" cy="' + cy + '" r="12" fill="' + C.gold + '" opacity="0.9"/>';
+    o += txt(lx, ly, e.t, {size:14, fill:C.goldD, anchor:anc, weight:"bold"});
+    return o;
+  }
+  var SLOTS = ["W","E","N","S","SW","NE"];
+  var used = {};
+  D.env.forEach(function(k){
+    var e = ENV.filter(function(x){ return x.k === k; })[0];
+    if(!e) return;
+    var side = e.side;
+    if(side === "NS") side = "N";
+    if(used[side]){
+      for(var i = 0; i < SLOTS.length; i++){
+        if(!used[SLOTS[i]]){ side = SLOTS[i]; break; }
+      }
+    }
+    if(used[side]) return;   // 六個方位都用滿，略過其餘
+    used[side] = true;
+    s += envMark({ t:e.t, side:side });
+  });
+
+  // === 圖例 ===
+  var ly0 = 798;
+  s += '<rect x="60" y="770" width="' + (W-120) + '" height="124" rx="12" fill="' + C.soft + '"/>';
+  s += '<rect x="84" y="' + (ly0 - 12) + '" width="26" height="14" rx="3" fill="' + MASS + '" opacity="0.88"/>';
+  s += txt(120, ly0, "量體", {size:14, fill:C.ink});
+  s += '<rect x="178" y="' + (ly0 - 12) + '" width="26" height="14" rx="3" fill="url(#hatch)" stroke="' + C.greenL + '" stroke-width="1.5"/>';
+  s += txt(214, ly0, "停留區", {size:14, fill:C.ink});
+  s += '<line x1="290" y1="' + (ly0 - 5) + '" x2="322" y2="' + (ly0 - 5) + '" stroke="' + PATH + '" stroke-width="9" stroke-linecap="round"/>';
+  s += txt(332, ly0, "主要通路", {size:14, fill:C.ink});
+  s += '<circle cx="430" cy="' + (ly0 - 5) + '" r="9" fill="' + C.gold + '"/>';
+  s += txt(448, ly0, "環境條件", {size:14, fill:C.ink});
+  s += '<line x1="540" y1="782" x2="540" y2="884" stroke="' + C.line + '" stroke-width="1.5"/>';
+  legend.forEach(function(l, i){
+    s += txt(566, ly0 - 4 + i*22, "‧ " + l, {size:13, fill:C.muted});
+  });
+  s += txt(60, 920, "本圖為依輸入條件生成的空間結構假說，非設計成果，亦未經法規檢討。依 Tang (2023) doi:10.3390/su15118444（CC BY 4.0）。", {size:12, fill:C.muted});
+
+  s += '</svg>';
+  return s;
+}
+
+/* ========== 匯出 ========== */
+
+function b64(str){
+  var bytes = new TextEncoder().encode(str);
+  var bin = "";
+  for(var i = 0; i < bytes.length; i++){ bin += String.fromCharCode(bytes[i]); }
+  return btoa(bin);
+}
+
+function dl(figId, name, fmt){
+  var svg = document.querySelector("#" + figId + " svg");
+  if(!svg){ toast("找不到圖面"); return; }
+  var src = new XMLSerializer().serializeToString(svg);
+  var stamp = new Date().toISOString().slice(0,10);
+  var fname = name + "_" + stamp;
+
+  if(fmt === "svg"){
+    var blob = new Blob([src], {type:"image/svg+xml;charset=utf-8"});
+    save(URL.createObjectURL(blob), fname + ".svg");
+    toast("已下載向量檔，可在 Illustrator 或 Affinity 中編輯");
+    return;
+  }
+
+  var vb = svg.getAttribute("viewBox").split(/\s+/);
+  var vw = parseFloat(vb[2]), vh = parseFloat(vb[3]);
+  var scale = Math.max(3, Math.ceil(3200 / vw));   // 長邊至少 3200 px
+  var cw = Math.round(vw * scale), ch = Math.round(vh * scale);
+
+  var img = new Image();
+  img.onload = function(){
+    var cv = document.createElement("canvas");
+    cv.width = cw; cv.height = ch;
+    var ctx = cv.getContext("2d");
+    if(fmt === "jpg"){ ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, cw, ch); }
+    ctx.drawImage(img, 0, 0, cw, ch);
+    var url = cv.toDataURL(fmt === "jpg" ? "image/jpeg" : "image/png", 0.95);
+    save(url, fname + "." + (fmt === "jpg" ? "jpg" : "png"));
+    toast("已下載 " + cw + " × " + ch + " px，可直接貼入 A1 展板");
+  };
+  img.onerror = function(){ toast("圖檔轉換失敗，請改用 SVG 下載"); };
+  img.src = "data:image/svg+xml;base64," + b64(src);
+}
+
+function save(url, filename){
+  var a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ if(url.indexOf("blob:") === 0) URL.revokeObjectURL(url); }, 2000);
+}
+
+/* ========== 介面行為 ========== */
+
+function toast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("on");
+  clearTimeout(t._t); t._t = setTimeout(function(){ t.classList.remove("on"); }, 2600);
+}
+function cp(id){
+  var el = document.getElementById(id);
+  var text = el.innerText || el.textContent;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ toast("已複製到剪貼簿"); },
+      function(){ fallbackCopy(text); });
+  } else { fallbackCopy(text); }
+}
+function fallbackCopy(text){
+  var ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); toast("已複製到剪貼簿"); }
+  catch(e){ toast("複製失敗，請手動選取"); }
+  document.body.removeChild(ta);
+}
+function tab(id){
+  document.querySelectorAll(".pane").forEach(function(p){ p.classList.toggle("on", p.id === id); });
+  document.querySelectorAll(".tab").forEach(function(b){ b.classList.toggle("on", b.dataset.p === id); });
+}
+
+/* ========== 主流程 ========== */
+
+function run(){
+  var D = gather();
+  var miss = validate(D);
+  var err = document.getElementById("err");
+  if(miss.length){
+    err.innerHTML = "<strong>還有 " + miss.length + " 項沒有填：</strong>" + miss.join("、") + "。";
+    err.classList.add("on");
+    err.scrollIntoView({block:"center"});
+    return;
+  }
+  err.classList.remove("on");
+
+  // 建議
+  var adv = buildAdvice(D);
+  document.getElementById("adviceBox").innerHTML = adv.map(function(a){
+    return '<div class="advice ' + a.cls + '">' +
+      '<div class="tagline">' + a.tag + '</div>' +
+      '<h4>' + a.title + '</h4>' +
+      '<ul>' + a.items.map(function(i){ return "<li>" + i + "</li>"; }).join("") + '</ul>' +
+      (a.ev ? ('<span class="ev">' + a.ev + '</span>') : '') +
+    '</div>';
+  }).join("");
+
+  // 文字
+  var T = buildText(D);
+  document.getElementById("t_lead").textContent = T.lead;
+  document.getElementById("t_para").textContent = T.para;
+  document.getElementById("t_count").textContent = "共 " + T.para.length + " 字";
+  document.getElementById("t_speech").textContent = T.speech;
+  document.getElementById("t_prompt").textContent = T.prompt;
+
+  // 圖
+  document.getElementById("fig1").innerHTML = figProcess(D);
+  document.getElementById("fig2").innerHTML = figRelation(D);
+  document.getElementById("fig3").innerHTML = figPlan(D);
+
+  document.getElementById("result").classList.add("on");
+  tab("p1");
+  document.getElementById("tabs").scrollIntoView({block:"start"});
+}
+
+/* ========== 示範資料 ========== */
+
+function loadDemo(){
+  document.getElementById("f_type").value = "校園邊界的半戶外共學亭";
+  document.getElementById("f_w").value = 12;
+  document.getElementById("f_d").value = 9;
+  ["west_sun","lane","tree","flow"].forEach(function(k){
+    var el = document.querySelector('input[name=env][value=' + k + ']'); if(el) el.checked = true;
+  });
+  document.getElementById("f_context").value = "校園與社區的交界，傍晚有家長在此等候接送，既有榕樹下長期是里民乘涼的地方。";
+  ["學生","社區居民","照顧者與嬰幼兒"].forEach(function(v){
+    var el = document.querySelector('input[name=users][value="' + v + '"]'); if(el) el.checked = true;
+  });
+  document.getElementById("f_cA").value = "雨天需要一條不中斷、可快速穿越的通路";
+  document.getElementById("f_cB").value = "需要能安靜停留一小時以上的共讀座席";
+  document.getElementById("f_where").value = "放學後十六時至十八時，在基地中央的南北向路徑上";
+  ["B1","B2","B4"].forEach(function(k){
+    var el = document.querySelector('input[name=src][value=' + k + ']'); if(el) el.checked = true;
+  });
+  document.getElementById("f_case").value = "某社區圖書館以兩條平行帶分開通行與閱讀，借用的是把速度不同的活動並置但不互相阻斷這個機制，不是它的屋頂造型。";
+  ["juxtapose","setback"].forEach(function(k){
+    var el = document.querySelector('input[name=ops][value=' + k + ']'); if(el) el.checked = true;
+  });
+  var m = document.querySelector('input[name=medium][value=C3]'); if(m) m.checked = true;
+  ["width","shade","seats"].forEach(function(k){
+    var el = document.querySelector('input[name=metric][value=' + k + ']'); if(el) el.checked = true;
+  });
+  document.getElementById("mv_width").value = "1.5";
+  document.getElementById("mv_shade").value = "66.7";
+  document.getElementById("mv_seats").value = "12";
+  document.getElementById("f_sdg").value = "SDG 11 永續城鄉";
+  document.getElementById("f_sdgact").value = "保留連續且無高差的南北通路，讓推車與輪椅使用者都能穿越";
+  var st = document.querySelector('input[name=stage][value=mod]'); if(st) st.checked = true;
+  toast("已載入示範資料，按下方按鈕即可產出");
+  document.getElementById("f_type").scrollIntoView({block:"center"});
+}
+
+function clearAll(){
+  document.getElementById("form").reset();
+  document.getElementById("result").classList.remove("on");
+  document.getElementById("err").classList.remove("on");
+  toast("已清空");
+  window.scrollTo({top:0});
+}
+</script>
+</body>
+</html>
