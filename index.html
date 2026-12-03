@@ -147,6 +147,16 @@ mark{background:var(--mark);color:inherit;padding:0 1px;border-radius:2px}
 .site h3{margin:0;font-size:20.1px;line-height:1.4}
 .when{font-size:15.5px;color:var(--green2);font-weight:700}
 .site p{margin:0;font-size:16.1px;line-height:1.85;flex:1}
+.grade{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 11px;border-radius:6px;
+  background:var(--amberbg);border:1px solid var(--line)}
+.gl{font-size:13.2px;color:var(--amber);font-weight:700;letter-spacing:.5px}
+.g{width:25px;height:25px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  font-size:13.8px;font-weight:700;border:1px solid var(--line);color:var(--dim);background:var(--card);opacity:.5}
+.g.on{opacity:1;color:var(--green);border:2px solid var(--green)}
+.g.hi{opacity:1;background:var(--green);color:var(--card);border-color:var(--green)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .g.hi{color:#16231e}}
+:root[data-theme="dark"] .g.hi{color:#16231e}
+.gn{font-size:13.8px;color:var(--dim)}
 .ts{display:flex;flex-wrap:wrap;gap:5px}
 .ts span{font-size:13.2px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--dim)}
 .go{align-self:flex-start;text-decoration:none;font-size:16.1px;font-weight:700;padding:8px 18px;border-radius:6px;background:var(--green);color:var(--bg);border:1px solid var(--green)}
@@ -181,6 +191,7 @@ footer{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);font-si
     <article class="site">
       <h3>設計構想發展工具</h3>
       <div class="when">設計課卡在概念階段，只想得到形容詞、或畫出來卻說不清楚時</div>
+      <div class="grade"><span class="gl">建議年級</span><b class="g on">一</b><b class="g hi">二</b><b class="g hi">三</b><b class="g on">四</b><span class="gn">大一下起，大二至大三為主</span></div>
       <p>填入基地條件、使用者衝突、概念來源、空間操作與檢驗指標共十四欄，工具先判定你位於基模、同化、調節、平衡四階段的哪一段，再給出對應的下一步建議，並針對沒有用到案例研究、材料構造或永續議題等缺口提出提醒，每項建議都附研究依據。產出一句話概念、書面概念說明與六十秒評圖口述稿，另附可貼到 AI 深化的提示詞。同時生成概念生成過程圖、概念關係圖與依操作動詞變化的基地示意平面三張圖，可下載 3600 px 的 PNG 透明底、JPG 白底與 SVG 向量檔，直接貼入展板。</p>
       <div class="ts"><span>十四欄輸入</span><span>四階段判定</span><span>附評圖口述稿</span><span>三張圖可下載</span><span>展板用高解析</span><span>附學生版手冊</span></div>
       <a class="go" href="https://tangch-tw.github.io/arch-ai-hub/concept/" target="_blank" rel="noopener">開啟</a>
@@ -189,6 +200,7 @@ footer{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);font-si
     <article class="site">
       <h3>建築設計課程法規導航</h3>
       <div class="when">設計課任何階段要查法規、或要算建蔽容積時</div>
+      <div class="grade"><span class="gl">建議年級</span><b class="g">一</b><b class="g hi">二</b><b class="g hi">三</b><b class="g hi">四</b><span class="gn">大二上起，到大四都用得到</span></div>
       <p>依設計課工作階段整理的法規查詢介面，收錄一千二百七十九筆條文卡片，依 D1 至 D5 分類。每一條都附原文與官方連結，可點回全國法規資料庫核對。另有建蔽容積、高度上限、免計容積、陽臺梯廳免計、停車位數量、車道坡度六項設計快算，逐步列出算式。</p>
       <div class="ts"><span>條文原文，非生成</span><span>白話提問可用</span><span>設計快算六項</span></div>
       <a class="go" href="https://tangch-tw.github.io/arch-design-law/" target="_blank" rel="noopener">開啟</a>
@@ -197,6 +209,7 @@ footer{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);font-si
     <article class="site">
       <h3>社會住宅法規檢核工具</h3>
       <div class="when">做社會住宅題目，設計發展與評圖前要逐項自我檢核時</div>
+      <div class="grade"><span class="gl">建議年級</span><b class="g">一</b><b class="g">二</b><b class="g hi">三</b><b class="g on">四</b><span class="gn">大三上起，配合建築法規修習</span></div>
       <p>依定位與對象、基地與量體、無障礙與服務空間、文件四個面向列出二十九項檢核，每一項註明應引用的法規，住宅法、住宅法施行細則與建築技術規則建築設計施工編可點回全國法規資料庫核對。每項附查證欄位，要求填入實際查到的條號與版本日期並選擇查證結果，查不到依據者標示待確認。填答存在本機瀏覽器，可匯出一份查證紀錄作為作業繳交。</p>
       <div class="ts"><span>二十九項檢核</span><span>要求填寫查證紀錄</span><span>可匯出繳交</span><span>條號須自行核對</span></div>
       <a class="go" href="https://tangch-tw.github.io/arch-design-law/check/" target="_blank" rel="noopener">開啟</a>
@@ -205,6 +218,7 @@ footer{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);font-si
     <article class="site">
       <h3>都市更新容積獎勵檢核工具</h3>
       <div class="when">事務所教育訓練：都市更新事業計畫報核前要逐項確認獎勵項目時</div>
+      <div class="grade"><span class="gl">建議年級</span><b class="g">一</b><b class="g">二</b><b class="g on">三</b><b class="g hi">四</b><span class="gn">大四；另供系友與事務所訓練</span></div>
       <p>事務所員工教育訓練教材，不供送件使用。依基本條件與獎勵上限、原建築容積與危險建築、公益設施與公共設施用地、保存建築、綠建築與智慧建築、無障礙與耐震、時程規模與協議合建七個面向列出四十七項檢核，涵蓋都市更新條例第65條各項與都市更新建築容積獎勵辦法第2條至第20條。每項附查證欄位，要求填入實際查到的條號、版本日期與擬申請額度，並提示各款互斥與重複扣除的判斷。填答存在本機瀏覽器，可匯出查證紀錄。</p>
       <div class="ts"><span>事務所教育訓練使用</span><span>四十七項檢核</span><span>標示互斥與扣除</span><span>可匯出查證紀錄</span></div>
       <a class="go" href="https://tangch-tw.github.io/arch-ai-hub/ur-check/" target="_blank" rel="noopener">開啟</a>
@@ -213,6 +227,7 @@ footer{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);font-si
     <article class="site">
       <h3>都市設計審議檢核系統　以新北市為例</h3>
       <div class="when">大四設計課選的基地落在都審指定地區，要知道設計上該顧哪些事時</div>
+      <div class="grade"><span class="gl">建議年級</span><b class="g">一</b><b class="g">二</b><b class="g on">三</b><b class="g hi">四</b><span class="gn">大三下起，大四設計課為主</span></div>
       <p>先判定基地是否應辦都審，再依新北市都市設計審議原則的九大面向逐項檢核，並加一章該都市計畫區的專屬規定，共八十七項。涵蓋應全區都審地區清單、規模與容積門檻、分級分流流程，以及開放空間有效係數、退縮與人行道淨寬、車道出入口與緩衝、覆土深度與綠覆率計算、水岸量體與連續牆面長度等具體數值。附一處真實地段地號的範例基地，開發商與事務所名稱不予列出。每項要求填入實際查到的點次、版本日期與本案數值，可匯出查證紀錄。</p>
       <div class="ts"><span>八十七項檢核</span><span>先判定是否應都審</span><span>真實基地範例</span><span>可匯出繳交</span></div>
       <a class="go" href="https://tangch-tw.github.io/arch-design-law/urban-design/" target="_blank" rel="noopener">開啟</a>
@@ -221,6 +236,7 @@ footer{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);font-si
     <article class="site">
       <h3>綠建築前期評估系統</h3>
       <div class="when">設計課要訂綠建築目標等級、或事務所前期要判斷指標組合與容積獎勵時</div>
+      <div class="grade"><span class="gl">建議年級</span><b class="g">一</b><b class="g on">二</b><b class="g hi">三</b><b class="g on">四</b><span class="gn">大二下起，大三為主</span></div>
       <p>五個步驟三十一個欄位，輸入基地、制度、設計現況與進階條件後，判定適用手冊類別與版本、生物多樣性是否適用、法規最低等級、容積獎勵起算級與目標等級，並列出九項指標的優先序。配分、計分公式與等級界線依現行適用版本：基本型與住宿類 2023 年版，廠房類與社區類 2025 年版，另附 2026 年版六大指標對照。基地保水基準值、容積獎勵樓地板面積與建築能效換算逐步列出公式與代入數值。內建五十三筆歷屆案例供指標檢討頻率比對。結果可一鍵複製為結構化簡報，貼進 AI 對話工具接續深度判斷。</p>
       <div class="ts"><span>五步驟三十一欄</span><span>逐步列式</span><span>2026 年版對照</span><span>五十三筆案例比對</span><span>不具評定效力</span></div>
       <a class="go" href="https://tangch-tw.github.io/arch-ai-hub/gb-eval/" target="_blank" rel="noopener">開啟</a>
@@ -229,6 +245,7 @@ footer{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);font-si
     <article class="site">
       <h3>建築法規檢核系統</h3>
       <div class="when">拿到基地資料後，要盤點禁限建與技術規則時</div>
+      <div class="grade"><span class="gl">建議年級</span><b class="g">一</b><b class="g">二</b><b class="g hi">三</b><b class="g hi">四</b><span class="gn">大三上起，含校外實習期間</span></div>
       <p>輸入地籍資料自動推定基地條件，逐條列出應檢討法規並標示判定依據，分為已可判定、推定待查證、無法判定三級。另含建築技術規則四項檢核：樓梯種類、通道規定、防火構造、樓地板面積，可匯出 Excel。</p>
       <div class="ts"><span>判定分三級</span><span>不以推測取代查證</span><span>可匯出 Excel</span></div>
       <a class="go" href="https://tangch-tw.github.io/arch-code-review/" target="_blank" rel="noopener">開啟</a>
@@ -237,6 +254,7 @@ footer{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);font-si
     <article class="site">
       <h3>國家考試題庫複習系統</h3>
       <div class="when">準備國家考試、或想檢驗自己答題是否抓到要點時</div>
+      <div class="grade"><span class="gl">建議年級</span><b class="g">一</b><b class="g">二</b><b class="g on">三</b><b class="g hi">四</b><span class="gn">大三下起，大四與考前為主</span></div>
       <p>收錄一○九至一一三年建築國家考試一百二十八科、一千六百四十九題，依年度、考試等別與科目分類；另設營建法規概要跨年度題庫（一○四至一一五年申論題四十九題）。申論題即時給分並逐項標示命中與未命中的得分要點，列出法源條號與完整參考答案；測驗題自動判定對錯；作圖與計算題提供參考解答圖供自評。未達七分自動納入錯題本。</p>
       <div class="ts"><span>五年度一千六百餘題</span><span>申論、測驗、作圖三種題型</span><span>即時評分與要點檢核</span><span>錯題本</span></div>
       <a class="go" href="https://tangch-tw.github.io/moex-construction-law/" target="_blank" rel="noopener">開啟</a>
@@ -245,6 +263,7 @@ footer{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);font-si
     <article class="site">
       <h3>真實街景 3D 量體生成器</h3>
       <div class="when">做基地分析、要建立周邊量體模型時</div>
+      <div class="grade"><span class="gl">建議年級</span><b class="g hi">一</b><b class="g hi">二</b><b class="g hi">三</b><b class="g hi">四</b><span class="gn">大一下起，各年級設計課都用得到</span></div>
       <p>在地圖上選取範圍，直接匯出 OBJ 基地模型，供設計課建立周邊量體使用，不必自己一棟一棟建。</p>
       <div class="ts"><span>地圖選區</span><span>匯出 OBJ</span><span>可直接進設計課</span></div>
       <a class="go" href="https://tangch-tw.github.io/3d-site-generator/" target="_blank" rel="noopener">開啟</a>
