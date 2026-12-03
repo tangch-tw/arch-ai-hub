@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>設計構想發展工具｜中國科技大學 規劃與設計學院</title>
-<meta name="description" content="依據 Tang (2023) 設計概念持續發展研究建置的學生工具：輸入基地、衝突與操作，產出概念生成過程、中文說明文字與可下載的高解析概念圖。">
+<meta name="description" content="建築設計課概念發展階段的學生工具：輸入基地、衝突與操作，產出概念生成過程、中文說明文字與可下載的高解析概念圖。">
 <style>
 :root{
   --green:#18584d;
@@ -79,7 +79,8 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--green-l);outline
 button{font-family:var(--font);cursor:pointer;border:0;border-radius:30px;font-size:15px;padding:12px 24px;transition:.15s}
 .btn-main{background:var(--green);color:#fff;font-size:17px;padding:15px 34px;width:100%;font-weight:bold;letter-spacing:1px}
 .btn-main:hover{background:var(--green-d)}
-.btn-s{background:var(--soft);color:var(--green);border:1px solid var(--line);font-size:14px;padding:8px 16px}
+.btn-s{background:var(--soft);color:var(--green);border:1px solid var(--line);border-radius:30px;
+  font-size:14px;padding:8px 16px;line-height:1.6}
 .btn-s:hover{background:#d5e2d2}
 .btn-g{background:var(--gold-d);color:#fff;font-size:14px;padding:9px 18px}
 .btn-g:hover{background:#6f4e1d}
@@ -124,6 +125,15 @@ footer{border-top:1px solid var(--line);font-size:12px;color:var(--muted);margin
 footer a{color:var(--green)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:28px;background:var(--green-d);color:#fff;
   padding:11px 22px;border-radius:30px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:50}
+
+.nav{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.nav a{display:inline-flex;align-items:center;gap:7px;text-decoration:none;color:var(--green);
+  background:#fff;border:1px solid var(--line);border-radius:30px;padding:7px 16px;font-size:14px;transition:.15s}
+.nav a:hover{background:var(--soft);border-color:var(--green-l)}
+.backtop{display:block;text-align:center;margin-top:26px}
+.backtop a{display:inline-flex;align-items:center;gap:7px;text-decoration:none;color:var(--green);
+  background:var(--soft);border-radius:30px;padding:10px 22px;font-size:15px}
+.backtop a:hover{background:#d5e2d2}
 .toast.on{opacity:1}
 
 @media(max-width:560px){
@@ -147,6 +157,10 @@ footer a{color:var(--green)}
 <body>
 <main>
 
+<nav class="nav">
+  <a href="../">◂　回 AI 教學工具入口</a>
+</nav>
+
 <header>
   <div class="eyebrow">建築系設計課 · 概念發展階段</div>
   <h1>設計構想發展工具</h1>
@@ -157,7 +171,7 @@ footer a{color:var(--green)}
 </header>
 
 <div class="intro">
-  <strong>這個工具在幫你做什麼。</strong>依據 Tang（2023）對設計概念發展歷程的問卷研究，概念的成形是一個反覆循環：先從案例取得一個<strong>基模</strong>，再依基地特性<strong>同化</strong>，以圖面或模型<strong>調節</strong>，最後讓它與機能及基地條件達成<strong>平衡</strong>。你把手上已知的條件填進去，工具會指出你現在位於哪一段、下一步該做什麼，並產出三份可直接帶進評圖的成果。
+  <strong>這個工具在幫你做什麼。</strong>概念的成形是一個反覆循環：先從案例取得一個<strong>基模</strong>，再依基地特性<strong>同化</strong>，以圖面或模型<strong>調節</strong>，最後讓它與機能及基地條件達成<strong>平衡</strong>。你把手上已知的條件填進去，工具會指出你現在位於哪一段、下一步該做什麼，並產出三份可直接帶進評圖的成果。
   <div class="btnrow">
     <button type="button" class="btn-s" onclick="loadDemo()">載入示範資料看看</button>
     <button type="button" class="btn-s" onclick="clearAll()">清空重填</button>
@@ -372,9 +386,9 @@ footer a{color:var(--green)}
 </div>
 
 <footer>
-  <p><strong>學理依據</strong>　Tang, C.-H. (2023). Constructing Operational Methods for the Continuous Development of Design Concepts. <em>Sustainability</em>, 15(11), 8444. <a href="https://doi.org/10.3390/su15118444" target="_blank" rel="noopener">doi:10.3390/su15118444</a>（CC BY 4.0）。工具中引述的平均值、相關係數與四階段歷程均取自該文研究結果段。</p>
   <p><strong>使用界線</strong>　原研究對象為建築系四年級學生，採自陳式問卷，並非教學介入實驗。本工具將其研究發現轉為大學部設計課的操作提示，屬教學改編，未經效度驗證。工具產出的示意平面為依輸入條件生成的圖解假說，不構成法規檢討、結構安全或環境效能的證明。</p>
-  <p>中國科技大學　規劃與設計學院　建築系｜本工具為教學用途，歡迎自由使用與改作，請保留出處。</p>
+  <p>中國科技大學　規劃與設計學院　建築系｜本工具為教學用途，歡迎自由使用與改作。</p>
+  <div class="backtop"><a href="../">◂　回 AI 教學工具入口</a></div>
 </footer>
 
 </main>
@@ -826,7 +840,7 @@ function figProcess(D){
 
   // 標題
   s += txt(60, 62, "概念生成過程", {size:30, weight:"bold", fill:C.green});
-  s += txt(60, 94, "Continuous development of design concepts　依 Tang (2023) 四階段歷程", {size:15, fill:C.muted});
+  s += txt(60, 94, "Continuous development of design concepts　概念發展的四個階段", {size:15, fill:C.muted});
   s += txt(W-60, 62, D.type, {size:17, anchor:"end", fill:C.goldD, weight:"bold"});
   s += '<line x1="60" y1="112" x2="' + (W-60) + '" y2="112" stroke="' + C.gold + '" stroke-width="2.5"/>';
 
@@ -878,7 +892,7 @@ function figProcess(D){
   };
   s += '<rect x="60" y="716" width="' + (W-120) + '" height="58" rx="12" fill="' + C.soft + '"/>';
   s += txt(84, 752, tipMap[D.stage] || "", {size:16, fill:C.green, weight:"bold"});
-  s += txt(60, 808, "依據 Tang, C.-H. (2023) Sustainability 15(11), 8444, doi:10.3390/su15118444（CC BY 4.0）；本圖為教學用圖解。", {size:12, fill:C.muted});
+  s += txt(60, 808, "本圖為概念發展歷程的教學用圖解，請與自己的圖面及模型並陳。", {size:12, fill:C.muted});
 
   s += '</svg>';
   return s;
@@ -940,7 +954,7 @@ function figRelation(D){
 
   // 環境條件側欄
   s += txt(60, 772, "基地條件：" + D.env.map(envText).join("、") + (D.sdg ? ("　｜　永續連結：" + D.sdg) : ""), {size:14, fill:C.muted});
-  s += txt(60, 798, "依據 Tang (2023) doi:10.3390/su15118444（CC BY 4.0）；本圖為概念圖解，非設計成果。", {size:12, fill:C.muted});
+  s += txt(60, 798, "本圖為概念圖解，用以說明衝突與操作的關係，非設計成果。", {size:12, fill:C.muted});
 
   s += '</svg>';
   return s;
@@ -1149,7 +1163,7 @@ function figPlan(D){
   legend.forEach(function(l, i){
     s += txt(566, ly0 - 4 + i*22, "‧ " + l, {size:13, fill:C.muted});
   });
-  s += txt(60, 920, "本圖為依輸入條件生成的空間結構假說，非設計成果，亦未經法規檢討。依 Tang (2023) doi:10.3390/su15118444（CC BY 4.0）。", {size:12, fill:C.muted});
+  s += txt(60, 920, "本圖為依輸入條件生成的空間結構假說，非設計成果，亦未經法規檢討。", {size:12, fill:C.muted});
 
   s += '</svg>';
   return s;
