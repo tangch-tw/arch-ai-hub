@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>各領域工具說明　｜　建築系 AI 教學工具</title>
+<meta name="description" content="中國科技大學建築系 AI 教學工具，依四大領域與中央設計核心分類的工具說明：法規導航、法規檢核、日照檢討、綠建築評估、國考題庫、初階與進階 3D 量體生成與提示詞生成器。">
+<link rel="canonical" href="https://tangch-tw.github.io/arch-ai-hub/tools.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="中國科技大學建築系">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tangch-tw.github.io/arch-ai-hub/tools.html">
+<meta property="og:title" content="各領域工具說明　｜　建築系 AI 教學工具">
+<meta property="og:description" content="依四大領域與中央設計核心分類的工具說明。免登入，開啟即用。">
+<style>
+:root{
+  --bg:#f7f5f0; --card:#ffffff; --ink:#272521; --dim:#6b655c; --line:#e0dbd1;
+  --green:#1f4d3d; --green2:#2c6b55; --amber:#8a6000; --amberbg:#fdf6e3;
+  --rose:#8c2f39; --rosebg:#fbeef0;
+  --d1:#9b2d4f; --d1bg:#fbeef2; --d1soft:#f3d9e2;
+  --d2:#2b6b45; --d2bg:#edf5ef; --d2soft:#d4e6da;
+  --d3:#1b4f72; --d3bg:#eaf2f8; --d3soft:#d3e3f0;
+  --d4:#8a6000; --d4bg:#fdf5e1; --d4soft:#f0e0b8;
+  --d0:#564a86; --d0bg:#f1eefa; --d0soft:#ded7f0;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1a1916; --card:#232119; --ink:#ece7dd; --dim:#a69e92; --line:#3a362e;
+    --green:#8fd3b8; --green2:#a9e0c8; --amber:#e8c477; --amberbg:#332b17;
+    --rose:#e9a3ab; --rosebg:#3a2024;
+    --d1:#e9a3b5; --d1bg:#331d24; --d1soft:#4a2a34;
+    --d2:#8fd3ac; --d2bg:#1b2d22; --d2soft:#2a4535;
+    --d3:#9ec9e8; --d3bg:#1b2b38; --d3soft:#27404f;
+    --d4:#e8c477; --d4bg:#332b17; --d4soft:#4a3f22;
+    --d0:#b9aee6; --d0bg:#241f33; --d0soft:#362f4a;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.75 "Microsoft JhengHei","微軟正黑體","PingFang TC","Noto Sans TC",system-ui,sans-serif;}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header{background:var(--green);color:#f7f5f0;padding:16px 0 14px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) header{background:#16231e;color:var(--ink)}}
+header h1{margin:0;font-size:21px;letter-spacing:.4px}
+header .sub{font-size:14.4px;opacity:.85;margin-top:4px;line-height:1.7}
+header .back{display:inline-block;margin-top:11px;font-size:14.9px;text-decoration:none;
+  color:inherit;border:1px solid rgba(247,245,240,.5);border-radius:999px;padding:5px 15px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) header .back{border-color:var(--line)}}
+header .back:hover{background:rgba(247,245,240,.14)}
+
+.navbar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:9px 0}
+.navrow{display:flex;flex-wrap:wrap;gap:7px}
+.navrow a{text-decoration:none;font-size:14.4px;font-weight:700;padding:5px 13px;border-radius:999px;
+  border:1px solid var(--line);color:var(--dim);background:var(--card)}
+.navrow a.c0{color:var(--d0);border-color:var(--d0);background:var(--d0bg)}
+.navrow a.c1{color:var(--d1);border-color:var(--d1);background:var(--d1bg)}
+.navrow a.c2{color:var(--d2);border-color:var(--d2);background:var(--d2bg)}
+.navrow a.c3{color:var(--d3);border-color:var(--d3);background:var(--d3bg)}
+.navrow a.c4{color:var(--d4);border-color:var(--d4);background:var(--d4bg)}
+
+.dom{margin:32px 0 0;scroll-margin-top:62px}
+.domhead{border-left:6px solid var(--line);padding:10px 0 10px 15px;margin-bottom:15px}
+.domhead .no{font-size:13.2px;letter-spacing:2px;color:var(--dim);font-weight:700}
+.domhead h2{margin:2px 0 9px;font-size:24px;line-height:1.4}
+.meta{font-size:14.4px;line-height:1.95;color:var(--dim);max-width:62em}
+.meta b{color:inherit;font-weight:700}
+.d1 .domhead{border-left-color:var(--d1)} .d1 .domhead h2,.d1 .domhead .no{color:var(--d1)}
+.d2 .domhead{border-left-color:var(--d2)} .d2 .domhead h2,.d2 .domhead .no{color:var(--d2)}
+.d3 .domhead{border-left-color:var(--d3)} .d3 .domhead h2,.d3 .domhead .no{color:var(--d3)}
+.d4 .domhead{border-left-color:var(--d4)} .d4 .domhead h2,.d4 .domhead .no{color:var(--d4)}
+.d0 .domhead{border-left-color:var(--d0)} .d0 .domhead h2,.d0 .domhead .no{color:var(--d0)}
+
+.subsec{font-size:14.4px;color:var(--dim);letter-spacing:.6px;margin:22px 2px 10px;
+  padding-bottom:6px;border-bottom:1px dashed var(--line)}
+.sites{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+.site{background:var(--card);border:1px solid var(--line);border-radius:9px;
+  padding:16px 18px;display:flex;flex-direction:column;gap:9px;border-top:4px solid var(--line)}
+.d1 .site{border-top-color:var(--d1soft)}
+.d2 .site{border-top-color:var(--d2soft)}
+.d3 .site{border-top-color:var(--d3soft)}
+.d4 .site{border-top-color:var(--d4soft)}
+.d0 .site{border-top-color:var(--d0soft)}
+.site h3{margin:0;font-size:20px;line-height:1.4}
+.when{font-size:15.5px;color:var(--green2);font-weight:700}
+.site p{margin:0;font-size:16px;line-height:1.85;flex:1}
+.course{font-size:14px;color:var(--dim);background:var(--bg);border:1px solid var(--line);
+  border-radius:6px;padding:6px 10px;line-height:1.75}
+.grade{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 11px;border-radius:6px;
+  background:var(--amberbg);border:1px solid var(--line)}
+.gl{font-size:13.2px;color:var(--amber);font-weight:700;letter-spacing:.5px}
+.g{width:25px;height:25px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  font-size:13.8px;font-weight:700;border:1px solid var(--line);color:var(--dim);background:var(--card);opacity:.5}
+.g.on{opacity:1;color:var(--green);border:2px solid var(--green)}
+.g.hi{opacity:1;background:var(--green);color:var(--card);border-color:var(--green)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .g.hi{color:#16231e}}
+.gn{font-size:13.8px;color:var(--dim)}
+.ts{display:flex;flex-wrap:wrap;gap:5px}
+.ts span{font-size:13.2px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--dim)}
+.go{align-self:flex-start;text-decoration:none;font-size:16px;font-weight:700;padding:8px 18px;
+  border-radius:6px;background:var(--green);color:var(--bg);border:1px solid var(--green)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .go{color:#16231e}}
+.go:hover{opacity:.9}
+.url{font-size:13.8px;color:var(--dim);word-break:break-all}
+.acct{background:var(--amberbg);border:1px solid var(--amber);color:var(--amber);border-radius:6px;
+  padding:9px 12px;font-size:14.9px;line-height:1.75}
+.todo{background:var(--card);border:1px dashed var(--line);border-radius:9px;padding:20px 18px;
+  font-size:15.5px;line-height:1.9;color:var(--dim)}
+.todo b{color:var(--ink)}
+.note{background:var(--rosebg);border:1px solid var(--rose);color:var(--rose);border-radius:8px;
+  padding:11px 14px;font-size:15.5px;line-height:1.85;margin-top:32px}
+.backtop{display:inline-block;margin-top:13px;font-size:14.4px;color:var(--dim);text-decoration:none}
+.backtop:hover{text-decoration:underline}
+footer{margin-top:32px;padding:14px 0 32px;border-top:1px solid var(--line);
+  font-size:14.4px;color:var(--dim);line-height:1.9}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>各領域工具說明</h1>
+    <div class="sub">中國科技大學　規劃與設計學院　建築系　｜　依本系課程架構分類，共 12 項工具</div>
+    <a class="back" href="index.html">回領域地圖</a>
+  </div>
+</header>
+
+<div class="navbar"><div class="wrap"><div class="navrow">
+  <a class="c0" href="#dom0">中央　建築設計與電腦應用</a>
+  <a class="c1" href="#dom1">1　歷史環境保存與再利用</a>
+  <a class="c2" href="#dom2">2　環境規劃與設計</a>
+  <a class="c3" href="#dom3">3　建築環境控制與設備</a>
+  <a class="c4" href="#dom4">4　材料構造結構與防災</a>
+</div></div></div>
+
+<main><div class="wrap">
+
+  <!-- ═══ 中央核心 ═══ -->
+  <section class="dom d0" id="dom0">
+    <div class="domhead">
+      <div class="no">中央核心</div>
+      <h2>建築設計與電腦應用</h2>
+      <div class="meta">
+        <b>領域說明</b>　本領域為四大領域共同交會之處，貫穿一年級至四年級。設計課將各領域的知識整合為具體的空間提案，電腦應用課程則提供表現與模擬的工具，並銜接建築師與各類技術士證照。<br>
+        <b>對應課程</b>　建築設計、建築製圖、素描、建築表現法、電腦繪圖實作 AutoCAD、Revit、數位空間模擬、GIS 地理資訊系統、專題研究、3D 動畫表現法<br>
+        <b>對應證照</b>　建築師、建築物室內設計乙級技術士、建築物室內裝修工程管理乙級技術士、建築製圖技術士、電腦輔助製圖技術士
+      </div>
+    </div>
+
+    <div class="subsec">設計發展與數位工具</div>
+    <div class="sites">
+
+      <article class="site">
+        <h3>設計構想發展工具</h3>
+        <div class="when">設計課卡在概念階段，只想得到形容詞、或畫出來卻說不清楚時</div>
+        <div class="course"><b>對應課程</b>　建築設計、專題研究</div>
+        <div class="grade"><span class="gl">建議年級</span><b class="g on">一</b><b class="g hi">二</b><b class="g hi">三</b><b class="g on">四</b><span class="gn">大一下起，大二至大三為主</span></div>
+        <p>填入基地條件、使用者衝突、概念來源、空間操作與檢驗指標共十四欄，工具先判定你位於基模、同化、調節、平衡四階段的哪一段，再給出對應的下一步建議，並針對沒有用到案例研究、材料構造或永續議題等缺口提出提醒，每項建議都附研究依據。產出一句話概念、書面概念說明與六十秒評圖口述稿，另附可貼到 AI 深化的提示詞。同時生成概念生成過程圖、概念關係圖與依操作動詞變化的基地示意平面三張圖，可下載 3600 px 的 PNG 透明底、JPG 白底與 SVG 向量檔，直接貼入展板。</p>
+        <div class="ts"><span>十四欄輸入</span><span>四階段判定</span><span>附評圖口述稿</span><span>三張圖可下載</span><span>展板用高解析</span><span>附學生版手冊</span></div>
+        <a class="go" href="https://tangch-tw.github.io/arch-ai-hub/concept/" target="_blank" rel="noopener">開啟</a>
+        <div class="url">tangch-tw.github.io/arch-ai-hub/concept/</div>
+      </article>
+
+      <article class="site">
+        <h3>初階 3D 量體生成器</h3>
+        <div class="when">做基地分析、要快速建立周邊量體模型時</div>
+        <div class="course"><b>對應課程</b>　數位空間模擬、GIS 地理資訊系統、建築設計</div>
+        <div class="grade"><span class="gl">建議年級</span><b class="g hi">一</b><b class="g hi">二</b><b class="g hi">三</b><b class="g hi">四</b><span class="gn">大一下起，各年級設計課都用得到</span></div>
+        <p>在地圖上選取範圍，直接匯出 OBJ 基地模型，供設計課建立周邊量體使用，不必自己一棟一棟建。操作最少、產出最快，適合第一次做基地模型。</p>
+        <div class="ts"><span>地圖選區</span><span>匯出 OBJ</span><span>三步驟完成</span></div>
+        <a class="go" href="https://tangch-tw.github.io/3d-site-generator/" target="_blank" rel="noopener">開啟</a>
+        <div class="url">tangch-tw.github.io/3d-site-generator/</div>
+      </article>
+
+      <article class="site">
+        <h3>進階 3D 量體生成器</h3>
+        <div class="when">量體模型要接進 Revit、Rhino，或需要地形、法規套圖時</div>
+        <div class="course"><b>對應課程</b>　數位空間模擬、GIS 地理資訊系統、電腦繪圖實作 AutoCAD、Revit　｜　另涉敷地計畫</div>
+        <div class="grade"><span class="gl">建議年級</span><b class="g">一</b><b class="g on">二</b><b class="g hi">三</b><b class="g hi">四</b><span class="gn">大二起，基地分析與圖面產出階段最常用</span></div>
+        <p>選取範圍後擷取 OpenStreetMap 向量資料與內政部二十公尺數值地形模型，於瀏覽器內建立周邊街廓的立體量體。可取得道路、軌道、建築、水文、土地利用、設施與自然共七類圖層；高架橋與隧道依標籤自動分層抬升並產生斜坡與橋墩，建築與道路自動貼合坡地。匯出 DXF 分二十個圖層、單位鎖定公尺，可選以基地中心為原點或輸出 TWD97 二度分帶絕對坐標，並附精準裁切的對位底圖 PNG 供 Revit 一比一套圖；另可輸出 GLB、OBJ 與 GeoJSON。地圖可套疊國土測繪中心段籍圖與都市計畫使用分區，亦可匯入地政單位的地籍 DXF 與實測高程。</p>
+        <div class="ts"><span>七類資料圖層</span><span>真實地形與等高線</span><span>DXF 二十圖層</span><span>對位底圖一比一</span><span>段籍與分區套疊</span><span>GLB／OBJ／GeoJSON</span></div>
+        <a class="go" href="https://tangch-tw.github.io/3d-massing-generator/" target="_blank" rel="noopener">開啟</a>
+        <div class="url">tangch-tw.github.io/3d-massing-generator/</div>
+      </article>
+
+      <article class="site">
+        <h3>AI 提示詞生成器</h3>
+        <div class="when">不知道該怎麼問 AI、或想先確認這件事該不該交給 AI 時</div>
+        <div class="course"><b>橫跨四大領域</b>　建築設計、敷地計畫、建築構造學、建築物理環境、結構行為、建築結構學、建築設備、建築法規</div>
+        <div class="grade"><span class="gl">建議年級</span><b class="g on">一</b><b class="g hi">二</b><b class="g hi">三</b><b class="g on">四</b><span class="gn">各年級都有對應課程，八門課以大二至大三居多</span></div>
+        <p>依 115 學年度第 1 學期授課大綱編成，涵蓋建築設計、敷地計畫、建築構造學、建築物理環境、結構行為、建築結構學、建築設備、建築法規八門課，共七十四則。選定課程與週次後，只顯示當週用得到的幾則，單元名稱自動帶入。每一則都標示 AI 離開之後學生應留下的能力，作為該次作業的驗收重點。</p>
+        <div class="acct">本項與其他工具不同：提示詞需貼到 AI 對話工具才會產生回覆。學生請以學校 gm.cute.edu.tw 帳號登入 Gemini Pro 學術版使用，校方不另增支。</div>
+        <div class="ts"><span>八門課七十四則</span><span>依週次顯示</span><span>標示應留下的能力</span></div>
+        <a class="go" href="https://tangch-tw.github.io/arch-ai-prompts/" target="_blank" rel="noopener">開啟</a>
+        <div class="url">tangch-tw.github.io/arch-ai-prompts/</div>
+      </article>
+
+    </div>
+
+    <div class="subsec">證照與國家考試</div>
+    <div class="sites">
+
+      <article class="site">
+        <h3>國家考試題庫複習系統</h3>
+        <div class="when">準備國家考試、或想檢驗自己答題是否抓到要點時</div>
+        <div class="course"><b>對應證照</b>　建築師、建築工程管理士等</div>
+        <div class="grade"><span class="gl">建議年級</span><b class="g">一</b><b class="g">二</b><b class="g on">三</b><b class="g hi">四</b><span class="gn">大三下起，大四與考前為主</span></div>
+        <p>收錄一○九至一一三年建築國家考試一百二十八科、一千六百四十九題，依年度、考試等別與科目分類；另設營建法規概要跨年度題庫（一○四至一一五年申論題四十九題）。申論題即時給分並逐項標示命中與未命中的得分要點，列出法源條號與完整參考答案；測驗題自動判定對錯；作圖與計算題提供參考解答圖供自評。未達七分自動納入錯題本。</p>
+        <div class="ts"><span>五年度一千六百餘題</span><span>申論、測驗、作圖三種題型</span><span>即時評分與要點檢核</span><span>錯題本</span></div>
+        <a class="go" href="https://tangch-tw.github.io/moex-construction-law/" target="_blank" rel="noopener">開啟</a>
+        <div class="url">tangch-tw.github.io/moex-construction-law/</div>
+      </article>
+
+    </div>
+    <a class="backtop" href="index.html">回領域地圖</a>
+  </section>
+
+  <!-- ═══ 領域 1 ═══ -->
+  <section class="dom d1" id="dom1">
+    <div class="domhead">
+      <div class="no">領域 1</div>
+      <h2>歷史環境保存與再利用</h2>
+      <div class="meta">
+        <b>領域說明</b>　從建築史的脈絡理解既有環境的價值，並處理文化資產的保存、修復與再利用。重點在於判讀既有構造與空間的歷史訊息，並在法令與產業經營的條件下提出可執行的再利用方案。<br>
+        <b>對應課程</b>　西洋建築史、現代建築史、中國建築史、台灣建築、文化資產再利用、聚落與傳統建築<br>
+        <b>研究單位</b>　歷史與理論研究室、文化空間保存再利用與產業經營技術研發中心　｜　<b>對應證照</b>　古蹟修復工地負責人
+      </div>
+    </div>
+    <div class="todo">
+      <b>本領域工具建置中。</b>規劃方向為文化資產法規導航（文化資產保存法與其施行細則、古蹟歷史建築紀念建築修復及再利用辦法）、再利用計畫書檢核表，以及歷史建築測繪與現況調查紀錄工具。歡迎授課教師提出需求。
+    </div>
+    <a class="backtop" href="index.html">回領域地圖</a>
+  </section>
+
+  <!-- ═══ 領域 2 ═══ -->
+  <section class="dom d2" id="dom2">
+    <div class="domhead">
+      <div class="no">領域 2</div>
+      <h2>環境規劃與設計</h2>
+      <div class="meta">
+        <b>領域說明</b>　從基地尺度延伸到都市尺度，處理土地使用、開發強度、公共空間與社區議題。法規與計畫是本領域的操作工具，設計決策須在法定條件與公共利益之間取得平衡。<br>
+        <b>對應課程</b>　敷地計畫、建築計畫、都市計畫、建築法規、景觀建築、敷地計畫實務、都市計畫法規、營建法規實務、社區營造、都市更新、都市土地使用計畫、當代空間規劃與設計、人居環境與韌性社區<br>
+        <b>研究單位</b>　環境規劃研究室、都市更新與住宅設計中心　｜　<b>對應證照</b>　都市計畫技師、不動產估價師
+      </div>
+    </div>
+    <div class="sites">
+
+      <article class="site">
+        <h3>建築設計課程法規導航</h3>
+        <div class="when">設計課任何階段要查法規、或要算建蔽容積時</div>
+        <div class="course"><b>對應課程</b>　建築法規、營建法規實務、敷地計畫</div>
+        <div class="grade"><span class="gl">建議年級</span><b class="g">一</b><b class="g hi">二</b><b class="g hi">三</b><b class="g hi">四</b><span class="gn">大二上起，到大四都用得到</span></div>
+        <p>依設計課工作階段整理的法規查詢介面，收錄一千二百七十九筆條文卡片，依 D1 至 D5 分類。每一條都附原文與官方連結，可點回全國法規資料庫核對。另有建蔽容積、高度上限、免計容積、陽臺梯廳免計、停車位數量、車道坡度六項設計快算，逐步列出算式。</p>
+        <div class="ts"><span>條文原文，非生成</span><span>白話提問可用</span><span>設計快算六項</span></div>
+        <a class="go" href="https://tangch-tw.github.io/arch-design-law/" target="_blank" rel="noopener">開啟</a>
+        <div class="url">tangch-tw.github.io/arch-design-law/</div>
+      </article>
+
+      <article class="site">
+        <h3>建築法規檢核系統</h3>
+        <div class="when">拿到基地資料後，要盤點禁限建與技術規則時</div>
+        <div class="course"><b>對應課程</b>　建築法規、都市土地使用計畫</div>
+        <div class="grade"><span class="gl">建議年級</span><b class="g">一</b><b class="g">二</b><b class="g hi">三</b><b class="g hi">四</b><span class="gn">大三上起，含校外實習期間</span></div>
+        <p>輸入地籍資料自動推定基地條件，逐條列出應檢討法規並標示判定依據，分為已可判定、推定待查證、無法判定三級。另含建築技術規則四項檢核：樓梯種類、通道規定、防火構造、樓地板面積，可匯出 Excel。</p>
+        <div class="ts"><span>判定分三級</span><span>不以推測取代查證</span><span>可匯出 Excel</span></div>
+        <a class="go" href="https://tangch-tw.github.io/arch-code-review/" target="_blank" rel="noopener">開啟</a>
+        <div class="url">tangch-tw.github.io/arch-code-review/</div>
+      </article>
+
+      <article class="site">
+        <h3>社會住宅法規檢核工具</h3>
+        <div class="when">做社會住宅題目，設計發展與評圖前要逐項自我檢核時</div>
+        <div class="course"><b>對應課程</b>　建築計畫、建築法規、人居環境與韌性社區</div>
+        <div class="grade"><span class="gl">建議年級</span><b class="g">一</b><b class="g">二</b><b class="g hi">三</b><b class="g on">四</b><span class="gn">大三上起，配合建築法規修習</span></div>
+        <p>依定位與對象、基地與量體、無障礙與服務空間、文件四個面向列出二十九項檢核，每一項註明應引用的法規，住宅法、住宅法施行細則與建築技術規則建築設計施工編可點回全國法規資料庫核對。每項附查證欄位，要求填入實際查到的條號與版本日期並選擇查證結果，查不到依據者標示待確認。填答存在本機瀏覽器，可匯出一份查證紀錄作為作業繳交。</p>
+        <div class="ts"><span>二十九項檢核</span><span>要求填寫查證紀錄</span><span>可匯出繳交</span><span>條號須自行核對</span></div>
+        <a class="go" href="https://tangch-tw.github.io/arch-design-law/check/" target="_blank" rel="noopener">開啟</a>
+        <div class="url">tangch-tw.github.io/arch-design-law/check/</div>
+      </article>
+
+      <article class="site">
+        <h3>都市設計審議檢核系統　以新北市為例</h3>
+        <div class="when">大四設計課選的基地落在都審指定地區，要知道設計上該顧哪些事時</div>
+        <div class="course"><b>對應課程</b>　都市計畫、都市計畫法規、當代空間規劃與設計</div>
+        <div class="grade"><span class="gl">建議年級</span><b class="g">一</b><b class="g">二</b><b class="g on">三</b><b class="g hi">四</b><span class="gn">大三下起，大四設計課為主</span></div>
+        <p>先判定基地是否應辦都審，再依新北市都市設計審議原則的九大面向逐項檢核，並加一章該都市計畫區的專屬規定，共八十七項。涵蓋應全區都審地區清單、規模與容積門檻、分級分流流程，以及開放空間有效係數、退縮與人行道淨寬、車道出入口與緩衝、覆土深度與綠覆率計算、水岸量體與連續牆面長度等具體數值。附一處真實地段地號的範例基地，開發商與事務所名稱不予列出。每項要求填入實際查到的點次、版本日期與本案數值，可匯出查證紀錄。</p>
+        <div class="ts"><span>八十七項檢核</span><span>先判定是否應都審</span><span>真實基地範例</span><span>可匯出繳交</span></div>
+        <a class="go" href="https://tangch-tw.github.io/arch-design-law/urban-design/" target="_blank" rel="noopener">開啟</a>
+        <div class="url">tangch-tw.github.io/arch-design-law/urban-design/</div>
+      </article>
+
+      <article class="site">
+        <h3>都市更新容積獎勵檢核工具</h3>
+        <div class="when">事務所教育訓練：都市更新事業計畫報核前要逐項確認獎勵項目時</div>
+        <div class="course"><b>對應課程</b>　都市更新、營建法規實務　｜　另供系友與事務所訓練</div>
+        <div class="grade"><span class="gl">建議年級</span><b class="g">一</b><b class="g">二</b><b class="g on">三</b><b class="g hi">四</b><span class="gn">大四；另供系友與事務所訓練</span></div>
+        <p>事務所員工教育訓練教材，不供送件使用。依基本條件與獎勵上限、原建築容積與危險建築、公益設施與公共設施用地、保存建築、綠建築與智慧建築、無障礙與耐震、時程規模與協議合建七個面向列出四十七項檢核，涵蓋都市更新條例第65條各項與都市更新建築容積獎勵辦法第2條至第20條。每項附查證欄位，要求填入實際查到的條號、版本日期與擬申請額度，並提示各款互斥與重複扣除的判斷。填答存在本機瀏覽器，可匯出查證紀錄。</p>
+        <div class="ts"><span>事務所教育訓練使用</span><span>四十七項檢核</span><span>標示互斥與扣除</span><span>可匯出查證紀錄</span></div>
+        <a class="go" href="https://tangch-tw.github.io/arch-ai-hub/ur-check/" target="_blank" rel="noopener">開啟</a>
+        <div class="url">tangch-tw.github.io/arch-ai-hub/ur-check/</div>
+      </article>
+
+    </div>
+    <a class="backtop" href="index.html">回領域地圖</a>
+  </section>
+
+  <!-- ═══ 領域 3 ═══ -->
+  <section class="dom d3" id="dom3">
+    <div class="domhead">
+      <div class="no">領域 3</div>
+      <h2>建築環境控制與設備</h2>
+      <div class="meta">
+        <b>領域說明</b>　處理建築物與氣候環境的互動，以及維持室內環境品質所需的設備系統。重點在於以量化方式檢討日照、通風、採光與能源表現，並以 BIM 進行模擬驗證。<br>
+        <b>對應課程</b>　建築設備、建築物理計畫、綠建築設計與評估、建築節能概論、BIM（MEP 實務）、BIM 環境模擬分析系統<br>
+        <b>研究單位</b>　環境控制研究室　｜　<b>對應證照</b>　消防設備技師、消防設備士
+      </div>
+    </div>
+    <div class="sites">
+
+      <article class="site">
+        <h3>冬至有效日照、風向與容積試算工具</h3>
+        <div class="when">設計課決定量體高度與棟距、要確認擬建量體會不會擋到北側鄰地日照，或要做基地的日照、通風與都市紋理分析時</div>
+        <div class="course"><b>對應課程</b>　建築物理計畫、BIM 環境模擬分析系統　｜　另涉敷地計畫、都市土地使用計畫</div>
+        <div class="grade"><span class="gl">建議年級</span><b class="g">一</b><b class="g on">二</b><b class="g hi">三</b><b class="g hi">四</b><span class="gn">大二下起，大三與大四設計課為主</span></div>
+        <p>在地圖上圈出基地與擬建量體，直接算冬至日的陰影與鄰地有效日照時數。免檢討條件依臺北市建築物有效日照檢討辦法第4條與建築技術規則建築設計施工編第39條之1 逐項判定，兩套規定可切換，北向境界線由系統依境界線法線與正北夾角自動判定。太陽位置在頁面內以 NOAA 演算法計算，預設採地方平均太陽時，對應法規附圖的基準。左側拉桿可連續調整日期與時刻，右側即時重畫陰影與太陽位置，另有天空穹頂與極座標兩種太陽軌跡圖、一日與一年的動畫播放，並可錄成 WebM 影片直接放進簡報。<br>風環境一節取 Open-Meteo 的 ERA5 再分析資料，產製十六方位風花圖、分季盛行風向與上風處遮蔽判斷，箭頭樣式可選。這一節是設計前期的風氣候分析，不是風場模擬，台灣法規指定的方法是風洞試驗或數值模擬，頁面內已載明界線。<br>底圖用內政部國土測繪中心的正射影像與通用電子地圖，可套疊分棟建物框、非都市土地使用分區與使用地類別；臺北市的都市計畫使用分區可直接套疊，資料來自臺北市政府都市發展局的圖磚服務，其餘縣市的全國 WMS 服務申請中。周邊建物輪廓取自 OpenStreetMap，沒有樓層標註的可以逐棟或批次補登，另可載入道路分級與公園水域兩層都市紋理。<br>容積試算內建臺北市土地使用分區管制自治條例的建蔽率容積率，推估層數與高度後會直接告訴你需不需要檢討日照。輸出方面，除 Markdown 檢討紀錄與 PNG 圖面外，另可一次匯出六格的都市基地分析板（現況、分區、可及性、日照、風環境、景觀生態），並自動帶到都審檢核與綠建築前期評估兩套工具。</p>
+        <div class="ts"><span>冬至逐時陰影</span><span>有效日照時數</span><span>免檢討條件判定</span><span>太陽軌跡與動畫</span><span>WebM 影片匯出</span><span>ERA5 風花圖</span><span>六格基地分析板</span><span>容積試算列式</span><span>國土測繪中心底圖</span><span>前期參考，非正式日照圖說</span></div>
+        <a class="go" href="https://tangch-tw.github.io/arch-design-law/solar/" target="_blank" rel="noopener">開啟</a>
+        <div class="url">tangch-tw.github.io/arch-design-law/solar/</div>
+      </article>
+
+      <article class="site">
+        <h3>綠建築前期評估系統</h3>
+        <div class="when">設計課要訂綠建築目標等級、或事務所前期要判斷指標組合與容積獎勵時</div>
+        <div class="course"><b>對應課程</b>　綠建築設計與評估、建築節能概論</div>
+        <div class="grade"><span class="gl">建議年級</span><b class="g">一</b><b class="g on">二</b><b class="g hi">三</b><b class="g on">四</b><span class="gn">大二下起，大三為主</span></div>
+        <p>五個步驟三十一個欄位，輸入基地、制度、設計現況與進階條件後，判定適用手冊類別與版本、生物多樣性是否適用、法規最低等級、容積獎勵起算級與目標等級，並列出九項指標的優先序。配分、計分公式與等級界線依現行適用版本：基本型與住宿類 2023 年版，廠房類與社區類 2025 年版，另附 2026 年版六大指標對照。基地保水基準值、容積獎勵樓地板面積與建築能效換算逐步列出公式與代入數值。內建五十三筆歷屆案例供指標檢討頻率比對。結果可一鍵複製為結構化簡報，貼進 AI 對話工具接續深度判斷。</p>
+        <div class="ts"><span>五步驟三十一欄</span><span>逐步列式</span><span>2026 年版對照</span><span>五十三筆案例比對</span><span>不具評定效力</span></div>
+        <a class="go" href="https://tangch-tw.github.io/arch-ai-hub/gb-eval/" target="_blank" rel="noopener">開啟</a>
+        <div class="url">tangch-tw.github.io/arch-ai-hub/gb-eval/</div>
+      </article>
+
+    </div>
+    <a class="backtop" href="index.html">回領域地圖</a>
+  </section>
+
+  <!-- ═══ 領域 4 ═══ -->
+  <section class="dom d4" id="dom4">
+    <div class="domhead">
+      <div class="no">領域 4</div>
+      <h2>材料構造結構與防災</h2>
+      <div class="meta">
+        <b>領域說明</b>　處理建築物如何被建造起來並維持安全，涵蓋材料選用、構造細部、結構系統、施工管理與估價，以及結構安全與防災檢討。重點在於把設計意圖轉換為可施作且安全的構築方式。<br>
+        <b>對應課程</b>　結構行為、建築構造學、建築結構系統、施工估價、施工圖、建築構法、結構設計概論、建築材料、營建管理、BIM 施工估價實務、建築結構安全概論<br>
+        <b>研究單位</b>　建築結構安全與防災研究室　｜　<b>對應證照</b>　土木技師、結構技師、建築工程管理士、工程測量技術士
+      </div>
+    </div>
+    <div class="todo">
+      <b>本領域工具建置中。</b>規劃方向為防火避難與檢討路徑試算（建築技術規則建築設計施工編第三章與第四章）、無障礙設施設計規範檢核表、結構系統初選與跨距試算，以及施工估價單價分析練習。歡迎授課教師提出需求。
+    </div>
+    <a class="backtop" href="index.html">回領域地圖</a>
+  </section>
+
+  <div class="note">
+    <b>法規與數值一律自行查證。</b>上列工具的設計原則一致：條文給原文與官方連結，計算列出過程，無法判定者標示為須查證，不以推測取代查證。凡要寫進作業、圖說或報告的條號與數值，請回到全國法規資料庫或主管機關公告核對。
+  </div>
+
+  <footer>
+    中國科技大學規劃與設計學院建築系　｜　教育部實作場域設備精進計畫<br>
+    本頁依本系課程架構（四大領域與中央設計核心）編排，所列工具均為靜態網頁部署，無伺服器、無資料庫、無授權費用。<br>
+    更新日期：一一五年十二月十七日
+  </footer>
+
+</div></main>
+</body>
+</html>

@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>建築系 AI 教學工具</title>
-<meta name="description" content="中國科技大學建築系自行開發的 AI 教學工具：法規導航、法規檢核、國考題庫、初階與進階 3D 量體生成器與 AI 提示詞生成器。免登入，開啟即用。">
+<meta name="description" content="中國科技大學建築系自行開發的 AI 教學工具，依本系課程架構分為歷史環境保存與再利用、環境規劃與設計、建築環境控制與設備、材料構造結構與防災四大領域，中央為建築設計與電腦應用。免登入，開啟即用。">
 <link rel="canonical" href="https://tangch-tw.github.io/arch-ai-hub/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="中國科技大學建築系">
 <meta property="og:locale" content="zh_TW">
 <meta property="og:url" content="https://tangch-tw.github.io/arch-ai-hub/">
 <meta property="og:title" content="建築系 AI 教學工具">
-<meta property="og:description" content="法規導航、法規檢核、國考題庫、初階與進階 3D 量體生成器與 AI 提示詞生成器。免登入，開啟即用；靜態網頁部署，無伺服器、無資料庫、無授權費用。">
+<meta property="og:description" content="依本系課程架構分為四大領域與中央設計核心。免登入，開啟即用；靜態網頁部署，無伺服器、無資料庫、無授權費用。">
 <meta property="og:image" content="https://tangch-tw.github.io/arch-ai-hub/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -20,157 +20,99 @@
 :root{
   --bg:#f7f5f0; --card:#ffffff; --ink:#272521; --dim:#6b655c; --line:#e0dbd1;
   --green:#1f4d3d; --green2:#2c6b55; --amber:#8a6000; --amberbg:#fdf6e3;
-  --rose:#8c2f39; --rosebg:#fbeef0; --sky:#1b4f72; --skybg:#eaf2f8; --mark:#ffe9a8;
+  --d1:#9b2d4f; --d1bg:#fbeef2;
+  --d2:#2b6b45; --d2bg:#edf5ef;
+  --d3:#1b4f72; --d3bg:#eaf2f8;
+  --d4:#8a6000; --d4bg:#fdf5e1;
+  --d0:#564a86; --d0bg:#f1eefa;
+  --band:#b45f06; --bandbg:#f8ead9;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#1a1916; --card:#232119; --ink:#ece7dd; --dim:#a69e92; --line:#3a362e;
     --green:#8fd3b8; --green2:#a9e0c8; --amber:#e8c477; --amberbg:#332b17;
-    --rose:#e9a3ab; --rosebg:#3a2024; --sky:#9ec9e8; --skybg:#1b2b38; --mark:#5c4a12;
+    --d1:#e9a3b5; --d1bg:#331d24;
+    --d2:#8fd3ac; --d2bg:#1b2d22;
+    --d3:#9ec9e8; --d3bg:#1b2b38;
+    --d4:#e8c477; --d4bg:#332b17;
+    --d0:#b9aee6; --d0bg:#241f33;
+    --band:#e2a36a; --bandbg:#33251a;
   }
 }
-:root[data-theme="dark"]{
-  --bg:#1a1916; --card:#232119; --ink:#ece7dd; --dim:#a69e92; --line:#3a362e;
-  --green:#8fd3b8; --green2:#a9e0c8; --amber:#e8c477; --amberbg:#332b17;
-  --rose:#e9a3ab; --rosebg:#3a2024; --sky:#9ec9e8; --skybg:#1b2b38; --mark:#5c4a12;
-}
 *{box-sizing:border-box}
-[hidden]{display:none !important}
 body{margin:0;background:var(--bg);color:var(--ink);
   font:16px/1.75 "Microsoft JhengHei","微軟正黑體","PingFang TC","Noto Sans TC",system-ui,sans-serif;}
-.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
-header{background:var(--green);color:#f7f5f0;padding:18px 0 14px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{background:var(--green);color:#f7f5f0;padding:18px 0 16px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) header{background:#16231e;color:var(--ink)}}
-:root[data-theme="dark"] header{background:#16231e;color:var(--ink)}
-header h1{margin:0;font-size:21.8px;letter-spacing:.4px}
-header .sub{font-size:14.4px;opacity:.85;margin-top:3px}
-nav.tabs{display:flex;gap:6px;margin-top:13px;flex-wrap:wrap}
-nav.tabs button{border:0;border-radius:6px 6px 0 0;padding:8px 14px;font-size:16.1px;cursor:pointer;
-  background:rgba(255,255,255,.14);color:inherit;font-family:inherit}
-nav.tabs button[aria-selected="true"]{background:var(--bg);color:var(--green);font-weight:700}
-main{padding:18px 0 60px}
-.panel{display:none}.panel.on{display:block}
-.grid{display:grid;grid-template-columns:238px minmax(0,1fr);gap:20px;align-items:start}
-.grid>*{min-width:0;max-width:100%}
-@media(max-width:860px){.grid{display:flex;flex-direction:column}.side{position:static;order:2}.maincol{order:1}}
-.side{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:14px;position:sticky;top:12px}
-.side>summary{display:none}
-@media(max-width:860px){
-  .side>summary{display:block;cursor:pointer;font-weight:700;font-size:16.7px;list-style:none}
-  .side>summary::after{content:"　▾"}
-  .side[open]>summary::after{content:"　▴"}
+header h1{margin:0;font-size:22px;letter-spacing:.4px}
+header .sub{font-size:14.4px;opacity:.85;margin-top:4px;line-height:1.7}
+
+.hero{padding:26px 0 4px}
+.hero h2{font-size:clamp(23px,4.4vw,32px);margin:0 0 10px;line-height:1.35}
+.hero p{margin:0;max-width:52em;font-size:16.5px;color:var(--dim);line-height:1.9}
+
+.maptitle{font-size:14.9px;color:var(--dim);letter-spacing:.6px;margin:22px 2px 12px;
+  padding-bottom:7px;border-bottom:1px solid var(--line)}
+
+.map{display:grid;gap:12px;
+  grid-template-columns:1fr 34px 1.15fr 34px 1fr;
+  grid-template-areas:
+    "a bandL c bandR b"
+    "d bandL c bandR e";
+  align-items:stretch}
+.m-a{grid-area:a}.m-b{grid-area:b}.m-c{grid-area:c}.m-d{grid-area:d}.m-e{grid-area:e}
+.bandL{grid-area:bandL}.bandR{grid-area:bandR}
+.band{display:flex;align-items:center;justify-content:center;border-radius:9px;
+  background:var(--bandbg);border:1px solid var(--band);color:var(--band);
+  font-weight:700;font-size:15.5px;letter-spacing:5px;
+  writing-mode:vertical-rl;text-orientation:upright;padding:12px 0}
+
+.tile{display:flex;flex-direction:column;gap:7px;text-decoration:none;color:inherit;
+  border-radius:11px;padding:17px 18px;border:1px solid var(--line);background:var(--card);
+  border-top:6px solid var(--line);min-height:188px;
+  transition:transform .12s ease, box-shadow .12s ease}
+.tile:hover{transform:translateY(-3px);box-shadow:0 6px 18px rgba(0,0,0,.10)}
+.tile .no{font-size:13.2px;letter-spacing:2px;opacity:.85;font-weight:700}
+.tile h3{margin:2px 0 4px;font-size:21px;line-height:1.4}
+.tile .courses{font-size:14.4px;line-height:1.85;color:var(--dim);flex:1}
+.tile .lab{font-size:13.2px;line-height:1.8;color:var(--dim);opacity:.9;
+  border-top:1px dashed var(--line);padding-top:7px;margin-top:4px}
+.tile .cnt{align-self:flex-start;font-size:13.8px;font-weight:700;padding:4px 13px;border-radius:999px;margin-top:4px}
+.tile.t1{border-top-color:var(--d1);background:var(--d1bg)} .tile.t1 h3,.tile.t1 .no{color:var(--d1)}
+.tile.t1 .cnt{background:var(--d1);color:var(--d1bg)}
+.tile.t2{border-top-color:var(--d2);background:var(--d2bg)} .tile.t2 h3,.tile.t2 .no{color:var(--d2)}
+.tile.t2 .cnt{background:var(--d2);color:var(--d2bg)}
+.tile.t3{border-top-color:var(--d3);background:var(--d3bg)} .tile.t3 h3,.tile.t3 .no{color:var(--d3)}
+.tile.t3 .cnt{background:var(--d3);color:var(--d3bg)}
+.tile.t4{border-top-color:var(--d4);background:var(--d4bg)} .tile.t4 h3,.tile.t4 .no{color:var(--d4)}
+.tile.t4 .cnt{background:var(--d4);color:var(--d4bg)}
+.tile.t0{border:2px solid var(--d0);border-top-width:7px;background:var(--d0bg);justify-content:center}
+.tile.t0 h3{color:var(--d0);font-size:23px}
+.tile.t0 .cnt{background:var(--d0);color:var(--d0bg)}
+.t0 .split{border-top:1px dashed var(--d0);padding-top:11px;margin-top:9px}
+.t0 .split b{display:block;font-size:14.9px;color:var(--d0);margin-bottom:3px}
+.tile.empty .cnt{background:transparent;border:1px dashed currentColor}
+.tile.empty .courses{opacity:.85}
+
+.enterrow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:24px 0 0}
+.enter{text-decoration:none;font-size:17px;font-weight:700;padding:11px 30px;border-radius:999px;
+  background:var(--green);color:var(--bg);border:1px solid var(--green);letter-spacing:1px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .enter{color:#16231e}}
+.enter:hover{opacity:.9}
+.enternote{font-size:14.9px;color:var(--dim)}
+
+.note{background:var(--amberbg);border:1px solid var(--amber);color:var(--amber);border-radius:8px;
+  padding:11px 14px;font-size:14.9px;line-height:1.85;margin-top:24px}
+footer{margin-top:30px;padding:14px 0 32px;border-top:1px solid var(--line);
+  font-size:14.4px;color:var(--dim);line-height:1.9}
+
+@media (max-width:860px){
+  .map{grid-template-columns:1fr;grid-template-areas:"c" "a" "d" "b" "e";gap:11px}
+  .band{display:none}
+  .tile{min-height:0}
+  .tile h3{font-size:20px}
 }
-.side h3{margin:0 0 8px;font-size:14.4px;color:var(--dim);letter-spacing:.6px}
-.side h3.gap{margin-top:16px}
-.chips{display:flex;flex-wrap:wrap;gap:5px}
-.chip{border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;
-  padding:4px 10px;font-size:14.4px;cursor:pointer;font-family:inherit}
-.chip[aria-pressed="true"]{background:var(--green);color:var(--bg);border-color:var(--green);font-weight:700}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .chip[aria-pressed="true"]{color:#16231e}}
-:root[data-theme="dark"] .chip[aria-pressed="true"]{color:#16231e}
-input[type=search],textarea{width:100%;padding:8px 10px;border:1px solid var(--line);
-  border-radius:6px;background:var(--card);color:inherit;font-size:16.1px;font-family:inherit}
-.searchbox{display:flex;gap:8px;margin-bottom:10px}
-.searchbox input{flex:1;font-size:17.8px;padding:11px 12px}
-.btn{border:1px solid var(--line);background:var(--card);color:inherit;border-radius:6px;
-  padding:8px 14px;font-size:16.1px;cursor:pointer;white-space:nowrap;font-family:inherit}
-.btn.pri{background:var(--green);color:var(--bg);border-color:var(--green);font-weight:700}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.pri{color:#16231e}}
-:root[data-theme="dark"] .btn.pri{color:#16231e}
-.count{font-size:14.9px;color:var(--dim);margin:10px 2px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:14px 16px;margin-bottom:11px}
-.card.teacher{border-left:4px solid var(--rose)}
-.card h4{margin:0 0 3px;font-size:18.4px;line-height:1.5}
-.card .pid{font-size:13.8px;color:var(--dim);margin-bottom:8px}
-.tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px}
-.tg{font-size:13.2px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--dim)}
-.tg.st{background:var(--green);color:var(--bg);border-color:var(--green);font-weight:700}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tg.st{color:#16231e}}
-:root[data-theme="dark"] .tg.st{color:#16231e}
-.tg.who{background:var(--rosebg);color:var(--rose);border-color:var(--rose)}
-.tg.pos{background:var(--skybg);color:var(--sky);border-color:var(--sky)}
-.res{font-size:15.5px;color:var(--dim);margin:0 0 9px}
-.res b{color:var(--green2)}
-.body{white-space:pre-wrap;font-size:16.7px;line-height:1.85;background:var(--bg);border:1px solid var(--line);
-  border-radius:6px;padding:11px 13px}
-mark{background:var(--mark);color:inherit;padding:0 1px;border-radius:2px}
-.warn{margin-top:9px;background:var(--amberbg);border:1px solid var(--amber);color:var(--amber);
-  border-radius:6px;padding:8px 11px;font-size:14.9px}
-.use{margin-top:9px;font-size:14.9px;color:var(--dim)}
-.acts{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
-.fill{margin-top:11px;border-top:1px dashed var(--line);padding-top:11px;display:grid;gap:9px}
-.fill label{display:grid;gap:4px;font-size:14.9px;color:var(--dim)}
-.fill textarea{min-height:42px;resize:vertical;font-size:16.7px}
-.tip{background:var(--rosebg);border:1px solid var(--rose);color:var(--rose);border-radius:8px;
-  padding:11px 14px;font-size:15.5px;line-height:1.8;margin-bottom:12px}
-.tip b{color:inherit}
-.tip ol{margin:6px 0 0;padding-left:1.4em}
-.empty{background:var(--card);border:1px dashed var(--line);border-radius:9px;padding:28px 16px;text-align:center;color:var(--dim)}
-.doc{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:16px 18px;max-width:46em}
-.doc h3{margin:18px 0 6px;font-size:17.8px;color:var(--green2)}
-.doc h3:first-child{margin-top:0}
-.doc p{margin:0 0 8px;font-size:16.7px}
-.doc a{color:var(--green2)}
-#cover{position:fixed;inset:0;z-index:50;background:var(--green);color:#f7f5f0;
-  display:flex;align-items:center;justify-content:center;padding:32px 20px;overflow:auto}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #cover{background:#16231e;color:var(--ink)}}
-:root[data-theme="dark"] #cover{background:#16231e;color:var(--ink)}
-.cov{max-width:640px;text-align:center}
-.cov .eyebrow{font-size:16.1px;letter-spacing:.14em;opacity:.85}
-.cov h2{font-size:clamp(30px,8vw,46px);margin:14px 0 10px;letter-spacing:2px;line-height:1.25}
-.cov .courses{font-size:16.1px;opacity:.9;line-height:2;border-top:1px solid rgba(247,245,240,.35);
-  border-bottom:1px solid rgba(247,245,240,.35);padding:10px 0;margin:16px 0 20px}
-.cov .note{font-size:17.2px;line-height:2;opacity:.95;margin:0 0 26px}
-.cov .note b{font-weight:700}
-.cov .enter{font:inherit;font-size:19.5px;font-weight:700;padding:13px 42px;border-radius:999px;
-  border:0;cursor:pointer;background:#f7f5f0;color:var(--green);letter-spacing:2px}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cov .enter{background:var(--green);color:#16231e}}
-:root[data-theme="dark"] .cov .enter{background:var(--green);color:#16231e}
-.cov .enter:hover{opacity:.9}
-.cov .device{font-size:16.1px;margin:0 auto 20px;padding:8px 16px;display:block;width:fit-content;max-width:100%;
-  border:1px solid rgba(247,245,240,.45);border-radius:8px;background:rgba(247,245,240,.08);letter-spacing:.5px}
-.cov .dl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:22px}
-.cov .dl a{font-size:16.1px;padding:8px 18px;border-radius:999px;text-decoration:none;
-  border:1px solid rgba(247,245,240,.55);color:inherit}
-.cov .dl a:hover{background:rgba(247,245,240,.12)}
-.cov .foot{font-size:14.9px;opacity:.8;margin-top:26px;line-height:1.9}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;background:var(--ink);color:var(--bg);
-  padding:8px 16px;border-radius:6px;font-size:16.1px;z-index:20}
-</style>
-<style>
-.hero{padding:34px 0 10px}
-.hero h2{font-size:clamp(26px,5vw,36px);margin:0 0 10px;line-height:1.3}
-.hero p{margin:0 0 6px;max-width:44em;font-size:17.8px}
-.sec{font-size:14.9px;color:var(--dim);letter-spacing:.6px;margin:30px 2px 12px;padding-bottom:7px;border-bottom:1px solid var(--line)}
-.sites{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
-.site{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:16px 18px;display:flex;flex-direction:column;gap:9px}
-.site h3{margin:0;font-size:20.1px;line-height:1.4}
-.when{font-size:15.5px;color:var(--green2);font-weight:700}
-.site p{margin:0;font-size:16.1px;line-height:1.85;flex:1}
-.grade{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 11px;border-radius:6px;
-  background:var(--amberbg);border:1px solid var(--line)}
-.gl{font-size:13.2px;color:var(--amber);font-weight:700;letter-spacing:.5px}
-.g{width:25px;height:25px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
-  font-size:13.8px;font-weight:700;border:1px solid var(--line);color:var(--dim);background:var(--card);opacity:.5}
-.g.on{opacity:1;color:var(--green);border:2px solid var(--green)}
-.g.hi{opacity:1;background:var(--green);color:var(--card);border-color:var(--green)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .g.hi{color:#16231e}}
-:root[data-theme="dark"] .g.hi{color:#16231e}
-.gn{font-size:13.8px;color:var(--dim)}
-.ts{display:flex;flex-wrap:wrap;gap:5px}
-.ts span{font-size:13.2px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--dim)}
-.go{align-self:flex-start;text-decoration:none;font-size:16.1px;font-weight:700;padding:8px 18px;border-radius:6px;background:var(--green);color:var(--bg);border:1px solid var(--green)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .go{color:#16231e}}
-:root[data-theme="dark"] .go{color:#16231e}
-.go:hover{opacity:.9}
-.url{font-size:13.8px;color:var(--dim);word-break:break-all}
-.front{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:9px;padding:16px 18px;display:grid;gap:9px}
-.front h3{margin:0;font-size:20.1px}
-.front .go{justify-self:start}
-.front p{margin:0;font-size:16.1px;line-height:1.85}
-.acct{background:var(--amberbg);border:1px solid var(--amber);color:var(--amber);border-radius:6px;padding:9px 12px;font-size:14.9px;line-height:1.75}
-.note{background:var(--rosebg);border:1px solid var(--rose);color:var(--rose);border-radius:8px;padding:11px 14px;font-size:15.5px;line-height:1.85;margin-top:26px}
-footer{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);font-size:14.4px;color:var(--dim);line-height:1.9}
 </style>
 </head>
 <body>
@@ -180,135 +122,83 @@ footer{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);font-si
     <div class="sub">中國科技大學　規劃與設計學院　建築系　｜　教育部實作場域設備精進計畫成果</div>
   </div>
 </header>
+
 <main><div class="wrap">
+
   <div class="hero">
-    <h2>依你現在要做的事，挑一個進去</h2>
-    <p>以下工具均由建築系團隊自行開發，全部為靜態網頁，不需伺服器與資料庫，也不需安裝。開啟即可操作。</p>
+    <h2>依本系課程架構，找到你現在要用的工具</h2>
+    <p>本系課程分為四個領域：歷史環境保存與再利用、環境規劃與設計、建築環境控制與設備、材料構造結構與防災；中央為貫穿各年級的建築設計與電腦應用，並銜接各類證照。下列工具依同一架構編排，點選任一領域即可進入該領域的工具說明。</p>
   </div>
 
-  <div class="sec">發展構想、查法規、做檢核、練考題、建模型　｜　免登入，開啟即用</div>
-  <div class="sites">
-    <article class="site">
-      <h3>設計構想發展工具</h3>
-      <div class="when">設計課卡在概念階段，只想得到形容詞、或畫出來卻說不清楚時</div>
-      <div class="grade"><span class="gl">建議年級</span><b class="g on">一</b><b class="g hi">二</b><b class="g hi">三</b><b class="g on">四</b><span class="gn">大一下起，大二至大三為主</span></div>
-      <p>填入基地條件、使用者衝突、概念來源、空間操作與檢驗指標共十四欄，工具先判定你位於基模、同化、調節、平衡四階段的哪一段，再給出對應的下一步建議，並針對沒有用到案例研究、材料構造或永續議題等缺口提出提醒，每項建議都附研究依據。產出一句話概念、書面概念說明與六十秒評圖口述稿，另附可貼到 AI 深化的提示詞。同時生成概念生成過程圖、概念關係圖與依操作動詞變化的基地示意平面三張圖，可下載 3600 px 的 PNG 透明底、JPG 白底與 SVG 向量檔，直接貼入展板。</p>
-      <div class="ts"><span>十四欄輸入</span><span>四階段判定</span><span>附評圖口述稿</span><span>三張圖可下載</span><span>展板用高解析</span><span>附學生版手冊</span></div>
-      <a class="go" href="https://tangch-tw.github.io/arch-ai-hub/concept/" target="_blank" rel="noopener">開啟</a>
-      <div class="url">tangch-tw.github.io/arch-ai-hub/concept/</div>
-    </article>
-    <article class="site">
-      <h3>建築設計課程法規導航</h3>
-      <div class="when">設計課任何階段要查法規、或要算建蔽容積時</div>
-      <div class="grade"><span class="gl">建議年級</span><b class="g">一</b><b class="g hi">二</b><b class="g hi">三</b><b class="g hi">四</b><span class="gn">大二上起，到大四都用得到</span></div>
-      <p>依設計課工作階段整理的法規查詢介面，收錄一千二百七十九筆條文卡片，依 D1 至 D5 分類。每一條都附原文與官方連結，可點回全國法規資料庫核對。另有建蔽容積、高度上限、免計容積、陽臺梯廳免計、停車位數量、車道坡度六項設計快算，逐步列出算式。</p>
-      <div class="ts"><span>條文原文，非生成</span><span>白話提問可用</span><span>設計快算六項</span></div>
-      <a class="go" href="https://tangch-tw.github.io/arch-design-law/" target="_blank" rel="noopener">開啟</a>
-      <div class="url">tangch-tw.github.io/arch-design-law/</div>
-    </article>
-    <article class="site">
-      <h3>社會住宅法規檢核工具</h3>
-      <div class="when">做社會住宅題目，設計發展與評圖前要逐項自我檢核時</div>
-      <div class="grade"><span class="gl">建議年級</span><b class="g">一</b><b class="g">二</b><b class="g hi">三</b><b class="g on">四</b><span class="gn">大三上起，配合建築法規修習</span></div>
-      <p>依定位與對象、基地與量體、無障礙與服務空間、文件四個面向列出二十九項檢核，每一項註明應引用的法規，住宅法、住宅法施行細則與建築技術規則建築設計施工編可點回全國法規資料庫核對。每項附查證欄位，要求填入實際查到的條號與版本日期並選擇查證結果，查不到依據者標示待確認。填答存在本機瀏覽器，可匯出一份查證紀錄作為作業繳交。</p>
-      <div class="ts"><span>二十九項檢核</span><span>要求填寫查證紀錄</span><span>可匯出繳交</span><span>條號須自行核對</span></div>
-      <a class="go" href="https://tangch-tw.github.io/arch-design-law/check/" target="_blank" rel="noopener">開啟</a>
-      <div class="url">tangch-tw.github.io/arch-design-law/check/</div>
-    </article>
-    <article class="site">
-      <h3>都市更新容積獎勵檢核工具</h3>
-      <div class="when">事務所教育訓練：都市更新事業計畫報核前要逐項確認獎勵項目時</div>
-      <div class="grade"><span class="gl">建議年級</span><b class="g">一</b><b class="g">二</b><b class="g on">三</b><b class="g hi">四</b><span class="gn">大四；另供系友與事務所訓練</span></div>
-      <p>事務所員工教育訓練教材，不供送件使用。依基本條件與獎勵上限、原建築容積與危險建築、公益設施與公共設施用地、保存建築、綠建築與智慧建築、無障礙與耐震、時程規模與協議合建七個面向列出四十七項檢核，涵蓋都市更新條例第65條各項與都市更新建築容積獎勵辦法第2條至第20條。每項附查證欄位，要求填入實際查到的條號、版本日期與擬申請額度，並提示各款互斥與重複扣除的判斷。填答存在本機瀏覽器，可匯出查證紀錄。</p>
-      <div class="ts"><span>事務所教育訓練使用</span><span>四十七項檢核</span><span>標示互斥與扣除</span><span>可匯出查證紀錄</span></div>
-      <a class="go" href="https://tangch-tw.github.io/arch-ai-hub/ur-check/" target="_blank" rel="noopener">開啟</a>
-      <div class="url">tangch-tw.github.io/arch-ai-hub/ur-check/</div>
-    </article>
-    <article class="site">
-      <h3>冬至有效日照、風向與容積試算工具</h3>
-      <div class="when">設計課決定量體高度與棟距、要確認擬建量體會不會擋到北側鄰地日照，或要做基地的日照、通風與都市紋理分析時</div>
-      <div class="grade"><span class="gl">建議年級</span><b class="g">一</b><b class="g on">二</b><b class="g hi">三</b><b class="g hi">四</b><span class="gn">大二下起，大三與大四設計課為主</span></div>
-      <p>在地圖上圈出基地與擬建量體，直接算冬至日的陰影與鄰地有效日照時數。免檢討條件依臺北市建築物有效日照檢討辦法第4條與建築技術規則建築設計施工編第39條之1 逐項判定，兩套規定可切換，北向境界線由系統依境界線法線與正北夾角自動判定。太陽位置在頁面內以 NOAA 演算法計算，預設採地方平均太陽時，對應法規附圖的基準。左側拉桿可連續調整日期與時刻，右側即時重畫陰影與太陽位置，另有天空穹頂與極座標兩種太陽軌跡圖、一日與一年的動畫播放，並可錄成 WebM 影片直接放進簡報。<br>風環境一節取 Open-Meteo 的 ERA5 再分析資料，產製十六方位風花圖、分季盛行風向與上風處遮蔽判斷，箭頭樣式可選。這一節是設計前期的風氣候分析，不是風場模擬，台灣法規指定的方法是風洞試驗或數值模擬，頁面內已載明界線。<br>底圖用內政部國土測繪中心的正射影像與通用電子地圖，可套疊分棟建物框、非都市土地使用分區與使用地類別；臺北市的都市計畫使用分區可直接套疊，資料來自臺北市政府都市發展局的圖磚服務，其餘縣市的全國 WMS 服務申請中。周邊建物輪廓取自 OpenStreetMap，沒有樓層標註的可以逐棟或批次補登，另可載入道路分級與公園水域兩層都市紋理。<br>容積試算內建臺北市土地使用分區管制自治條例的建蔽率容積率，推估層數與高度後會直接告訴你需不需要檢討日照。輸出方面，除 Markdown 檢討紀錄與 PNG 圖面外，另可一次匯出六格的都市基地分析板（現況、分區、可及性、日照、風環境、景觀生態），並自動帶到都審檢核與綠建築前期評估兩套工具。</p>
-      <div class="ts"><span>冬至逐時陰影</span><span>有效日照時數</span><span>免檢討條件判定</span><span>太陽軌跡與動畫</span><span>WebM 影片匯出</span><span>ERA5 風花圖</span><span>六格基地分析板</span><span>容積試算列式</span><span>國土測繪中心底圖</span><span>前期參考，非正式日照圖說</span></div>
-      <a class="go" href="https://tangch-tw.github.io/arch-design-law/solar/" target="_blank" rel="noopener">開啟</a>
-      <div class="url">tangch-tw.github.io/arch-design-law/solar/</div>
-    </article>
-    <article class="site">
-      <h3>都市設計審議檢核系統　以新北市為例</h3>
-      <div class="when">大四設計課選的基地落在都審指定地區，要知道設計上該顧哪些事時</div>
-      <div class="grade"><span class="gl">建議年級</span><b class="g">一</b><b class="g">二</b><b class="g on">三</b><b class="g hi">四</b><span class="gn">大三下起，大四設計課為主</span></div>
-      <p>先判定基地是否應辦都審，再依新北市都市設計審議原則的九大面向逐項檢核，並加一章該都市計畫區的專屬規定，共八十七項。涵蓋應全區都審地區清單、規模與容積門檻、分級分流流程，以及開放空間有效係數、退縮與人行道淨寬、車道出入口與緩衝、覆土深度與綠覆率計算、水岸量體與連續牆面長度等具體數值。附一處真實地段地號的範例基地，開發商與事務所名稱不予列出。每項要求填入實際查到的點次、版本日期與本案數值，可匯出查證紀錄。</p>
-      <div class="ts"><span>八十七項檢核</span><span>先判定是否應都審</span><span>真實基地範例</span><span>可匯出繳交</span></div>
-      <a class="go" href="https://tangch-tw.github.io/arch-design-law/urban-design/" target="_blank" rel="noopener">開啟</a>
-      <div class="url">tangch-tw.github.io/arch-design-law/urban-design/</div>
-    </article>
-    <article class="site">
-      <h3>綠建築前期評估系統</h3>
-      <div class="when">設計課要訂綠建築目標等級、或事務所前期要判斷指標組合與容積獎勵時</div>
-      <div class="grade"><span class="gl">建議年級</span><b class="g">一</b><b class="g on">二</b><b class="g hi">三</b><b class="g on">四</b><span class="gn">大二下起，大三為主</span></div>
-      <p>五個步驟三十一個欄位，輸入基地、制度、設計現況與進階條件後，判定適用手冊類別與版本、生物多樣性是否適用、法規最低等級、容積獎勵起算級與目標等級，並列出九項指標的優先序。配分、計分公式與等級界線依現行適用版本：基本型與住宿類 2023 年版，廠房類與社區類 2025 年版，另附 2026 年版六大指標對照。基地保水基準值、容積獎勵樓地板面積與建築能效換算逐步列出公式與代入數值。內建五十三筆歷屆案例供指標檢討頻率比對。結果可一鍵複製為結構化簡報，貼進 AI 對話工具接續深度判斷。</p>
-      <div class="ts"><span>五步驟三十一欄</span><span>逐步列式</span><span>2026 年版對照</span><span>五十三筆案例比對</span><span>不具評定效力</span></div>
-      <a class="go" href="https://tangch-tw.github.io/arch-ai-hub/gb-eval/" target="_blank" rel="noopener">開啟</a>
-      <div class="url">tangch-tw.github.io/arch-ai-hub/gb-eval/</div>
-    </article>
-    <article class="site">
-      <h3>建築法規檢核系統</h3>
-      <div class="when">拿到基地資料後，要盤點禁限建與技術規則時</div>
-      <div class="grade"><span class="gl">建議年級</span><b class="g">一</b><b class="g">二</b><b class="g hi">三</b><b class="g hi">四</b><span class="gn">大三上起，含校外實習期間</span></div>
-      <p>輸入地籍資料自動推定基地條件，逐條列出應檢討法規並標示判定依據，分為已可判定、推定待查證、無法判定三級。另含建築技術規則四項檢核：樓梯種類、通道規定、防火構造、樓地板面積，可匯出 Excel。</p>
-      <div class="ts"><span>判定分三級</span><span>不以推測取代查證</span><span>可匯出 Excel</span></div>
-      <a class="go" href="https://tangch-tw.github.io/arch-code-review/" target="_blank" rel="noopener">開啟</a>
-      <div class="url">tangch-tw.github.io/arch-code-review/</div>
-    </article>
-    <article class="site">
-      <h3>國家考試題庫複習系統</h3>
-      <div class="when">準備國家考試、或想檢驗自己答題是否抓到要點時</div>
-      <div class="grade"><span class="gl">建議年級</span><b class="g">一</b><b class="g">二</b><b class="g on">三</b><b class="g hi">四</b><span class="gn">大三下起，大四與考前為主</span></div>
-      <p>收錄一○九至一一三年建築國家考試一百二十八科、一千六百四十九題，依年度、考試等別與科目分類；另設營建法規概要跨年度題庫（一○四至一一五年申論題四十九題）。申論題即時給分並逐項標示命中與未命中的得分要點，列出法源條號與完整參考答案；測驗題自動判定對錯；作圖與計算題提供參考解答圖供自評。未達七分自動納入錯題本。</p>
-      <div class="ts"><span>五年度一千六百餘題</span><span>申論、測驗、作圖三種題型</span><span>即時評分與要點檢核</span><span>錯題本</span></div>
-      <a class="go" href="https://tangch-tw.github.io/moex-construction-law/" target="_blank" rel="noopener">開啟</a>
-      <div class="url">tangch-tw.github.io/moex-construction-law/</div>
-    </article>
-    <article class="site">
-      <h3>初階 3D 量體生成器</h3>
-      <div class="when">做基地分析、要快速建立周邊量體模型時</div>
-      <div class="grade"><span class="gl">建議年級</span><b class="g hi">一</b><b class="g hi">二</b><b class="g hi">三</b><b class="g hi">四</b><span class="gn">大一下起，各年級設計課都用得到</span></div>
-      <p>在地圖上選取範圍，直接匯出 OBJ 基地模型，供設計課建立周邊量體使用，不必自己一棟一棟建。操作最少、產出最快，適合第一次做基地模型。</p>
-      <div class="ts"><span>地圖選區</span><span>匯出 OBJ</span><span>三步驟完成</span></div>
-      <a class="go" href="https://tangch-tw.github.io/3d-site-generator/" target="_blank" rel="noopener">開啟</a>
-      <div class="url">tangch-tw.github.io/3d-site-generator/</div>
-    </article>
-    <article class="site">
-      <h3>進階 3D 量體生成器</h3>
-      <div class="when">量體模型要接進 Revit、Rhino，或需要地形、法規套圖時</div>
-      <div class="grade"><span class="gl">建議年級</span><b class="g">一</b><b class="g on">二</b><b class="g hi">三</b><b class="g hi">四</b><span class="gn">大二起，基地分析與圖面產出階段最常用</span></div>
-      <p>選取範圍後擷取 OpenStreetMap 向量資料與內政部二十公尺數值地形模型，於瀏覽器內建立周邊街廓的立體量體。可取得道路、軌道、建築、水文、土地利用、設施與自然共七類圖層；高架橋與隧道依標籤自動分層抬升並產生斜坡與橋墩，建築與道路自動貼合坡地。匯出 DXF 分二十個圖層、單位鎖定公尺，可選以基地中心為原點或輸出 TWD97 二度分帶絕對坐標，並附精準裁切的對位底圖 PNG 供 Revit 一比一套圖；另可輸出 GLB、OBJ 與 GeoJSON。地圖可套疊國土測繪中心段籍圖與都市計畫使用分區，亦可匯入地政單位的地籍 DXF 與實測高程。</p>
-      <div class="ts"><span>七類資料圖層</span><span>真實地形與等高線</span><span>DXF 二十圖層</span><span>對位底圖一比一</span><span>段籍與分區套疊</span><span>GLB／OBJ／GeoJSON</span></div>
-      <a class="go" href="https://tangch-tw.github.io/3d-massing-generator/" target="_blank" rel="noopener">開啟</a>
-      <div class="url">tangch-tw.github.io/3d-massing-generator/</div>
-    </article>
+  <div class="maptitle">領域地圖　｜　點選任一格進入</div>
+
+  <div class="map">
+
+    <a class="tile t1 m-a empty" href="tools.html#dom1">
+      <div class="no">領域 1</div>
+      <h3>歷史環境保存與再利用</h3>
+      <div class="courses">西洋建築史、現代建築史、中國建築史、台灣建築、文化資產再利用、聚落與傳統建築</div>
+      <div class="lab">歷史與理論研究室　文化空間保存再利用與產業經營技術研發中心　｜　古蹟修復工地負責人</div>
+      <span class="cnt">工具建置中</span>
+    </a>
+
+    <a class="tile t2 m-d" href="tools.html#dom2">
+      <div class="no">領域 2</div>
+      <h3>環境規劃與設計</h3>
+      <div class="courses">敷地計畫、建築計畫、都市計畫、建築法規、景觀建築、都市計畫法規、營建法規實務、社區營造、都市更新、都市土地使用計畫、人居環境與韌性社區</div>
+      <div class="lab">環境規劃研究室　都市更新與住宅設計中心　｜　都市計畫技師、不動產估價師</div>
+      <span class="cnt">5 項工具</span>
+    </a>
+
+    <div class="band bandL">建築規劃與設計實務</div>
+
+    <a class="tile t0 m-c" href="tools.html#dom0">
+      <div class="no">中央核心</div>
+      <h3>建築設計與電腦應用</h3>
+      <div class="courses">建築設計、建築製圖、素描、建築表現法、電腦繪圖實作 AutoCAD、Revit、數位空間模擬、GIS 地理資訊系統、專題研究、3D 動畫表現法</div>
+      <span class="cnt">4 項工具</span>
+      <div class="split">
+        <b>證照</b>
+        <div class="courses">建築師、建築物室內設計乙級技術士、建築物室內裝修工程管理乙級技術士、建築製圖技術士、電腦輔助製圖技術士</div>
+        <span class="cnt">1 項工具</span>
+      </div>
+    </a>
+
+    <div class="band bandR">建築工程與科技實務</div>
+
+    <a class="tile t3 m-b" href="tools.html#dom3">
+      <div class="no">領域 3</div>
+      <h3>建築環境控制與設備</h3>
+      <div class="courses">建築設備、建築物理計畫、綠建築設計與評估、建築節能概論、BIM（MEP 實務）、BIM 環境模擬分析系統</div>
+      <div class="lab">環境控制研究室　｜　消防設備技師、消防設備士</div>
+      <span class="cnt">2 項工具</span>
+    </a>
+
+    <a class="tile t4 m-e empty" href="tools.html#dom4">
+      <div class="no">領域 4</div>
+      <h3>材料構造結構與防災</h3>
+      <div class="courses">結構行為、建築構造學、建築結構系統、施工估價、施工圖、建築構法、結構設計概論、建築材料、營建管理、BIM 施工估價實務、建築結構安全概論</div>
+      <div class="lab">建築結構安全與防災研究室　｜　土木技師、結構技師、建築工程管理士、工程測量技術士</div>
+      <span class="cnt">工具建置中</span>
+    </a>
+
   </div>
 
-  <div class="sec">不知道怎麼問？先到這裡取用提示詞</div>
-  <div class="front">
-    <h3>AI 提示詞生成器</h3>
-    <div class="when">不知道該怎麼問 AI、或想先確認這件事該不該交給 AI 時</div>
-      <div class="grade"><span class="gl">建議年級</span><b class="g on">一</b><b class="g hi">二</b><b class="g hi">三</b><b class="g on">四</b><span class="gn">各年級都有對應課程，八門課以大二至大三居多</span></div>
-    <p>依 115 學年度第 1 學期授課大綱編成，涵蓋建築設計、敷地計畫、建築構造學、建築物理環境、結構行為、建築結構學、建築設備、建築法規八門課，共七十四則。選定課程與週次後，只顯示當週用得到的幾則，單元名稱自動帶入。每一則都標示 AI 離開之後學生應留下的能力，作為該次作業的驗收重點。</p>
-    <div class="acct">本項與上列十一套不同：提示詞需貼到 AI 對話工具才會產生回覆。學生請以學校 gm.cute.edu.tw 帳號登入 Gemini Pro 學術版使用，校方不另增支。</div>
-    <a class="go" href="https://tangch-tw.github.io/arch-ai-prompts/" target="_blank" rel="noopener">開啟</a>
-    <div class="url">tangch-tw.github.io/arch-ai-prompts/</div>
+  <div class="enterrow">
+    <a class="enter" href="tools.html">查看全部工具</a>
+    <span class="enternote">目前共 12 項，全部為靜態網頁，免登入，開啟即用。</span>
   </div>
 
   <div class="note">
-    <b>法規與數值一律自行查證。</b>上列工具的設計原則一致：條文給原文與官方連結，計算列出過程，無法判定者標示為須查證，不以推測取代查證。凡要寫進作業、圖說或報告的條號與數值，請回到全國法規資料庫或主管機關公告核對。
+    <b>法規與數值一律自行查證。</b>各工具的條文給原文與官方連結，計算列出過程，無法判定者標示為須查證。凡要寫進作業、圖說或報告的條號與數值，請回到全國法規資料庫或主管機關公告核對。
   </div>
 
   <footer>
     中國科技大學規劃與設計學院建築系　｜　教育部實作場域設備精進計畫<br>
-    本頁所列工具均為靜態網頁部署，無伺服器、無資料庫、無授權費用。<br>
-    更新日期：一一五年十月二十二日
+    本頁依本系課程架構（四大領域與中央設計核心）編排，所列工具均為靜態網頁部署，無伺服器、無資料庫、無授權費用。<br>
+    更新日期：一一五年十二月十七日
   </footer>
+
 </div></main>
 </body>
 </html>
