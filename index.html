@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>建築系 AI 教學工具</title>
-<meta name="description" content="中國科技大學建築系自行開發的 AI 教學工具：法規導航、法規檢核、國考題庫、街景量體生成器與 AI 提示詞生成器。免登入，開啟即用。">
+<meta name="description" content="中國科技大學建築系自行開發的 AI 教學工具：法規導航、法規檢核、國考題庫、初階與進階 3D 量體生成器與 AI 提示詞生成器。免登入，開啟即用。">
 <link rel="canonical" href="https://tangch-tw.github.io/arch-ai-hub/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="中國科技大學建築系">
 <meta property="og:locale" content="zh_TW">
 <meta property="og:url" content="https://tangch-tw.github.io/arch-ai-hub/">
 <meta property="og:title" content="建築系 AI 教學工具">
-<meta property="og:description" content="法規導航、法規檢核、國考題庫、街景量體生成器與 AI 提示詞生成器。免登入，開啟即用；靜態網頁部署，無伺服器、無資料庫、無授權費用。">
+<meta property="og:description" content="法規導航、法規檢核、國考題庫、初階與進階 3D 量體生成器與 AI 提示詞生成器。免登入，開啟即用；靜態網頁部署，無伺服器、無資料庫、無授權費用。">
 <meta property="og:image" content="https://tangch-tw.github.io/arch-ai-hub/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -270,13 +270,22 @@ footer{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);font-si
       <div class="url">tangch-tw.github.io/moex-construction-law/</div>
     </article>
     <article class="site">
-      <h3>真實街景 3D 量體生成器</h3>
-      <div class="when">做基地分析、要建立周邊量體模型時</div>
+      <h3>初階 3D 量體生成器</h3>
+      <div class="when">做基地分析、要快速建立周邊量體模型時</div>
       <div class="grade"><span class="gl">建議年級</span><b class="g hi">一</b><b class="g hi">二</b><b class="g hi">三</b><b class="g hi">四</b><span class="gn">大一下起，各年級設計課都用得到</span></div>
-      <p>在地圖上選取範圍，直接匯出 OBJ 基地模型，供設計課建立周邊量體使用，不必自己一棟一棟建。</p>
-      <div class="ts"><span>地圖選區</span><span>匯出 OBJ</span><span>可直接進設計課</span></div>
+      <p>在地圖上選取範圍，直接匯出 OBJ 基地模型，供設計課建立周邊量體使用，不必自己一棟一棟建。操作最少、產出最快，適合第一次做基地模型。</p>
+      <div class="ts"><span>地圖選區</span><span>匯出 OBJ</span><span>三步驟完成</span></div>
       <a class="go" href="https://tangch-tw.github.io/3d-site-generator/" target="_blank" rel="noopener">開啟</a>
       <div class="url">tangch-tw.github.io/3d-site-generator/</div>
+    </article>
+    <article class="site">
+      <h3>進階 3D 量體生成器</h3>
+      <div class="when">量體模型要接進 Revit、Rhino，或需要地形、法規套圖時</div>
+      <div class="grade"><span class="gl">建議年級</span><b class="g">一</b><b class="g on">二</b><b class="g hi">三</b><b class="g hi">四</b><span class="gn">大二起，基地分析與圖面產出階段最常用</span></div>
+      <p>選取範圍後擷取 OpenStreetMap 向量資料與內政部二十公尺數值地形模型，於瀏覽器內建立周邊街廓的立體量體。可取得道路、軌道、建築、水文、土地利用、設施與自然共七類圖層；高架橋與隧道依標籤自動分層抬升並產生斜坡與橋墩，建築與道路自動貼合坡地。匯出 DXF 分二十個圖層、單位鎖定公尺，可選以基地中心為原點或輸出 TWD97 二度分帶絕對坐標，並附精準裁切的對位底圖 PNG 供 Revit 一比一套圖；另可輸出 GLB、OBJ 與 GeoJSON。地圖可套疊國土測繪中心段籍圖與都市計畫使用分區，亦可匯入地政單位的地籍 DXF 與實測高程。</p>
+      <div class="ts"><span>七類資料圖層</span><span>真實地形與等高線</span><span>DXF 二十圖層</span><span>對位底圖一比一</span><span>段籍與分區套疊</span><span>GLB／OBJ／GeoJSON</span></div>
+      <a class="go" href="https://tangch-tw.github.io/3d-massing-generator/" target="_blank" rel="noopener">開啟</a>
+      <div class="url">tangch-tw.github.io/3d-massing-generator/</div>
     </article>
   </div>
 
@@ -286,7 +295,7 @@ footer{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);font-si
     <div class="when">不知道該怎麼問 AI、或想先確認這件事該不該交給 AI 時</div>
       <div class="grade"><span class="gl">建議年級</span><b class="g on">一</b><b class="g hi">二</b><b class="g hi">三</b><b class="g on">四</b><span class="gn">各年級都有對應課程，八門課以大二至大三居多</span></div>
     <p>依 115 學年度第 1 學期授課大綱編成，涵蓋建築設計、敷地計畫、建築構造學、建築物理環境、結構行為、建築結構學、建築設備、建築法規八門課，共七十四則。選定課程與週次後，只顯示當週用得到的幾則，單元名稱自動帶入。每一則都標示 AI 離開之後學生應留下的能力，作為該次作業的驗收重點。</p>
-    <div class="acct">本項與上列四套不同：提示詞需貼到 AI 對話工具才會產生回覆。學生請以學校 gm.cute.edu.tw 帳號登入 Gemini Pro 學術版使用，校方不另增支。</div>
+    <div class="acct">本項與上列十一套不同：提示詞需貼到 AI 對話工具才會產生回覆。學生請以學校 gm.cute.edu.tw 帳號登入 Gemini Pro 學術版使用，校方不另增支。</div>
     <a class="go" href="https://tangch-tw.github.io/arch-ai-prompts/" target="_blank" rel="noopener">開啟</a>
     <div class="url">tangch-tw.github.io/arch-ai-prompts/</div>
   </div>
