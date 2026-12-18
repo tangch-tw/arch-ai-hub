@@ -165,8 +165,8 @@ footer{margin-top:32px;padding:14px 0 32px;border-top:1px solid var(--line);
         <div class="when">做基地分析、要快速建立周邊量體模型時</div>
         <div class="course"><b>對應課程</b>　數位空間模擬、GIS 地理資訊系統、建築設計</div>
         <div class="grade"><span class="gl">建議年級</span><b class="g hi">一</b><b class="g hi">二</b><b class="g hi">三</b><b class="g hi">四</b><span class="gn">大一下起，各年級設計課都用得到</span></div>
-        <p>在地圖上選取範圍，直接匯出 OBJ 基地模型，供設計課建立周邊量體使用，不必自己一棟一棟建。操作最少、產出最快，適合第一次做基地模型。</p>
-        <div class="ts"><span>地圖選區</span><span>匯出 OBJ</span><span>三步驟完成</span></div>
+        <p>在地圖上選取範圍，直接匯出 OBJ 基地模型，供設計課建立周邊量體使用，不必自己一棟一棟建。操作最少、產出最快，適合第一次做基地模型。另可匯入內政部國土測繪中心的三維建物模型（LOD1）KMZ，以官方實測高度取代向量磚建物，匯出的 OBJ 即為官方量體。</p>
+        <div class="ts"><span>地圖選區</span><span>匯出 OBJ</span><span>三步驟完成</span><span>官方 LOD1 匯入</span></div>
         <a class="go" href="https://tangch-tw.github.io/3d-site-generator/" target="_blank" rel="noopener">開啟</a>
         <div class="url">tangch-tw.github.io/3d-site-generator/</div>
       </article>
@@ -176,8 +176,8 @@ footer{margin-top:32px;padding:14px 0 32px;border-top:1px solid var(--line);
         <div class="when">量體模型要接進 Revit、Rhino，或需要地形、法規套圖時</div>
         <div class="course"><b>對應課程</b>　數位空間模擬、GIS 地理資訊系統、電腦繪圖實作 AutoCAD、Revit　｜　另涉敷地計畫</div>
         <div class="grade"><span class="gl">建議年級</span><b class="g">一</b><b class="g on">二</b><b class="g hi">三</b><b class="g hi">四</b><span class="gn">大二起，基地分析與圖面產出階段最常用</span></div>
-        <p>選取範圍後擷取 OpenStreetMap 向量資料與內政部二十公尺數值地形模型，於瀏覽器內建立周邊街廓的立體量體。可取得道路、軌道、建築、水文、土地利用、設施與自然共七類圖層；高架橋與隧道依標籤自動分層抬升並產生斜坡與橋墩，建築與道路自動貼合坡地。匯出 DXF 分二十個圖層、單位鎖定公尺，可選以基地中心為原點或輸出 TWD97 二度分帶絕對坐標，並附精準裁切的對位底圖 PNG 供 Revit 一比一套圖；另可輸出 GLB、OBJ 與 GeoJSON。地圖可套疊國土測繪中心段籍圖與都市計畫使用分區，亦可匯入地政單位的地籍 DXF 與實測高程。</p>
-        <div class="ts"><span>七類資料圖層</span><span>真實地形與等高線</span><span>DXF 二十圖層</span><span>對位底圖一比一</span><span>段籍與分區套疊</span><span>GLB／OBJ／GeoJSON</span></div>
+        <p>選取範圍後擷取 OpenStreetMap 向量資料與內政部二十公尺數值地形模型，於瀏覽器內建立周邊街廓的立體量體。可取得道路、軌道、建築、水文、土地利用、設施與自然共七類圖層；高架橋與隧道依標籤自動分層抬升並產生斜坡與橋墩，建築與道路自動貼合坡地。匯出 DXF 分二十個圖層、單位鎖定公尺，可選以基地中心為原點或輸出 TWD97 二度分帶絕對坐標，並附精準裁切的對位底圖 PNG 供 Revit 一比一套圖；另可輸出 GLB、OBJ 與 GeoJSON。地圖可套疊國土測繪中心段籍圖與都市計畫使用分區，亦可匯入地政單位的地籍 DXF 與實測高程。另可匯入內政部國土測繪中心的三維建物模型（LOD1）KMZ，以官方實測高度取代 OSM 建物的樓層推估，解決 OSM 高度欄位大量從缺的問題；可選擇是否保留 OSM 建物補充 LOD1 未涵蓋者。</p>
+        <div class="ts"><span>七類資料圖層</span><span>官方 LOD1 建物高度</span><span>真實地形與等高線</span><span>DXF 二十圖層</span><span>對位底圖一比一</span><span>段籍與分區套疊</span><span>GLB／OBJ／GeoJSON</span></div>
         <a class="go" href="https://tangch-tw.github.io/3d-massing-generator/" target="_blank" rel="noopener">開啟</a>
         <div class="url">tangch-tw.github.io/3d-massing-generator/</div>
       </article>
@@ -321,8 +321,8 @@ footer{margin-top:32px;padding:14px 0 32px;border-top:1px solid var(--line);
         <div class="when">設計課決定量體高度與棟距、要確認擬建量體會不會擋到北側鄰地日照，或要做基地的日照、通風與都市紋理分析時</div>
         <div class="course"><b>對應課程</b>　建築物理計畫、BIM 環境模擬分析系統　｜　另涉敷地計畫、都市土地使用計畫</div>
         <div class="grade"><span class="gl">建議年級</span><b class="g">一</b><b class="g on">二</b><b class="g hi">三</b><b class="g hi">四</b><span class="gn">大二下起，大三與大四設計課為主</span></div>
-        <p>在地圖上圈出基地與擬建量體，直接算冬至日的陰影與鄰地有效日照時數。免檢討條件依臺北市建築物有效日照檢討辦法第4條與建築技術規則建築設計施工編第39條之1 逐項判定，兩套規定可切換，北向境界線由系統依境界線法線與正北夾角自動判定。太陽位置在頁面內以 NOAA 演算法計算，預設採地方平均太陽時，對應法規附圖的基準。左側拉桿可連續調整日期與時刻，右側即時重畫陰影與太陽位置，另有天空穹頂與極座標兩種太陽軌跡圖、一日與一年的動畫播放，並可錄成 WebM 影片直接放進簡報。<br>風環境一節取 Open-Meteo 的 ERA5 再分析資料，產製十六方位風花圖、分季盛行風向與上風處遮蔽判斷，箭頭樣式可選。這一節是設計前期的風氣候分析，不是風場模擬，台灣法規指定的方法是風洞試驗或數值模擬，頁面內已載明界線。<br>底圖用內政部國土測繪中心的正射影像與通用電子地圖，可套疊分棟建物框、非都市土地使用分區與使用地類別；臺北市的都市計畫使用分區可直接套疊，資料來自臺北市政府都市發展局的圖磚服務，其餘縣市的全國 WMS 服務申請中。周邊建物輪廓取自 OpenStreetMap，沒有樓層標註的可以逐棟或批次補登，另可載入道路分級與公園水域兩層都市紋理。<br>容積試算內建臺北市土地使用分區管制自治條例的建蔽率容積率，推估層數與高度後會直接告訴你需不需要檢討日照。輸出方面，除 Markdown 檢討紀錄與 PNG 圖面外，另可一次匯出六格的都市基地分析板（現況、分區、可及性、日照、風環境、景觀生態），並自動帶到都審檢核與綠建築前期評估兩套工具。</p>
-        <div class="ts"><span>冬至逐時陰影</span><span>有效日照時數</span><span>免檢討條件判定</span><span>太陽軌跡與動畫</span><span>WebM 影片匯出</span><span>ERA5 風花圖</span><span>六格基地分析板</span><span>容積試算列式</span><span>國土測繪中心底圖</span><span>前期參考，非正式日照圖說</span></div>
+        <p>在地圖上圈出基地與擬建量體，直接算冬至日的陰影與鄰地有效日照時數。免檢討條件依臺北市建築物有效日照檢討辦法第4條與建築技術規則建築設計施工編第39條之1 逐項判定，兩套規定可切換，北向境界線由系統依境界線法線與正北夾角自動判定。太陽位置在頁面內以 NOAA 演算法計算，預設採地方平均太陽時，對應法規附圖的基準。左側拉桿可連續調整日期與時刻，右側即時重畫陰影與太陽位置，另有天空穹頂與極座標兩種太陽軌跡圖、一日與一年的動畫播放，並可錄成 WebM 影片直接放進簡報。<br>風環境一節取 Open-Meteo 的 ERA5 再分析資料，產製十六方位風花圖、分季盛行風向與上風處遮蔽判斷，箭頭樣式可選。這一節是設計前期的風氣候分析，不是風場模擬，台灣法規指定的方法是風洞試驗或數值模擬，頁面內已載明界線。<br>底圖用內政部國土測繪中心的正射影像與通用電子地圖，可套疊分棟建物框、非都市土地使用分區與使用地類別；臺北市的都市計畫使用分區可直接套疊，資料來自臺北市政府都市發展局的圖磚服務，其餘縣市的全國 WMS 服務申請中。周邊建物輪廓取自 OpenStreetMap，沒有樓層標註的可以逐棟或批次補登；亦可匯入內政部國土測繪中心的三維建物模型（LOD1）KMZ，以官方實測高度取代樓層推估，匯入後的建物不受預設樓層高與批次設定影響。另可載入道路分級與公園水域兩層都市紋理。<br>容積試算內建臺北市土地使用分區管制自治條例的建蔽率容積率，推估層數與高度後會直接告訴你需不需要檢討日照。輸出方面，除 Markdown 檢討紀錄與 PNG 圖面外，另可一次匯出六格的都市基地分析板（現況、分區、可及性、日照、風環境、景觀生態），並自動帶到都審檢核與綠建築前期評估兩套工具。</p>
+        <div class="ts"><span>冬至逐時陰影</span><span>有效日照時數</span><span>免檢討條件判定</span><span>太陽軌跡與動畫</span><span>WebM 影片匯出</span><span>ERA5 風花圖</span><span>六格基地分析板</span><span>容積試算列式</span><span>國土測繪中心底圖</span><span>官方 LOD1 建物高度</span><span>前期參考，非正式日照圖說</span></div>
         <a class="go" href="https://tangch-tw.github.io/arch-design-law/solar/" target="_blank" rel="noopener">開啟</a>
         <div class="url">tangch-tw.github.io/arch-design-law/solar/</div>
       </article>
