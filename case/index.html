@@ -128,9 +128,10 @@ select.case{padding:8px 10px;border:1px solid var(--bd);border-radius:6px;min-wi
   .drop{border:2px dashed #c9c2b6;border-radius:10px;padding:18px;text-align:center;color:var(--mu);
     background:#fbfaf7;cursor:pointer;font-size:14px;margin:10px 0}
   .drop.over{border-color:var(--or);background:#fff5ec;color:var(--or2)}
-  .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:10px;margin-top:10px}
+  .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:10px;margin-top:10px}
   .gal figure{margin:0;border:1px solid var(--bd);border-radius:8px;overflow:hidden;background:#fff}
-  .gal img{width:100%;height:122px;object-fit:cover;display:block;background:var(--g3)}
+  .gal img{width:100%;height:122px;object-fit:contain;display:block;background:var(--g3)}
+  .gal .gn{font-size:12px;color:var(--or2)}
   .gal .gm{padding:6px 7px;display:flex;flex-direction:column;gap:5px}
   .gal select,.gal input{font-size:12px;padding:3px 5px}
   .gal .gx{align-self:flex-end;font-size:11.5px;color:var(--c);border:1px solid var(--bd);border-radius:10px;
@@ -285,7 +286,7 @@ table.cmp td{background:#fffdfa}
     <button class="btn" id="pngA3">下載 PNG（3600px）</button>
     <span id="a3Msg" style="font-size:13px;color:var(--g2)"></span>
   </div>
-  <p class="hint">A2 直式 420×594mm，字級以一公尺外可讀為準，可直接作為評圖掛圖或貼入 A1 展板。圖片欄位未填時會保留虛線貼圖框與來源填寫線。下載功能需在一般瀏覽器開啟本頁才會作用。</p>
+  <p class="hint">A2 直式 420×594mm，字級以一公尺外可讀為準，可直接作為評圖掛圖或貼入 A1 展板。輸出為兩頁：<b>第一頁分析頁</b>，各面向標題右上角標出支撐該段分析的圖號；<b>第二頁圖版</b>，所有上傳圖面依原比例完整印出，不裁切，並標註圖號、類型、對接面向、圖說與來源。未上傳圖面時只會產生第一頁。下載功能需在一般瀏覽器開啟本頁才會作用。</p>
   <div class="prev" id="a3Prev"></div>
 </section>
 
@@ -327,7 +328,7 @@ table.cmp td{background:#fffdfa}
     <h3>案例要去哪裡找</h3>
     <p>本工具不自建案例庫，但單案分析頁上方的「資料帶入與外部查詢」可做兩件事。其一，以維基資料查詢案例，自動帶入名稱、建築師、完成年份、地點、建築類型、建築風格與坐標，並附上維基百科摘要與來源網址；其二，取得坐標後可查 OpenStreetMap，自動帶入地上與地下樓層數，並由建物輪廓估算建築面積。</p><p>另提供八個外部查詢連結（ArchDaily、Divisare、Google 圖片、Google 地圖、街景、維基百科、Google 學術、OpenStreetMap），會自動帶入案例名稱或坐標。ArchDaily 與 Divisare 等商業網站不開放跨網域讀取，靜態網頁無法自動抓取其內容，只能開啟連結自行查閱，這是技術限制而非省略。</p><p>ArchDaily 與 Divisare 不收錄中文條目，以中文名稱查詢一定是零結果。因此基本資料設有「原文／英文名稱」欄，維基資料查詢時會自動帶入，這三個國際網站的連結一律改以該名稱查詢。若該欄空白或仍查不到，請自行填入正確的英文或日文原名。</p><p>凡自動帶入的欄位都必須自行核對。維基資料的樓層、面積、年份欄位缺漏率高，OSM 的輪廓面積為估算值，兩者都不能直接當作正式數據引用。</p>
     <h3>AI 怎麼用</h3>
-    <p style="color:var(--mu);font-size:12.5px">程式版本　1151221-12　（若畫面與說明不符，請按 Ctrl+Shift+R 或 Cmd+Shift+R 強制重新整理）</p>
+    <p style="color:var(--mu);font-size:12.5px">程式版本　1151221-13　（若畫面與說明不符，請按 Ctrl+Shift+R 或 Cmd+Shift+R 強制重新整理）</p>
     <p>每個面向都有「複製 AI 提示詞」按鈕。把提示詞連同你找到的案例資料貼給 AI，取得初稿後務必自行查證再填入，並據實標示證據等級。AI 產出的內容若未經查證，一律屬於 C 級。</p>
     <h3>資料存放</h3>
     <p>所有資料只存在你自己的瀏覽器，不會上傳。換電腦或清除瀏覽資料前，請先匯出 JSON 備份。本工具不儲存案例圖片檔，上傳的圖片會壓縮後存於本機。</p>
@@ -642,12 +643,9 @@ function a3svg(c){
   const sa=+b.siteArea||0,fa=+b.floorArea||0,ba=+b.bldgArea||0;
   const far=sa&&fa?(fa/sa*100).toFixed(1)+"%":"—",cov=sa&&ba?(ba/sa*100).toFixed(1)+"%":"—";
   const n={A:0,B:0,C:0};SCHEMA.forEach(x=>{if(c.ev[x.k])n[c.ev[x.k]]++});
-  const GL=(Array.isArray(c.imgs)?c.imgs:[]).filter(g=>g&&g.data).slice(0,6);
-  const PICL=GL.length?GL.map(g=>[g.type||"圖面",g.data,g.cr||""])
-    :[["外觀照片",d.site.simg||"",((c.cr||{}).simg||{}).cr||""],
-      ["量體示意圖",d.massing.mimg||"",((c.cr||{}).mimg||{}).cr||""],
-      ["平面示意圖",d.plan.pimg||"",((c.cr||{}).pimg||{}).cr||""]];
-  const NROW=PICL.length>3?2:1, PCOL=Math.min(3,Math.ceil(PICL.length/NROW));
+  const GL=(Array.isArray(c.imgs)?c.imgs:[]).filter(g=>g&&g.data);
+  const FIGOF=k=>{const a=[];GL.forEach((g,i)=>{if(g.sec===k)a.push(i+1)});
+    return a.length?"圖 "+a.join("、"):""};
   let s=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#ffffff"/>`;
   /* 標頭 */
   s+=`<rect x="0" y="0" width="${W}" height="200" fill="#1f4d3d"/>`;
@@ -665,9 +663,10 @@ function a3svg(c){
     s+=T(x+bw/2,296,v[1],{s:42,b:1,c:"#1f4d3d",a:"middle"});s+=T(x+bw/2,330,v[0],{s:20,c:"#6b7470",a:"middle"})});
   /* 三欄 */
   const GAP=30,cw=(W-M*2-GAP*2)/3,CX=[M,M+cw+GAP,M+2*(cw+GAP)],TOP=392;
-  function headSvg(x,y,no,t,ev){let o=`<rect x="${x}" y="${y}" width="${cw}" height="42" fill="#eef2ef"/>`;
+  function headSvg(x,y,no,t,ev,fig){let o=`<rect x="${x}" y="${y}" width="${cw}" height="42" fill="#eef2ef"/>`;
     o+=`<circle cx="${x+25}" cy="${y+21}" r="14" fill="#1f4d3d"/>`+T(x+25,y+28,no,{s:17,b:1,c:"#ffffff",a:"middle"});
     o+=T(x+50,y+28,t,{s:26,b:1,c:"#1f4d3d"});
+    if(fig)o+=T(x+cw-(ev?134:10),y+28,fig,{s:18,b:1,c:"#9c4a2f",a:"end"});
     if(ev)o+=`<rect x="${x+cw-126}" y="${y+8}" width="118" height="26" rx="13" fill="${EVC[ev]}"/>`+T(x+cw-67,y+27,EVL[ev],{s:16,c:"#ffffff",a:"middle"});
     return o}
   function buildCols(bs,tg){
@@ -676,7 +675,7 @@ function a3svg(c){
     const put=(col,sk,items)=>{
       const sc=SCHEMA.find(z=>z.k===sk),bodyF=items.filter(i=>i[1]);
       if(!bodyF.length&&!c.ev[sk])return;
-      let yy=y[col],x=CX[col],o=headSvg(x,yy,sc.no,sc.t,c.ev[sk]);yy+=HG;
+      let yy=y[col],x=CX[col],o=headSvg(x,yy,sc.no,sc.t,c.ev[sk],FIGOF(sk));yy+=HG;
       bodyF.forEach(([l,v])=>{const r=block(x,yy,cw-10,l,v,{s:bs,t:tg,ls:tg?18:19});o+=r.svg;yy+=r.h+FG});
       yy+=BG;y[col]=yy;out+=o};
     put(0,"site",[["區位性質",d.site.context],["臨路情形",d.site.road],["鄰棟關係",d.site.neighbor],["主要朝向與氣候",[d.site.orient,d.site.climate].filter(Boolean).join("／")],["基地回應策略",d.site.resp]]);
@@ -693,9 +692,9 @@ function a3svg(c){
       const sub=[r.reason,r.transfer].filter(Boolean).join("／");wrap(sub,20,lw-26).forEach(()=>{gy+=28});gy+=10});
     bd.forEach((r,i)=>{wrap(`${i+1}. ${r.item}`,23,lw-10).forEach(()=>{by+=32});by+=36});
     return Math.max(gy,by)+14};
-  const FOOT=H-120, IH=NROW>1?128:200, BAND=(IH+86)*NROW;
+  const FOOT=H-120, BAND=0;
   let COL=null,BS=24,TG=0;
-  for(const [bs,tg] of [[24,0],[23,0],[23,1],[22,1],[21,1],[20,1],[19,1]]){
+  for(const [bs,tg] of [[28,0],[26,0],[24,0],[23,0],[23,1],[22,1],[21,1],[20,1],[19,1]]){
     COL=buildCols(bs,tg);BS=bs;TG=tg;
     if(COL.ly+lessonH(good.slice(0,5),bad.slice(0,5))+BAND<=FOOT)break;}
   s+=COL.out;
@@ -710,6 +709,7 @@ function a3svg(c){
   const RX2=M+lw+GAP;
   s+=`<rect x="${M}" y="${y}" width="${lw}" height="44" fill="#e7f0ea"/>`+T(M+18,y+30,"可借鏡點",{s:26,b:1,c:"#2f7d5e"});
   s+=`<rect x="${RX2}" y="${y}" width="${lw}" height="44" fill="#f7ece5"/>`+T(RX2+18,y+30,"不可借鏡點",{s:26,b:1,c:"#9c4a2f"});
+  {const fg=FIGOF("lesson");if(fg)s+=T(M+lw-12,y+30,fg,{s:19,b:1,c:"#9c4a2f",a:"end"});}
   let gy=y+76,by=y+76;
   good.slice(0,nItem).forEach((r,i)=>{
     wrap(`${i+1}. ${r.item}`,23,lw-10).forEach((l,k)=>{s+=T(M+(k?22:0),gy,l,{s:23,b:1});gy+=32});
@@ -718,37 +718,66 @@ function a3svg(c){
   bad.slice(0,nItem).forEach((r,i)=>{
     wrap(`${i+1}. ${r.item}`,23,lw-10).forEach((l,k)=>{s+=T(RX2+(k?22:0),by,l,{s:23,b:1});by+=32});
     s+=T(RX2+22,by,`原因：${r.reason||""}`,{s:20,c:"#9c4a2f"});by+=36});
-  /* 圖片條帶：有圖印圖，無圖留出貼圖位置與來源欄 */
-  const BY=y+lh+20,gp=20,bw2=(W-M*2-gp*(PCOL-1))/PCOL;
-  s+=T(M,BY-12,"圖片",{s:20,b:1,c:"#6b7470"});
-  PICL.forEach((z,i)=>{
-    const x=M+(i%PCOL)*(bw2+gp), YY=BY+Math.floor(i/PCOL)*(IH+86), cr=z[2]||"";
-    if(z[1]){
-      s+=`<rect x="${x}" y="${YY}" width="${bw2}" height="${IH}" fill="#eef2ef"/>`;
-      s+=`<image x="${x}" y="${YY}" width="${bw2}" height="${IH}" preserveAspectRatio="xMidYMid slice" xlink:href="${z[1]}" href="${z[1]}"/>`;
-      s+=`<rect x="${x}" y="${YY}" width="${bw2}" height="${IH}" fill="none" stroke="#ddd8cf" stroke-width="2"/>`;
-    }else{
-      s+=`<rect x="${x}" y="${YY}" width="${bw2}" height="${IH}" fill="#fbfaf7" stroke="#c9c2b6" stroke-width="2" stroke-dasharray="10 8"/>`;
-      s+=T(x+bw2/2,YY+IH/2-6,"待貼入",{s:24,c:"#9b9384",a:"middle"});
-      s+=T(x+bw2/2,YY+IH/2+26,z[0],{s:20,c:"#9b9384",a:"middle"});
-    }
-    s+=T(x,YY+IH+28,z[0],{s:20,b:1,c:"#1f4d3d"});
-    let ct;
-    if(cr){let u=String(cr).trim().replace(/^https?:\/\//i,"");
-      if(u.length>58){const seg=u.split("/");
-        u=seg.length>2?seg[0]+"/…/"+seg[seg.length-1]:u;
-        if(u.length>58)u=u.slice(0,57)+"…"}
-      ct="來源："+u}
-    else ct="圖片來源：＿＿＿＿＿＿＿＿＿＿＿＿＿＿";
-    const cl=wrap(ct,16,bw2*0.9);
-    if(cl.length>2){cl.length=2;cl[1]=cl[1].slice(0,Math.max(1,cl[1].length-1))+"…"}
-    cl.forEach((l,k)=>{s+=T(x,YY+IH+52+k*20,l,{s:16,c:"#6b7470"})});});
   /* 頁尾 */
   const fy=H-72;s+=`<line x1="${M}" y1="${fy-30}" x2="${W-M}" y2="${fy-30}" stroke="#ddd8cf" stroke-width="2"/>`;
   s+=T(M,fy,"中國科技大學　規劃與設計學院　建築系",{s:20,c:"#6b7470"});
   s+=T(M,fy+28,"資料來源："+(b.source||"未填"),{s:17,c:"#6b7470"});
   s+=T(W-M,fy,`證據等級　A 原文記載 ${n.A}　B 圖面判讀 ${n.B}　C 個人推測 ${n.C}`,{s:19,c:"#6b7470",a:"end"});
-  s+=T(W-M,fy+28,`A2 420×594mm　本文字級 ${MM(BS)} mm`,{s:17,c:"#6b7470",a:"end"});
+  s+=T(W-M,fy+28,`A2 420×594mm　本文字級 ${MM(BS)} mm　第 1 頁／共 ${GL.length?2:1} 頁`,{s:17,c:"#6b7470",a:"end"});
+  return s+"</svg>"}
+
+/* ===== A2 第二頁：圖版 ===== */
+function a2plate(c){
+  const W=1587,H=2245,M=72,b=c.d.basic||{};
+  const GL=(Array.isArray(c.imgs)?c.imgs:[]).filter(g=>g&&g.data);
+  if(!GL.length)return "";
+  const esc2=x=>String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  const T=(x,y,t,o)=>{o=o||{};return `<text x="${x}" y="${y}" font-family="'Noto Sans TC','Source Han Sans TC','Microsoft JhengHei',sans-serif" font-size="${o.s||20}" font-weight="${o.b?700:400}" fill="${o.c||"#1f2421"}"${o.a?` text-anchor="${o.a}"`:""}>${esc2(t)}</text>`};
+  const wrap=(t,fs,mw)=>{const r=[];let ln="";const lat=/[A-Za-z0-9.,:;()\/\-_"'%&+=@#]/;
+    String(t||"").split("").forEach(ch=>{
+      const w=[...ln+ch].reduce((a,x)=>a+(lat.test(x)?fs*0.52:fs),0);
+      if(w>mw&&ln){r.push(ln);ln=ch}else ln+=ch});
+    if(ln)r.push(ln);return r};
+  let s=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#ffffff"/>`;
+  s+=`<rect x="0" y="0" width="${W}" height="140" fill="#1f4d3d"/>`;
+  s+=T(M,66,(b.name||c.title||"")+"　圖版",{s:40,b:1,c:"#ffffff"});
+  s+=T(M,108,[b.architect,b.year,b.location].filter(Boolean).join("　｜　"),{s:22,c:"#cfe3da"});
+  s+=T(W-M,66,"案例分析",{s:22,c:"#cfe3da",a:"end"});
+  s+=T(W-M,108,`共 ${GL.length} 張`,{s:22,b:1,c:"#e08a3c",a:"end"});
+
+  const COL=GL.length<=2?2:GL.length<=6?2:3, GAPX=28, GAPY=26;
+  const bw=(W-M*2-GAPX*(COL-1))/COL;
+  const ROW=Math.ceil(GL.length/COL);
+  const TOPY=196, FOOTY=H-116;
+  const cellH=(FOOTY-TOPY-GAPY*(ROW-1))/ROW;
+  const CAPH=COL===3?104:116, ih=Math.max(120,cellH-CAPH);
+  const fsN=COL===3?19:21, fsC=COL===3?17:19, fsS=COL===3?14:15;
+  GL.forEach((g,i)=>{
+    const x=M+(i%COL)*(bw+GAPX), y=TOPY+Math.floor(i/COL)*(cellH+GAPY);
+    s+=`<rect x="${x}" y="${y}" width="${bw}" height="${ih}" fill="#f4f6f4" stroke="#ddd8cf" stroke-width="2"/>`;
+    s+=`<image x="${x+3}" y="${y+3}" width="${bw-6}" height="${ih-6}" preserveAspectRatio="xMidYMid meet" xlink:href="${g.data}" href="${g.data}"/>`;
+    let ty=y+ih+26;
+    const head="圖 "+(i+1)+"　"+(g.type||"圖面");
+    s+=T(x,ty,head,{s:fsN,b:1,c:"#1f4d3d"});
+    const sc=g.sec?SECNAME(g.sec):"";
+    if(sc)s+=T(x+bw,ty,sc,{s:fsS,b:1,c:"#9c4a2f",a:"end"});
+    ty+=fsC+8;
+    const cap=g.cap||"（未填圖說，請說明這張圖支撐哪一句分析）";
+    const cl=wrap(cap,fsC,bw);
+    if(cl.length>2){cl.length=2;cl[1]=cl[1].slice(0,Math.max(1,cl[1].length-1))+"…"}
+    cl.forEach(l=>{s+=T(x,ty,l,{s:fsC,c:g.cap?"#1f2421":"#9b9384"});ty+=fsC+7});
+    let u=String(g.cr||"").trim().replace(/^https?:\/\//i,"");
+    if(!u)u="＿＿＿＿＿＿＿＿＿＿＿＿";
+    else if(u.length>56){const sg=u.split("/");u=sg.length>2?sg[0]+"/…/"+sg[sg.length-1]:u;
+      if(u.length>56)u=u.slice(0,55)+"…"}
+    const ul=wrap("來源："+u,fsS,bw);if(ul.length>1){ul.length=1;ul[0]=ul[0].slice(0,Math.max(1,ul[0].length-1))+"…"}
+    s+=T(x,ty+2,ul[0],{s:fsS,c:"#6b7470"});});
+
+  const fy=H-72;s+=`<line x1="${M}" y1="${fy-30}" x2="${W-M}" y2="${fy-30}" stroke="#ddd8cf" stroke-width="2"/>`;
+  s+=T(M,fy,"中國科技大學　規劃與設計學院　建築系",{s:20,c:"#6b7470"});
+  s+=T(M,fy+28,"圖號對應第一頁各面向標題右上角的標註",{s:17,c:"#6b7470"});
+  s+=T(W-M,fy,"資料來源："+(b.source||"未填"),{s:19,c:"#6b7470",a:"end"});
+  s+=T(W-M,fy+28,"A2 420×594mm　第 2 頁／共 2 頁",{s:17,c:"#6b7470",a:"end"});
   return s+"</svg>"}
 
 function cmpsvg(cs){
@@ -795,11 +824,23 @@ function svg2png(svg,outW,name,done){
     const g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,cv.width,cv.height);g.drawImage(img,0,0,cv.width,cv.height);
     cv.toBlob(bl=>{URL.revokeObjectURL(u);dl(bl,name).then(ok=>done&&done(ok))},"image/png");};
   img.onerror=()=>{URL.revokeObjectURL(u);done&&done(false)};img.src=u;}
-let A3="";
+let A3="",A3B="",A3N="案例分析";
 document.getElementById("mkA3").onclick=()=>{const c=DB.cases.find(x=>x.id===document.getElementById("a3Sel").value)||cur();
-  A3=a3svg(c);document.getElementById("a3Prev").innerHTML=A3;msg("a3Msg","已產生，可下載。");};
-document.getElementById("svgA3").onclick=()=>{if(!A3){msg("a3Msg","請先產生。");return}dl(new Blob([A3],{type:"image/svg+xml"}),"案例分析_A2.svg").then(ok=>msg("a3Msg",ok?"SVG 已下載。":"下載未完成，請改以一般瀏覽器開啟本頁。"))};
-document.getElementById("pngA3").onclick=()=>{if(!A3){msg("a3Msg","請先產生。");return}msg("a3Msg","產生中…");svg2png(A3,4960,"案例分析_A2_4960px.png",ok=>msg("a3Msg",ok?"PNG 已下載。":"下載未完成，請改以一般瀏覽器開啟本頁。"))};
+  A3=a3svg(c);A3B=a2plate(c);A3N=((c.d.basic||{}).name||c.title||"案例分析").replace(/[\\/:*?"<>|]/g,"");
+  document.getElementById("a3Prev").innerHTML=A3+(A3B?'<div style="height:18px"></div>'+A3B:"");
+  const GL=(Array.isArray(c.imgs)?c.imgs:[]).filter(g=>g&&g.data);
+  const lack=["site","massing","plan","seq","struct","env"].filter(k=>!GL.some(g=>g.sec===k));
+  msg("a3Msg",A3B?`已產生兩頁，第二頁圖版共 ${GL.length} 張。`
+      +(lack.length?`尚有 ${lack.length} 個面向沒有圖支撐。`:"七個面向都有圖支撐。")
+    :"已產生第一頁。尚未上傳圖面，沒有第二頁圖版。");};
+function dlBoth(mk,done){
+  mk(1,ok1=>{if(!ok1||!A3B){done(ok1);return}setTimeout(()=>mk(2,done),700)});}
+document.getElementById("svgA3").onclick=()=>{if(!A3){msg("a3Msg","請先產生。");return}
+  dlBoth((n,cb)=>dl(new Blob([n===1?A3:A3B],{type:"image/svg+xml"}),`${A3N}_A2_${n===1?"分析頁":"圖版"}.svg`).then(cb),
+    ok=>msg("a3Msg",ok?(A3B?"兩頁 SVG 已下載。":"SVG 已下載。"):"下載未完成，請改以一般瀏覽器開啟本頁。"))};
+document.getElementById("pngA3").onclick=()=>{if(!A3){msg("a3Msg","請先產生。");return}msg("a3Msg","產生中…");
+  dlBoth((n,cb)=>svg2png(n===1?A3:A3B,4960,`${A3N}_A2_${n===1?"分析頁":"圖版"}_4960px.png`,cb),
+    ok=>msg("a3Msg",ok?(A3B?"兩頁 PNG 已下載。":"PNG 已下載。"):"下載未完成，請改以一般瀏覽器開啟本頁。"))};
 document.getElementById("pngCmp").onclick=()=>{if(!CMPSEL.length){msg("cmpMsg","請先產生比較表。");return}
   msg("cmpMsg","產生中…");svg2png(cmpsvg(CMPSEL),3600,"案例比較表_A3_3600px.png",ok=>msg("cmpMsg",ok?"PNG 已下載。":"下載未完成，請改以一般瀏覽器開啟本頁。"))};
 
@@ -1883,28 +1924,39 @@ aiLoad();
 if(aiCfg().key)aiFetchModels(true);
 
 /* ---------------- 多圖上傳與管理 ---------------- */
-const IMGT=["外觀照片","量體圖","平面圖","剖面圖","細部圖","基地圖","其他"];
+const IMGT=["外觀照片","空照／區位圖","配置圖","量體圖","平面圖","剖面圖","立面圖","細部圖","室內照片","分析圖","其他"];
+const IMGSEC=[["","（未指定對接面向）"],["site","② 基地與涵構"],["massing","③ 量體操作"],["plan","④ 平面與動線"],
+  ["seq","⑤ 空間序列"],["struct","⑥ 結構與構造"],["env","⑦ 環境與永續"],["lesson","⑧ 借鏡評估"],["basic","① 基本資料"]];
+const SECNAME=k=>(IMGSEC.find(x=>x[0]===k)||["","未指定"])[1];
 function imgs(c){ if(!Array.isArray(c.imgs)){c.imgs=[];
     [["simg","外觀照片","site"],["mimg","量體圖","massing"],["pimg","平面圖","plan"]].forEach(([k,t,sec])=>{
       const d=c.d[sec]&&c.d[sec][k];
-      if(d)c.imgs.push({data:d,type:t,cr:((c.cr||{})[k]||{}).cr||"",ar:((c.cr||{})[k]||{}).ar||1.5});});
+      if(d)c.imgs.push({data:d,type:t,sec:sec,cap:"",cr:((c.cr||{})[k]||{}).cr||"",ar:((c.cr||{})[k]||{}).ar||1.5});});
   } return c.imgs}
 const galMsg=t=>msg("galMsg",t);
 function renderGal(){
   const c=cur(),L=imgs(c);
   document.getElementById("gal").innerHTML=L.map((g,i)=>
     `<figure><img src="${g.data}" alt=""><div class="gm">
+      <b class="gn">圖 ${i+1}</b>
       <select data-gt="${i}">${IMGT.map(t=>`<option${t===g.type?" selected":""}>${t}</option>`).join("")}</select>
+      <select data-gs="${i}">${IMGSEC.map(x=>`<option value="${x[0]}"${x[0]===(g.sec||"")?" selected":""}>${x[1]}</option>`).join("")}</select>
+      <input type="text" data-gp="${i}" value="${esc(g.cap||"")}" placeholder="圖說：這張圖支撐哪一句分析">
       <input type="text" data-gc="${i}" value="${esc(g.cr||"")}" placeholder="圖片來源網址或出處">
       <button type="button" class="gx" data-gx="${i}">移除</button></div></figure>`).join("");
-  galMsg(L.length?`已上傳 ${L.length} 張。A2 分析頁最多印出 6 張，依此處順序。`
-    :"圖面會壓縮後存在本機。每張請選類型並填來源，A2 分析頁會依序印出並標註來源。");
+  const nosec=L.filter(g=>!g.sec).length;
+  const lack=["site","massing","plan","seq","struct","env"].filter(k=>!L.some(g=>g.sec===k))
+    .map(k=>SECNAME(k)).join("、");
+  galMsg(L.length?`已上傳 ${L.length} 張，A2 第二頁會全部印出。`
+      +(nosec?`　尚有 ${nosec} 張未指定對接面向。`:"")
+      +(lack?`　目前沒有圖支撐：${lack}。`:"　七個面向都有圖支撐。")
+    :"圖面會壓縮後存在本機。每張請指定對接面向並填圖說與來源，A2 第一頁的面向標題會自動標出對應圖號。");
 }
 function addFiles(fs){
   const c=cur(),L=imgs(c);
   const list=[...fs].filter(f=>/^image\//.test(f.type));
   if(!list.length){galMsg("沒有偵測到圖片檔。");return}
-  if(L.length+list.length>12){galMsg("每個案例最多 12 張，請先移除部分圖片。");return}
+  if(L.length+list.length>18){galMsg("每個案例最多 18 張，請先移除部分圖片。");return}
   galMsg(`處理中…共 ${list.length} 張`);
   const slot=new Array(list.length).fill(null);let todo=list.length;
   const done=()=>{if(--todo)return;
@@ -1913,7 +1965,7 @@ function addFiles(fs){
     galMsg(`已加入 ${slot.filter(Boolean).length} 張，請逐一選類型並填來源（順序同您選取的順序）。`)};
   list.forEach((f,i)=>{
     shrink(f,d=>{const im=new Image();
-      im.onload=()=>{slot[i]={data:d,type:IMGT[0],cr:"",ar:im.naturalWidth/im.naturalHeight};done()};
+      im.onload=()=>{slot[i]={data:d,type:IMGT[0],sec:"",cap:"",cr:"",ar:im.naturalWidth/im.naturalHeight};done()};
       im.onerror=done; im.src=d;});});
 }
 (function(){
@@ -1933,6 +1985,8 @@ function addFiles(fs){
     const c=cur();imgs(c).splice(+b.dataset.gx,1);save();render();renderGal()});
   const onEdit=e=>{const t=e.target,c=cur(),L=imgs(c);
     if(t.dataset.gt!==undefined&&L[+t.dataset.gt]){L[+t.dataset.gt].type=t.value;save()}
+    if(t.dataset.gs!==undefined&&L[+t.dataset.gs]){L[+t.dataset.gs].sec=t.value;save();renderGal()}
+    if(t.dataset.gp!==undefined&&L[+t.dataset.gp]){L[+t.dataset.gp].cap=t.value;save()}
     if(t.dataset.gc!==undefined&&L[+t.dataset.gc]){L[+t.dataset.gc].cr=t.value;save()}};
   g.addEventListener("change",onEdit); g.addEventListener("input",onEdit);
 })();
