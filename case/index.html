@@ -1111,7 +1111,7 @@ function renderWorks(){
 document.getElementById("arcList").addEventListener("click",async e=>{
   const b=e.target.closest("[data-mk]");if(!b)return;
   const w=ARCWORKS[+b.dataset.mk];if(!w)return;
-  const nm=w.zh||w.en||w.ja;
+  const nm=w.zh||w.en||w.ja||w.any||("維基項目 "+w.qid);
   const c=blank(nm);
   Object.assign(c.d.basic,{name:nm,nameEn:w.en||"",nameJa:w.ja||"",architect:ARCNAME,
     year:w.y?String(w.y):"",location:[w.pl,w.co].filter(Boolean).join("　"),
