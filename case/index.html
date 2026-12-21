@@ -44,6 +44,7 @@ button,input,select,textarea{font-family:inherit;font-size:15px;color:var(--tx)}
 <button class="tab" data-p="p3">③ A2 分析頁輸出</button>
 <button class="tab" data-p="p4">④ 說明與資料</button>
 <button class="tab" data-p="p5">⑤ 建築師索引</button>
+<button class="tab" data-p="p6">⑥ 案例庫</button>
 </div>
 
 <!-- ============ 單案分析 ============ -->
@@ -326,7 +327,7 @@ table.cmp td{background:#fffdfa}
     <h3>案例要去哪裡找</h3>
     <p>本工具不自建案例庫，但單案分析頁上方的「資料帶入與外部查詢」可做兩件事。其一，以維基資料查詢案例，自動帶入名稱、建築師、完成年份、地點、建築類型、建築風格與坐標，並附上維基百科摘要與來源網址；其二，取得坐標後可查 OpenStreetMap，自動帶入地上與地下樓層數，並由建物輪廓估算建築面積。</p><p>另提供八個外部查詢連結（ArchDaily、Divisare、Google 圖片、Google 地圖、街景、維基百科、Google 學術、OpenStreetMap），會自動帶入案例名稱或坐標。ArchDaily 與 Divisare 等商業網站不開放跨網域讀取，靜態網頁無法自動抓取其內容，只能開啟連結自行查閱，這是技術限制而非省略。</p><p>ArchDaily 與 Divisare 不收錄中文條目，以中文名稱查詢一定是零結果。因此基本資料設有「原文／英文名稱」欄，維基資料查詢時會自動帶入，這三個國際網站的連結一律改以該名稱查詢。若該欄空白或仍查不到，請自行填入正確的英文或日文原名。</p><p>凡自動帶入的欄位都必須自行核對。維基資料的樓層、面積、年份欄位缺漏率高，OSM 的輪廓面積為估算值，兩者都不能直接當作正式數據引用。</p>
     <h3>AI 怎麼用</h3>
-    <p style="color:var(--mu);font-size:12.5px">程式版本　1151221-11　（若畫面與說明不符，請按 Ctrl+Shift+R 或 Cmd+Shift+R 強制重新整理）</p>
+    <p style="color:var(--mu);font-size:12.5px">程式版本　1151221-12　（若畫面與說明不符，請按 Ctrl+Shift+R 或 Cmd+Shift+R 強制重新整理）</p>
     <p>每個面向都有「複製 AI 提示詞」按鈕。把提示詞連同你找到的案例資料貼給 AI，取得初稿後務必自行查證再填入，並據實標示證據等級。AI 產出的內容若未經查證，一律屬於 C 級。</p>
     <h3>資料存放</h3>
     <p>所有資料只存在你自己的瀏覽器，不會上傳。換電腦或清除瀏覽資料前，請先匯出 JSON 備份。本工具不儲存案例圖片檔，上傳的圖片會壓縮後存於本機。</p>
@@ -353,6 +354,44 @@ table.cmp td{background:#fffdfa}
   <div class="wlist" id="arcList"></div>
 </section>
 
+<!-- ============ 案例庫 ============ -->
+<style>
+.libstat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.libstat div{border:1px solid var(--bd);border-radius:8px;padding:10px 12px;background:#fbfaf7}
+.libstat b{display:block;font-size:24px;color:var(--c);line-height:1.3}
+.libstat span{font-size:12.5px;color:var(--mu)}
+.libbars{margin:14px 0}
+.libbars h4{margin:12px 0 6px;font-size:14px;color:var(--c)}
+.libbars .r{display:flex;align-items:center;gap:8px;margin:3px 0;font-size:13px}
+.libbars .r i{font-style:normal;width:104px;text-align:right;color:var(--mu);flex:none}
+.libbars .r u{text-decoration:none;height:14px;background:var(--g2);border-radius:3px;display:block}
+.libbars .r em{font-style:normal;color:var(--mu);font-size:12px}
+.libwall{display:grid;grid-template-columns:repeat(auto-fill,minmax(216px,1fr));gap:12px;margin-top:12px}
+.libwall article{border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:#fff;cursor:pointer}
+.libwall article:hover{border-color:var(--or)}
+.libwall .ph{height:132px;background:var(--g3);display:flex;align-items:center;justify-content:center;
+  color:#9b9384;font-size:12.5px}
+.libwall .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.libwall .tx{padding:8px 10px}
+.libwall .tx b{display:block;font-size:14px;color:var(--c);line-height:1.4}
+.libwall .tx span{display:block;font-size:12px;color:var(--mu);margin-top:3px}
+.libwall .tg{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px}
+.libwall .tg i{font-style:normal;font-size:11px;padding:1px 7px;border-radius:9px;background:#eef2ef;color:#2f7d5e}
+.libwall .tg i.c{background:#fdf0e8;color:#9c4a2f}
+</style>
+<section class="pane" id="p6" hidden>
+  <p class="hint">把累積的案例看成一座個人案例庫。統計依您自己填寫的欄位計算，空白欄位會歸入「未填」，所以這一頁同時也是填寫完整度的檢查表。點選任一張卡片可直接切到該案例繼續編輯。</p>
+  <div class="row1">
+    <select id="libF1"></select><select id="libF2"></select><select id="libF3"></select><select id="libF4"></select>
+    <button class="btn" id="libReset">清除篩選</button>
+    <span id="libMsg" style="font-size:13px;color:var(--g2)"></span>
+  </div>
+  <div class="libstat" id="libStat"></div>
+  <div class="libbars" id="libBars"></div>
+  <div class="libwall" id="libWall"></div>
+</section>
+
+
 
 <style>
 .modal{position:fixed;inset:0;background:rgba(35,40,43,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
@@ -375,11 +414,13 @@ table.cmp td{background:#fffdfa}
 <script>
 /* ---------------- 結構定義 ---------------- */
 const SCHEMA=[
-{k:"basic",no:"1",t:"基本資料",p:"請依我提供的案例資料，整理出下列欄位並逐項註明出處：案例名稱、建築師、完成年份、地點、建築類型、基地面積、建築面積、樓地板面積、地上與地下樓層數。查不到的欄位請明確寫「查無資料」，不要推估。",
+{k:"basic",no:"1",t:"基本資料",p:"請依我提供的案例資料，整理出下列欄位並逐項註明出處：案例名稱、建築師、完成年份、地點、國家、建築類型、基地面積、建築面積、樓地板面積、地上與地下樓層數，以及這個案例在建築史上可歸屬的思潮或流派（例如現代主義、粗獷主義、新陳代謝派、解構主義、地域主義、永續設計等，若無明確歸屬請寫「無明確歸屬」）。查不到的欄位請明確寫「查無資料」，不要推估。",
  f:[{k:"name",l:"案例名稱",t:"text"},{k:"nameEn",l:"英文名稱（供文獻與案例網站查詢）",t:"text"},{k:"nameJa",l:"日文名稱（供圖片查詢，非日本作品可留空）",t:"text"},{k:"architect",l:"建築師／事務所",t:"text"},{k:"year",l:"完成年份",t:"text"},{k:"location",l:"地點",t:"text"},
     {k:"btype",l:"建築類型",t:"sel",o:["","住宅","集合住宅","社會住宅","辦公","商業","文化展演","圖書館","教育","宗教","醫療照護","交通","工業","旅宿","複合","其他"]},
     {k:"siteArea",l:"基地面積（m²）",t:"num"},{k:"bldgArea",l:"建築面積（m²）",t:"num"},{k:"floorArea",l:"樓地板面積（m²）",t:"num"},
     {k:"fAbove",l:"地上樓層數",t:"num"},{k:"fBelow",l:"地下樓層數",t:"num"},
+    {k:"country",l:"國家",t:"text"},
+    {k:"movement",l:"建築思潮／流派",t:"text"},
     {k:"source",l:"資料來源（網址或書目）",t:"text",full:1}]},
 {k:"site",no:"2",t:"基地與涵構",p:"請依案例資料說明其基地與都市涵構：區位性質、臨路情形、鄰棟關係、主要朝向、氣候條件，以及建築如何回應這些條件。只寫資料明確支持的部分，推測的部分請標明。",
  f:[{k:"context",l:"區位性質",t:"sel",o:["","都市核心","都市一般","市郊","鄉村聚落","自然環境","歷史街區","校園內","園區內"]},
@@ -482,7 +523,8 @@ function meter(){
 /* ---------------- 互動 ---------------- */
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;
   document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t===b));
-  ["p1","p2","p3","p4","p5"].forEach(p=>document.getElementById(p).hidden=(p!==b.dataset.p));});
+  ["p1","p2","p3","p4","p5","p6"].forEach(p=>document.getElementById(p).hidden=(p!==b.dataset.p));
+  if(b.dataset.p==="p6")libRender();});
 
 const form=document.getElementById("form");
 form.addEventListener("input",e=>{
@@ -961,6 +1003,7 @@ document.getElementById("impCand").addEventListener("click",async e=>{
     const arch=names("P84");if(arch.length)B.architect=arch.join("、");
     const t=cl.P571&&wdv(cl.P571);if(t&&t.time)B.year=String(t.time).slice(1,5);
     const loc=[...names("P131"),...names("P17")];if(loc.length)B.location=loc.join("　");
+    const ct=names("P17");if(ct.length)B.country=ct[ct.length-1];
     const ty=names("P31").join(" ");if(ty){const m=TYPEMAP.find(([re])=>re.test(ty));if(m)B.btype=m[1];}
     const fl=cl.P1101&&wdv(cl.P1101);if(fl&&fl.amount)B.fAbove=String(Math.abs(+fl.amount));
     const fb=cl.P1139&&wdv(cl.P1139);if(fb&&fb.amount)B.fBelow=String(Math.abs(+fb.amount));
@@ -1892,6 +1935,82 @@ function addFiles(fs){
     if(t.dataset.gt!==undefined&&L[+t.dataset.gt]){L[+t.dataset.gt].type=t.value;save()}
     if(t.dataset.gc!==undefined&&L[+t.dataset.gc]){L[+t.dataset.gc].cr=t.value;save()}};
   g.addEventListener("change",onEdit); g.addEventListener("input",onEdit);
+})();
+
+/* ---------------- 案例庫 ---------------- */
+const LIBF={type:"",dec:"",ctry:"",arc:""};
+function decOf(y){const m=String(y||"").match(/\d{4}/);if(!m)return "";
+  return (Math.floor(+m[0]/10)*10)+" 年代"}
+function ctryOf(b){
+  if(b.country)return String(b.country).trim();
+  const t=String(b.location||"").trim();if(!t)return "";
+  const seg=t.split(/[、,，\/\s　]+/).filter(Boolean);
+  return seg.length>1?seg[seg.length-1]:"";
+}
+function libRows(){
+  return DB.cases.map(c=>{const b=c.d.basic||{};
+    const img=(Array.isArray(c.imgs)?c.imgs:[]).filter(g=>g&&g.data)[0];
+    const n={A:0,B:0,C:0,"":0};SCHEMA.forEach(x=>n[c.ev[x.k]||""]++);
+    return {id:c.id,title:b.name||c.title||"未命名",arc:b.architect||"",year:b.year||"",
+      type:b.btype||"",dec:decOf(b.year),ctry:ctryOf(b),mov:b.movement||"",
+      img:img?img.data:"",n:n,fill:SCHEMA.length-n[""]};});
+}
+function libSel(id,lab,key,rows){
+  const vals=[...new Set(rows.map(r=>r[key]||"（未填）"))].sort();
+  const el=document.getElementById(id);
+  el.innerHTML=`<option value="">${lab}（全部 ${vals.length}）</option>`
+    +vals.map(v=>`<option value="${esc(v)}"${LIBF[key]===v?" selected":""}>${esc(v)}</option>`).join("");
+}
+function libBar(title,key,rows){
+  const m={};rows.forEach(r=>{const k=r[key]||"（未填）";m[k]=(m[k]||0)+1});
+  const ent=Object.entries(m).sort((a,b)=>b[1]-a[1]);
+  const mx=Math.max(1,...ent.map(e=>e[1]));
+  return `<h4>${title}</h4>`+ent.map(([k,v])=>
+    `<div class="r"><i>${esc(k)}</i><u style="width:${Math.round(v/mx*230)}px"></u><em>${v}</em></div>`).join("");
+}
+function libRender(){
+  const all=libRows();
+  ["type","dec","ctry","arc"].forEach((k,i)=>libSel("libF"+(i+1),
+    ["建築類型","年代","國家","建築師"][i],k,all));
+  const rows=all.filter(r=>["type","dec","ctry","arc"].every(k=>
+    !LIBF[k]||(r[k]||"（未填）")===LIBF[k]));
+  const nImg=rows.filter(r=>r.img).length;
+  const nA=rows.reduce((a,r)=>a+r.n.A,0),nC=rows.reduce((a,r)=>a+r.n.C,0);
+  const done=rows.filter(r=>r.fill===SCHEMA.length).length;
+  document.getElementById("libStat").innerHTML=
+    `<div><b>${rows.length}</b><span>案例數（全庫 ${all.length}）</span></div>`+
+    `<div><b>${new Set(rows.map(r=>r.arc).filter(Boolean)).size}</b><span>建築師人數</span></div>`+
+    `<div><b>${new Set(rows.map(r=>r.ctry).filter(Boolean)).size}</b><span>國家數</span></div>`+
+    `<div><b>${nImg}</b><span>已附圖面的案例</span></div>`+
+    `<div><b>${done}</b><span>八面向皆已標等級</span></div>`+
+    `<div><b>${nA}／${nC}</b><span>A 記載 ／ C 推測（面向次數）</span></div>`;
+  document.getElementById("libBars").innerHTML=
+    libBar("依建築類型","type",rows)+libBar("依年代","dec",rows)+
+    libBar("依國家","ctry",rows)+libBar("依建築思潮／流派","mov",rows);
+  document.getElementById("libWall").innerHTML=rows.length?rows.map(r=>
+    `<article data-lib="${r.id}">
+      <div class="ph">${r.img?`<img src="${r.img}" alt="">`:"尚未附圖"}</div>
+      <div class="tx"><b>${esc(r.title)}</b>
+        <span>${esc([r.arc,r.year].filter(Boolean).join("　|　")||"未填建築師與年份")}</span>
+        <span>${esc([r.ctry,r.type].filter(Boolean).join("　|　")||"未填國家與類型")}</span>
+        <div class="tg">${r.mov?`<i>${esc(r.mov)}</i>`:""}
+          ${r.fill<SCHEMA.length?`<i class="c">${SCHEMA.length-r.fill} 面向未標等級</i>`:""}
+          ${r.img?"":'<i class="c">缺圖面</i>'}</div>
+      </div></article>`).join("")
+    :`<p class="note">沒有符合篩選條件的案例。</p>`;
+  msg("libMsg",all.length?`共 ${all.length} 個案例，顯示 ${rows.length} 個。`:"尚未建立任何案例。");
+}
+(function(){
+  ["libF1","libF2","libF3","libF4"].forEach((id,i)=>{
+    document.getElementById(id).addEventListener("change",e=>{
+      LIBF[["type","dec","ctry","arc"][i]]=e.target.value;libRender()});});
+  document.getElementById("libReset").onclick=()=>{
+    ["type","dec","ctry","arc"].forEach(k=>LIBF[k]="");libRender()};
+  document.getElementById("libWall").addEventListener("click",e=>{
+    const a=e.target.closest("[data-lib]");if(!a)return;
+    DB.cur=a.dataset.lib;save();render();renderGal();
+    document.querySelector('.tab[data-p="p1"]').click();
+    window.scrollTo({top:0,behavior:"smooth"});});
 })();
 
 load();render();extLinks();
