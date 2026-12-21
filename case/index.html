@@ -137,7 +137,9 @@ select.case{padding:8px 10px;border:1px solid var(--bd);border-radius:6px;min-wi
   .aistat{font-size:13px;color:var(--g2)}
   .sum{background:#fff;border:1px solid var(--bd);border-radius:6px;padding:10px;font-size:14px;margin-top:8px;max-height:150px;overflow:auto}
   .links{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-  .links a{font-size:13px;padding:5px 11px;border:1px solid var(--bd);border-radius:14px;background:#fff;text-decoration:none;color:var(--g)}
+  .links button{font-size:13px;cursor:pointer}
+  .links a,.links button{font-size:13px;padding:5px 11px;border:1px solid var(--bd);border-radius:14px;background:#fff;text-decoration:none;color:var(--g);cursor:pointer}
+  .wa button[data-adr]{color:var(--g)}
   .links a:hover{border-color:var(--g2);background:var(--g3)}
   .note{font-size:12.5px;color:var(--mu);margin-top:8px}
   </style>
@@ -172,7 +174,9 @@ select.case{padding:8px 10px;border:1px solid var(--bd);border-radius:6px;min-wi
           <option value="anthropic">Anthropic Claude</option>
           <option value="custom">其他（OpenAI 相容端點）</option>
         </select>
-        <input type="text" id="aiModel" placeholder="模型名稱" style="width:190px">
+        <select id="aiModel" style="min-width:200px"></select>
+        <input type="text" id="aiModelCustom" placeholder="自行輸入模型名稱" style="width:180px;display:none">
+        <button class="btn sm" id="aiModels">讀取可用模型</button>
         <input type="password" id="aiKey" placeholder="貼上 API 金鑰" style="width:200px" autocomplete="off">
         <label style="font-size:12.5px;display:flex;align-items:center;gap:4px;white-space:nowrap">
           <input type="checkbox" id="aiRemember"> 記住在這台電腦</label>
@@ -832,8 +836,7 @@ function extLinks(){
   if(!n){box.innerHTML="";tipEl.innerHTML="";nb.innerHTML="";return}
   const en=(B.nameEn||"").trim(), ja=(B.nameJa||"").trim(), geo=IMPCOORD;
   const qI=encodeURIComponent(en||n), qJ=encodeURIComponent(ja||en||n), qZ=encodeURIComponent(n);
-  const L=[["ArchDaily 直達",`https://duckduckgo.com/?q=${encodeURIComponent('!ducky site:archdaily.com "'+(en||n)+'"')}`,"en"],
-   ["ArchDaily 搜尋",`https://www.archdaily.com/search/projects?q=${qI}`,"en"],
+  const L=[["ArchDaily 搜尋",`https://www.archdaily.com/search/projects?q=${qI}`,"en"],
    ["Divisare",`https://divisare.com/search?q=${qI}`,"en"],
    ["Google 學術",`https://scholar.google.com/scholar?q=${qI}`,"en"],
    ["Google 圖片",`https://www.google.com/search?tbm=isch&q=${qJ}`,"img"],
@@ -842,7 +845,8 @@ function extLinks(){
    ["街景",geo?`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${geo.lat},${geo.lon}`:`https://www.google.com/maps/search/${qZ}`,"geo"],
    ["OpenStreetMap",geo?`https://www.openstreetmap.org/#map=19/${geo.lat}/${geo.lon}`:`https://www.openstreetmap.org/search?query=${qZ}`,"geo"]];
   const TT={en:"\u4ee5\u82f1\u6587\u540d\u7a31\u67e5\u8a62",img:"\u4ee5\u65e5\u6587\u540d\u7a31\u67e5\u8a62",zh:"\u4ee5\u4e2d\u6587\u540d\u7a31\u67e5\u8a62",geo:geo?"\u4ee5\u5750\u6a19\u5b9a\u4f4d":"\u5c1a\u7121\u5750\u6a19\uff0c\u66ab\u4ee5\u4e2d\u6587\u540d\u7a31\u67e5\u8a62"};
-  box.innerHTML=L.map(([t,u,g])=>`<a href="${u}" target="_blank" rel="noopener" title="${TT[g]}">${t} \u2197</a>`).join("");
+  box.innerHTML=`<button type="button" id="adGo" title="查出該案在 ArchDaily 的專案頁並直接開啟">ArchDaily 直達</button>`
+    +L.map(([t,u,g])=>`<a href="${u}" target="_blank" rel="noopener" title="${TT[g]}">${t} \u2197</a>`).join("");
   nb.innerHTML=`<div class="nmbar"><div><span>中文</span>${esc(n)}</div>`
    +`<div><span>英文</span>${en?esc(en):"<i>未填，國際網站將改用中文查詢，幾乎查不到</i>"}</div>`
    +`<div><span>日文</span>${ja?esc(ja):"<i>未填，圖片查詢改用"+(en?"英文":"中文")+"</i>"}</div></div>`;
@@ -1166,14 +1170,13 @@ function renderWorks(){
     const named=!!(w.zh||w.en||w.ja||w.any);
     const alt=[w.en,w.ja].filter(x=>x&&x!==main).join("　／　");
     const nm=w.en||w.ja||w.any||main;
-    const dq=encodeURIComponent(`!ducky site:archdaily.com "${nm}" ${ARCNAME}`);
     const aq=encodeURIComponent(nm+" "+ARCNAME);
     const place=[w.pl,w.co].filter(Boolean).join("　・　");
     return `<div class="wrow"><div class="wy${w.y?"":" na"}">${w.y||"—"}</div>`
       +`<div class="wn"${named?"":' style="color:var(--mu)"'}>${esc(main)}${named?"":"（維基無任何語言名稱）"}`
       +`${(alt||place)?`<small>${esc([alt,place].filter(Boolean).join("　・　"))}</small>`:""}</div>`
       +`<div class="wa">`
-      +(named?`<a href="https://duckduckgo.com/?q=${dq}" target="_blank" rel="noopener" title="直接跳到該案在 ArchDaily 的頁面">ArchDaily 直達 ↗</a>`
+      +(named?`<button type="button" data-adr="${i}" title="查出該案在 ArchDaily 的專案頁並直接開啟">ArchDaily 直達</button>`
              +`<a href="https://www.archdaily.com/search/projects?q=${aq}" target="_blank" rel="noopener" title="ArchDaily 站內搜尋">站內搜尋 ↗</a>`:"")
       +`<a href="https://www.wikidata.org/wiki/${w.qid}" target="_blank" rel="noopener">維基 ↗</a>`
       +`<button type="button" data-mk="${i}">建立案例</button></div></div>`}).join("");
@@ -1368,16 +1371,21 @@ function aiLoad(){
   let raw=null;
   try{raw=localStorage.getItem("archAIcfg")||sessionStorage.getItem("archAIcfg")}catch(e){}
   const c=raw?JSON.parse(raw):{prov:"gemini",model:AIDEF.gemini,key:"",base:"",remember:false};
-  document.getElementById("aiProv").value=c.prov||"gemini";
-  document.getElementById("aiModel").value=c.model||AIDEF[c.prov||"gemini"];
+  const pv=c.prov||"gemini";
+  document.getElementById("aiProv").value=pv;
+  fillModels(AIMODELS[pv],c.model||AIDEF[pv]);
   document.getElementById("aiKey").value=c.key||"";
   document.getElementById("aiBase").value=c.base||"";
   document.getElementById("aiRemember").checked=!!c.remember;
   document.getElementById("aiCustomRow").style.display=(c.prov==="custom")?"flex":"none";
   aiMsg(c.key?"金鑰已設定。":"尚未設定金鑰。");
 }
+function aiModelVal(){
+  const sel=document.getElementById("aiModel").value;
+  if(sel==="__other"||!sel)return document.getElementById("aiModelCustom").value.trim();
+  return sel}
 function aiCfg(){return {prov:document.getElementById("aiProv").value,
-  model:document.getElementById("aiModel").value.trim()||AIDEF[document.getElementById("aiProv").value],
+  model:aiModelVal()||AIDEF[document.getElementById("aiProv").value],
   key:document.getElementById("aiKey").value.trim(),
   base:document.getElementById("aiBase").value.trim(),
   remember:document.getElementById("aiRemember").checked}}
@@ -1389,7 +1397,7 @@ function aiSave(){
 ["aiProv","aiModel","aiKey","aiBase","aiRemember"].forEach(id=>{
   document.getElementById(id).addEventListener("change",()=>{
     if(id==="aiProv"){const pv=document.getElementById("aiProv").value;
-      document.getElementById("aiModel").value=AIDEF[pv]||"";
+      fillModels(AIMODELS[pv],AIDEF[pv]||"");
       document.getElementById("aiCustomRow").style.display=(pv==="custom")?"flex":"none"}
     aiSave();aiMsg(aiCfg().key?"已更新設定。":"尚未設定金鑰。")});
 });
@@ -1429,10 +1437,21 @@ async function aiCall(prompt,maxTok){
   return (((j.choices||[])[0]||{}).message||{}).content||"";
 }
 document.getElementById("aiTest").onclick=async()=>{
-  aiSave();aiMsg("測試中…");
-  try{const t=await aiCall("請只回覆兩個字：可用",40);
-    aiMsg("連線成功，模型回覆："+String(t).slice(0,20));
-  }catch(e){aiMsg("連線失敗："+String(e.message).slice(0,110))}
+  aiSave();const c=aiCfg();
+  if(!c.key){aiMsg("請先貼上 API 金鑰。");return}
+  if(!c.model){aiMsg("請先選擇或輸入模型名稱。");return}
+  aiMsg(`測試中…（${c.prov}／${c.model}）`);
+  try{const t=await aiCall("請只回覆兩個字：可用",200);
+    if(!String(t).trim()){aiMsg(`連線成功，但模型沒有回傳文字。請改選其他模型（目前為 ${c.model}），或按「讀取可用模型」取得這把金鑰實際支援的清單。`);return}
+    aiMsg("連線成功，模型回覆："+String(t).replace(/\s+/g," ").slice(0,24));
+  }catch(e){
+    const m=String(e.message);
+    let hint="";
+    if(/API key not valid|invalid x-api-key|Incorrect API key/i.test(m))hint="　→ 金鑰不正確，請重新複製。";
+    else if(/not found|does not exist|NOT_FOUND|404/i.test(m))hint="　→ 模型名稱不適用這把金鑰，請按「讀取可用模型」。";
+    else if(/permission|PERMISSION_DENIED|403/i.test(m))hint="　→ 金鑰可能設了網站限制，或專案未啟用此 API。";
+    else if(/quota|RESOURCE_EXHAUSTED|429/i.test(m))hint="　→ 額度或頻率已達上限，請稍後再試。";
+    aiMsg("連線失敗："+m.slice(0,140)+hint)}
 };
 /* 共用：案例脈絡與維基條文快取 */
 const WKC={};
@@ -1539,6 +1558,111 @@ document.getElementById("form").addEventListener("click",e=>{
   const a=e.target.closest("[data-aif]");if(a){aiField(a.dataset.aif,a);return}
   const b=e.target.closest("[data-aisec]");if(b){aiSection(b.dataset.aisec,b);return}
 });
+
+/* ---------------- ArchDaily 專案直達（走 ArchDaily 自己的搜尋介面） ---------------- */
+async function adResolve(name,architect){
+  const tryQ=[[name,architect].filter(Boolean).join(" "),name];
+  for(const q of tryQ){
+    if(!q)continue;
+    try{
+      const r=await fetch("https://www.archdaily.com/search/api/v1/us/projects?q="+encodeURIComponent(q));
+      if(!r.ok)continue;
+      const j=await r.json();
+      let arr=j.results||j.projects||j.hits||j.data||j.items||[];
+      if(!Array.isArray(arr)&&arr&&typeof arr==="object")arr=arr.results||arr.hits||[];
+      if(!Array.isArray(arr)||!arr.length)continue;
+      const norm=x=>String(x||"").toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g," ").trim();
+      const want=norm(name), words=want.split(" ").filter(w=>w.length>2);
+      const score=x=>{const t=norm(x.title||x.name||x.headline);
+        if(!t)return -1;
+        if(t.indexOf(want)>=0)return 100;
+        return words.filter(w=>t.indexOf(w)>=0).length;};
+      let best=null,bs=-1;
+      arr.forEach(x=>{const sc=score(x);if(sc>bs){bs=sc;best=x}});
+      if(!best||bs<=0)continue;
+      let u=best.url||best.link||best.permalink||best.href||"";
+      if(!u&&best.slug)u="/"+best.slug;
+      if(!u)continue;
+      if(!/^https?:/i.test(u))u="https://www.archdaily.com"+(u.charAt(0)==="/"?"":"/")+u;
+      return {url:u,title:String(best.title||best.name||best.headline||"").slice(0,90),exact:bs>=100};
+    }catch(e){}
+  }
+  return null;
+}
+async function adOpen(name,architect,btn,report){
+  const w=window.open("","_blank");
+  const old=btn?btn.textContent:"";
+  if(btn){btn.disabled=true;btn.textContent="查詢中…"}
+  try{
+    const hit=await adResolve(name,architect);
+    if(!hit){ if(w)w.close();
+      report("ArchDaily 查無此案。該案可能未被 ArchDaily 收錄，可改按「站內搜尋」瀏覽相近案例。");return}
+    if(w){w.location.href=hit.url;report(`已開啟：${hit.title}${hit.exact?"":"（名稱非完全相符，請自行確認）"}`)}
+    else{report(`找到：${hit.title}。瀏覽器擋下了新分頁，請改用「站內搜尋」。`)}
+  }catch(e){ if(w)w.close(); report("查詢失敗："+String(e.message).slice(0,80)) }
+  finally{ if(btn){btn.disabled=false;btn.textContent=old} }
+}
+document.getElementById("arcList").addEventListener("click",e=>{
+  const b=e.target.closest("[data-adr]");if(!b)return;
+  const w=ARCWORKS[+b.dataset.adr];if(!w)return;
+  adOpen(w.en||w.ja||w.zh||w.any,ARCNAME,b,arcMsg);
+});
+document.getElementById("impLinks").addEventListener("click",e=>{
+  const b=e.target.closest("#adGo");if(!b)return;
+  const B=cur().d.basic;
+  adOpen(B.nameEn||B.name,B.architect,b,t=>msg("impMsg",t));
+});
+/* ---------------- 模型清單 ---------------- */
+const AIMODELS={
+  gemini:["gemini-2.0-flash","gemini-2.0-flash-lite","gemini-2.5-flash","gemini-2.5-pro","gemini-1.5-flash","gemini-1.5-pro"],
+  openai:["gpt-4o-mini","gpt-4o","gpt-4.1-mini","gpt-4.1"],
+  anthropic:["claude-3-5-haiku-latest","claude-3-5-sonnet-latest"],
+  custom:[]};
+function fillModels(list,sel){
+  const el=document.getElementById("aiModel");
+  const items=(list&&list.length?list:[]).slice(0,60);
+  el.innerHTML=items.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join("")
+    +`<option value="__other">其他（自行輸入）</option>`;
+  if(sel&&items.indexOf(sel)>=0)el.value=sel;
+  else if(sel){el.value="__other";document.getElementById("aiModelCustom").value=sel}
+  else if(items.length)el.value=items[0];
+  document.getElementById("aiModelCustom").style.display=(el.value==="__other")?"inline-block":"none";
+}
+document.getElementById("aiModel").addEventListener("change",()=>{
+  document.getElementById("aiModelCustom").style.display=
+    (document.getElementById("aiModel").value==="__other")?"inline-block":"none";aiSave()});
+document.getElementById("aiModelCustom").addEventListener("change",aiSave);
+document.getElementById("aiModels").onclick=async()=>{
+  const c=aiCfg();
+  if(c.prov==="custom"){aiMsg("自訂端點無法自動取得清單，請直接輸入模型名稱。");return}
+  if(!c.key){aiMsg("請先貼上 API 金鑰，再讀取可用模型。");return}
+  aiMsg("讀取模型清單中…");
+  try{
+    let list=[];
+    if(c.prov==="gemini"){
+      const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models?key="+encodeURIComponent(c.key)+"&pageSize=200");
+      const j=await r.json();
+      if(!r.ok)throw new Error((j.error&&j.error.message)||("HTTP "+r.status));
+      list=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).indexOf("generateContent")>=0)
+        .map(m=>String(m.name||"").replace(/^models\//,"")).filter(Boolean);
+    }else if(c.prov==="anthropic"){
+      const r=await fetch("https://api.anthropic.com/v1/models?limit=100",
+        {headers:{"x-api-key":c.key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"}});
+      const j=await r.json();
+      if(!r.ok)throw new Error((j.error&&j.error.message)||("HTTP "+r.status));
+      list=(j.data||[]).map(m=>m.id).filter(Boolean);
+    }else{
+      const r=await fetch("https://api.openai.com/v1/models",{headers:{Authorization:"Bearer "+c.key}});
+      const j=await r.json();
+      if(!r.ok)throw new Error((j.error&&j.error.message)||("HTTP "+r.status));
+      list=(j.data||[]).map(m=>m.id).filter(id=>/^(gpt|o[0-9]|chatgpt)/i.test(id)&&!/audio|realtime|transcribe|tts|image|embed|moderation/i.test(id));
+    }
+    list.sort();
+    if(!list.length){aiMsg("這把金鑰沒有可用的對話模型。");return}
+    fillModels(list,null);aiSave();
+    aiMsg(`已讀取 ${list.length} 個可用模型，請從下拉選單選擇。`);
+  }catch(e){aiMsg("讀取失敗："+String(e.message).slice(0,120))}
+};
 aiLoad();
 
 load();render();extLinks();
