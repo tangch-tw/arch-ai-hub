@@ -154,6 +154,18 @@ select.case{padding:8px 10px;border:1px solid var(--bd);border-radius:6px;min-wi
       <span id="picMsg" style="font-size:13px;color:var(--g2)"></span>
     </div>
     <div class="pics" id="impPics"></div>
+    <div class="row1" style="margin-top:14px;border-top:1px solid var(--bd);padding-top:12px">
+      <button class="btn gre" id="draftGen">產生完整分析草稿提示詞</button>
+      <button class="btn" id="draftShow">貼回 AI 回覆</button>
+      <span id="draftMsg" style="font-size:13px;color:var(--g2)"></span>
+    </div>
+    <div id="draftWrap" style="display:none;margin-top:8px">
+      <textarea id="draftBox" rows="8" placeholder="把 AI 的完整回覆整段貼在這裡，再按下方「填入八個面向」" style="width:100%"></textarea>
+      <div class="row1" style="margin-top:6px">
+        <button class="btn gre" id="draftApply">填入八個面向</button>
+        <span class="note" style="margin:0">填入的內容一律標為 C 個人推測，查證後請自行改為 A 或 B。</span>
+      </div>
+    </div>
     <p class="note" id="impTip"></p>
     <p class="note">輸入中文名稱後，系統會列出對應的英文名稱供你選擇；選定後，文獻與案例網站一律以英文查詢。維基資料與 OSM 可自動帶入，ArchDaily、Divisare 等商業網站不開放跨網域讀取，僅能開啟連結自行查閱。凡自動帶入的欄位仍須自行核對後再標證據等級。</p>
   </div>
@@ -781,7 +793,8 @@ function extLinks(){
   if(!n){box.innerHTML="";tipEl.innerHTML="";nb.innerHTML="";return}
   const en=(B.nameEn||"").trim(), ja=(B.nameJa||"").trim(), geo=IMPCOORD;
   const qI=encodeURIComponent(en||n), qJ=encodeURIComponent(ja||en||n), qZ=encodeURIComponent(n);
-  const L=[["ArchDaily",`https://www.archdaily.com/search/all?q=${qI}`,"en"],
+  const L=[["ArchDaily 直達",`https://duckduckgo.com/?q=${encodeURIComponent('!ducky site:archdaily.com "'+(en||n)+'"')}`,"en"],
+   ["ArchDaily 搜尋",`https://www.archdaily.com/search/projects?q=${qI}`,"en"],
    ["Divisare",`https://divisare.com/search?q=${qI}`,"en"],
    ["Google 學術",`https://scholar.google.com/scholar?q=${qI}`,"en"],
    ["Google 圖片",`https://www.google.com/search?tbm=isch&q=${qJ}`,"img"],
@@ -1048,8 +1061,11 @@ document.getElementById("arcGo").onclick=async()=>{
   document.getElementById("arcCand").innerHTML="";document.getElementById("arcHead").innerHTML="";
   document.getElementById("arcList").innerHTML="";arcMsg("查詢中…");
   try{
-    const hits=await wdSearch(raw.replace(/[（(].*?[）)]/g,"").trim());
+    let hits=await wdSearch(raw.replace(/[（(].*?[）)]/g,"").trim());
     if(!hits.length){arcMsg("查無此建築師。請改用英文原名再查一次。");return}
+    const AR=/建築|建筑|architect|architecture|事務所|事务所|office|studio/i;
+    hits=hits.map((h,i)=>({h,i,s:AR.test((h.desc||"")+" "+(h.en||""))?0:1}))
+             .sort((a,b)=>a.s-b.s||a.i-b.i).map(x=>x.h);
     document.getElementById("arcCand").innerHTML=hits.slice(0,6).map(h=>{
       const main=h.en||h.zh||h.ja||h.id,sub=[h.zh,h.ja].filter(x=>x&&x!==main).join("　／　");
       return `<button type="button" data-arc="${h.id}" data-nm="${esc(main)}"><b class="cen">${esc(main)}</b>`
@@ -1064,7 +1080,7 @@ document.getElementById("arcCand").addEventListener("click",async e=>{
   document.getElementById("arcList").innerHTML="";document.getElementById("arcHead").innerHTML="";
   arcMsg("讀取作品清單中，維基查詢約需數秒…");
   const q=`SELECT ?w (SAMPLE(?enL) AS ?en) (SAMPLE(?zhL) AS ?zh) (SAMPLE(?jaL) AS ?ja)
- (MIN(?d) AS ?yr) (SAMPLE(?plL) AS ?pl) (SAMPLE(?coL) AS ?co) WHERE {
+ (MIN(?d) AS ?yr) (SAMPLE(?plL) AS ?pl) (SAMPLE(?coL) AS ?co) (SAMPLE(?anyL) AS ?any) WHERE {
  ?w (wdt:P84|wdt:P170) wd:${qid} .
  OPTIONAL { ?w wdt:P1619 ?o1 }
  OPTIONAL { ?w wdt:P571 ?o2 }
@@ -1075,6 +1091,7 @@ document.getElementById("arcCand").addEventListener("click",async e=>{
  OPTIONAL { ?w rdfs:label ?enL FILTER(lang(?enL)="en") }
  OPTIONAL { ?w rdfs:label ?zhL FILTER(lang(?zhL) IN ("zh-tw","zh-hant","zh")) }
  OPTIONAL { ?w rdfs:label ?jaL FILTER(lang(?jaL)="ja") }
+ OPTIONAL { ?w rdfs:label ?anyL }
 } GROUP BY ?w LIMIT 600`;
   try{
     const bs=await sparql(q);
@@ -1083,7 +1100,7 @@ document.getElementById("arcCand").addEventListener("click",async e=>{
       qid:x.w.value.split("/").pop(),
       y:x.yr?parseInt(String(x.yr.value).slice(0,4),10)||0:0,
       zh:x.zh?x.zh.value:"",en:x.en?x.en.value:"",ja:x.ja?x.ja.value:"",
-      pl:x.pl?x.pl.value:"",co:x.co?x.co.value:""}));
+      pl:x.pl?x.pl.value:"",co:x.co?x.co.value:"",any:x.any?x.any.value:""}));
     ARCWORKS.sort((a,b2)=>(b2.y-a.y)||((a.zh||a.en)<(b2.zh||b2.en)?-1:1));
     renderWorks();
   }catch(e){arcMsg("讀取失敗："+e.message+"。維基查詢服務偶有忙線，請稍候再試。")}
@@ -1095,15 +1112,19 @@ function renderWorks(){
     +`<span class="note" style="margin:0">依年份新到舊排列${ny?`，其中 ${ny} 例維基未登錄年份，排在最後`:""}。</span></div>`
     +`<p class="note">年份取自維基資料的啟用日或創建日。美術館、學校等機構類項目的年份可能是機構成立年而非建築完成年，引用前請自行核對。</p>`;
   document.getElementById("arcList").innerHTML=ARCWORKS.map((w,i)=>{
-    const main=w.zh||w.en||w.ja,alt=[w.en,w.ja].filter(x=>x&&x!==main).join("　／　");
-    const nm=w.en||w.ja||main;
-    const gq=encodeURIComponent(`site:archdaily.com "${nm}" ${ARCNAME}`);
+    const main=w.zh||w.en||w.ja||w.any||("維基項目 "+w.qid);
+    const named=!!(w.zh||w.en||w.ja||w.any);
+    const alt=[w.en,w.ja].filter(x=>x&&x!==main).join("　／　");
+    const nm=w.en||w.ja||w.any||main;
+    const dq=encodeURIComponent(`!ducky site:archdaily.com "${nm}" ${ARCNAME}`);
     const aq=encodeURIComponent(nm+" "+ARCNAME);
     const place=[w.pl,w.co].filter(Boolean).join("　・　");
     return `<div class="wrow"><div class="wy${w.y?"":" na"}">${w.y||"—"}</div>`
-      +`<div class="wn">${esc(main)}${(alt||place)?`<small>${esc([alt,place].filter(Boolean).join("　・　"))}</small>`:""}</div>`
-      +`<div class="wa"><a href="https://www.google.com/search?q=${gq}" target="_blank" rel="noopener" title="以 Google 站內搜尋精確命中 ArchDaily 的專案頁">ArchDaily 專案 ↗</a>`
-      +`<a href="https://www.archdaily.com/search/projects?q=${aq}" target="_blank" rel="noopener" title="ArchDaily 站內搜尋，結果較發散">站內搜尋 ↗</a>`
+      +`<div class="wn"${named?"":' style="color:var(--mu)"'}>${esc(main)}${named?"":"（維基無任何語言名稱）"}`
+      +`${(alt||place)?`<small>${esc([alt,place].filter(Boolean).join("　・　"))}</small>`:""}</div>`
+      +`<div class="wa">`
+      +(named?`<a href="https://duckduckgo.com/?q=${dq}" target="_blank" rel="noopener" title="直接跳到該案在 ArchDaily 的頁面">ArchDaily 直達 ↗</a>`
+             +`<a href="https://www.archdaily.com/search/projects?q=${aq}" target="_blank" rel="noopener" title="ArchDaily 站內搜尋">站內搜尋 ↗</a>`:"")
       +`<a href="https://www.wikidata.org/wiki/${w.qid}" target="_blank" rel="noopener">維基 ↗</a>`
       +`<button type="button" data-mk="${i}">建立案例</button></div></div>`}).join("");
   arcMsg(`共 ${n} 例。`);
@@ -1117,6 +1138,35 @@ document.getElementById("arcList").addEventListener("click",async e=>{
     year:w.y?String(w.y):"",location:[w.pl,w.co].filter(Boolean).join("　"),
     source:"https://www.wikidata.org/wiki/"+w.qid});
   DB.cases.push(c);DB.cur=c.id;save();render();
+  b.textContent="帶入中…";b.disabled=true;
+  try{
+    const d=await jget("https://www.wikidata.org/wiki/Special:EntityData/"+w.qid+".json");
+    const e=(d.entities||{})[w.qid];
+    if(e&&e.claims){
+      const CL=e.claims, idv=pp=>((((CL[pp]||[])[0]||{}).mainsnak||{}).datavalue||{}).value;
+      const qv=pp=>{const v=idv(pp);return v&&v.id?v.id:null};
+      const nv=pp=>{const v=idv(pp);return v&&v.amount?String(v.amount).replace(/^\+/,""):null};
+      const sv=pp=>{const v=idv(pp);return typeof v==="string"?v:null};
+      const ids=[];["P186","P149","P31"].forEach(pp=>(CL[pp]||[]).slice(0,4).forEach(x=>{
+        const v=((x.mainsnak||{}).datavalue||{}).value;if(v&&v.id)ids.push(v.id)}));
+      let lab={};
+      if(ids.length){try{const k=await jget("https://www.wikidata.org/w/api.php?action=wbgetentities&ids="+ids.join("|")+"&props=labels&languages=zh-tw|zh-hant|zh|en&format=json&origin=*");
+        Object.keys(k.entities||{}).forEach(i=>{const L=(k.entities[i].labels)||{};
+          lab[i]=((L["zh-tw"]||L["zh-hant"]||L.zh||L.en||{}).value)||""})}catch(x){}}
+      const nameOf=pp=>(CL[pp]||[]).slice(0,4).map(x=>{const v=((x.mainsnak||{}).datavalue||{}).value;return v&&v.id?lab[v.id]:""}).filter(Boolean).join("、");
+      const mat=nameOf("P186"); if(mat)c.d.struct.wall=mat;
+      const sty=nameOf("P149"); if(sty)c.d.struct.detail="建築風格："+sty;
+      const ht=nv("P2048"); if(ht)c.d.struct.span="建築高度 "+ht+" m";
+      const fa=nv("P1101"); if(fa)c.d.basic.fAbove=fa;
+      const fb=nv("P1139"); if(fb)c.d.basic.fBelow=fb;
+      const ar=nv("P2046"); if(ar&&!c.d.basic.siteArea)c.d.basic.siteArea=ar;
+      const site=sv("P856"); if(site)c.d.basic.source=site+"　｜　https://www.wikidata.org/wiki/"+w.qid;
+      const ty=nameOf("P31"); if(ty&&!c.d.basic.btype)c.d.site.context=ty;
+      if(CL.P625){const g=idv("P625");if(g&&g.latitude){IMPCOORD={lat:+g.latitude.toFixed(6),lon:+g.longitude.toFixed(6)}}}
+      save();render();
+    }
+  }catch(x){}
+  b.textContent="建立案例";b.disabled=false;
   document.getElementById("impQ").value=nm;
   if(typeof extLinks==="function")extLinks();
   document.querySelector('.tab[data-p="p1"]').click();
@@ -1146,6 +1196,110 @@ document.getElementById("form").addEventListener("input",e=>{
   const t=e.target;if(!t.dataset.isrc)return;
   const c=cur();CR(c)[t.dataset.isrc]=Object.assign(CR(c)[t.dataset.isrc]||{},{cr:t.value});save();
 });
+
+/* ---------------- 完整分析草稿：產生提示詞與回填 ---------------- */
+const draftMsg=t=>msg("draftMsg",t);
+const SECLAB={basic:"基本資料",site:"基地與涵構",massing:"量體操作",plan:"平面與動線",seq:"空間序列",struct:"結構與構造",env:"環境與永續",lesson:"借鏡評估"};
+function fieldSpec(){
+  return SCHEMA.map(sc=>{
+    if(sc.k==="lesson")return `[${SECLAB.lesson}]\n可借鏡：做法｜為什麼值得借鏡｜怎麼轉用到自己的設計\n（可借鏡請寫三項，每項一行）\n不可借鏡：做法｜原因（原因只能從：法規不同、氣候不同、預算不同、基地條件不同、構造技術不同、使用習慣不同、規模不同、其他 之中選一個）\n（不可借鏡請寫三項，每項一行）`;
+    const fs=sc.f.filter(f=>f.t!=="img"&&f.k!=="name"&&f.k!=="nameEn"&&f.k!=="nameJa")
+      .map(f=>{
+        const lab=f.l.replace(/（.*?）/g,"").trim();
+        if(f.k==="verbs")return lab+"：從 切、削、挖、抬、退、轉、疊、扭、錯、挑、圍、分、凹、穿 中選二至四個，以頓號分隔";
+        if(f.k==="nodes")return lab+"：由外到內四至六個，以 → 分隔";
+        return lab+"：";});
+    return `[${SECLAB[sc.k]}]\n`+fs.join("\n");}).join("\n");
+}
+async function wikiFullText(B){
+  const tries=[];
+  const m=String(B.source||"").match(/https?:\/\/([a-z-]+)\.wikipedia\.org\/wiki\/([^?#]+)/i);
+  if(m)tries.push([m[1],decodeURIComponent(m[2])]);
+  for(const h of ["zh","ja","en"])if(B.name||B.nameJa||B.nameEn)tries.push([h,h==="ja"?(B.nameJa||B.name):h==="en"?(B.nameEn||B.name):B.name]);
+  for(const [host,title] of tries){
+    if(!title)continue;
+    try{const j=await jget(`https://${host}.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&format=json&formatversion=2&titles=${encodeURIComponent(title)}&origin=*`);
+      const pg=(((j.query||{}).pages)||[])[0];
+      if(pg&&!pg.missing&&pg.extract&&pg.extract.length>200)return {host,title:pg.title,text:pg.extract.slice(0,7000)};
+    }catch(e){}
+  }
+  return null;
+}
+document.getElementById("draftGen").onclick=async()=>{
+  const c=cur(),B=c.d.basic;
+  if(!B.name){draftMsg("請先填入或查詢案例名稱。");return}
+  draftMsg("讀取維基條文中…");
+  const wk=await wikiFullText(B);
+  const facts=[["案例名稱",B.name],["英文名稱",B.nameEn],["日文名稱",B.nameJa],["建築師",B.architect],["完成年份",B.year],
+    ["地點",B.location],["建築類型",B.btype],["基地面積",B.siteArea&&B.siteArea+" m²"],["建築面積",B.bldgArea&&B.bldgArea+" m²"],
+    ["樓地板面積",B.floorArea&&B.floorArea+" m²"],["地上樓層",B.fAbove],["地下樓層",B.fBelow],["資料來源",B.source]]
+    .filter(x=>x[1]).map(x=>`${x[0]}：${x[1]}`).join("\n");
+  const prompt=
+`你是建築設計課的案例分析助教。請依下列資料，為這個案例產出一份完整的八面向分析草稿，供大學部學生作為修改的起點。
+
+【已知事實】
+${facts}
+
+${wk?`【維基百科條目全文（${wk.host}．${wk.title}）】\n${wk.text}\n`:"【注意】找不到維基百科條目，請僅依你確實知道的資料作答。\n"}
+【輸出規則】
+1. 嚴格依下方格式輸出，不要加任何開場白、結語或說明文字。
+2. 每一欄若資料不足以判斷，就寫「無資料」，絕對不要編造數字、材料或年份。
+3. 可以依建築常識作合理判讀，但凡屬判讀而非原文記載者，請在該句末加「（判讀）」。
+4. 以繁體中文、台灣建築用語書寫。每欄以一至三句為度，不要長篇大論。
+5. 借鏡評估請站在台灣的法規、氣候與營建條件思考，寫出對台灣學生真正有用的轉用方式。
+
+【輸出格式】
+${fieldSpec()}`;
+  const box=document.getElementById("draftBox");
+  document.getElementById("draftWrap").style.display="block";
+  box.value=prompt;box.focus();box.select();
+  try{await navigator.clipboard.writeText(prompt);
+    draftMsg(`提示詞已複製${wk?"（含維基條文 "+wk.text.length+" 字）":"（查無維基條文）"}。貼到 AI 工具取得回覆後，把整段回覆貼回下方框中。`);
+  }catch(e){draftMsg("提示詞已顯示在下方框中，請自行全選複製。")}
+};
+document.getElementById("draftShow").onclick=()=>{
+  const w=document.getElementById("draftWrap");
+  w.style.display=w.style.display==="none"?"block":"none";
+  if(w.style.display==="block"){document.getElementById("draftBox").value="";draftMsg("把 AI 的回覆整段貼在下方，再按「填入八個面向」。")}
+};
+document.getElementById("draftApply").onclick=async()=>{
+  const txt=document.getElementById("draftBox").value.trim();
+  if(!txt){draftMsg("請先貼上 AI 的回覆。");return}
+  const c=cur(),LAB2SEC={};Object.keys(SECLAB).forEach(k=>LAB2SEC[SECLAB[k]]=k);
+  const L2K={};SCHEMA.forEach(sc=>{L2K[sc.k]={};sc.f.forEach(f=>{L2K[sc.k][f.l.replace(/（.*?）/g,"").trim()]=f.k})});
+  let sec=null,filled=0,touched={},good=[],bad=[];
+  txt.split(/\r?\n/).forEach(line=>{
+    const h=line.match(/^\s*[\[【]\s*([^\]】]+?)\s*[\]】]\s*$/);
+    if(h){sec=LAB2SEC[h[1].trim()]||null;return}
+    if(!sec)return;
+    const m=line.match(/^\s*([^：:]{2,14})\s*[：:]\s*(.+)$/);
+    if(!m)return;
+    const lab=m[1].trim();let val=m[2].trim();
+    if(!val||/^無資料$/.test(val))return;
+    if(sec==="lesson"){
+      const parts=val.split(/[｜|]/).map(x=>x.trim()).filter(Boolean);
+      if(/^可借鏡/.test(lab)&&parts.length)good.push({item:parts[0],reason:parts[1]||"",transfer:parts[2]||""});
+      else if(/^不可借鏡/.test(lab)&&parts.length)bad.push({item:parts[0],reason:parts[1]||"其他"});
+      touched.lesson=1;return;
+    }
+    const key=L2K[sec]&&L2K[sec][lab];
+    if(!key)return;
+    if(key==="verbs"){c.d[sec][key]=val.split(/[、,，\s]+/).map(x=>x.trim()).filter(Boolean).slice(0,6)}
+    else if(key==="nodes"){c.d[sec][key]=val.split(/→|->|、|，/).map(x=>x.trim()).filter(Boolean).slice(0,8)}
+    else if(key==="name"||key==="nameEn"||key==="nameJa"){return}
+    else {c.d[sec][key]=val}
+    filled++;touched[sec]=1;
+  });
+  if(good.length)c.d.lesson.good=good.slice(0,5);
+  if(bad.length)c.d.lesson.bad=bad.slice(0,5);
+  if(!filled&&!good.length&&!bad.length){
+    tell("沒有填入任何欄位","貼上的內容不符合格式。請確認 AI 的回覆保留了 [面向名稱] 的方括號標題，以及「欄位名稱：內容」的冒號格式。\n\n若 AI 自行改寫了格式，請要求它重新依提示詞的輸出格式作答。");
+    return}
+  Object.keys(touched).forEach(k=>{if(k!=="basic"&&!c.ev[k])c.ev[k]="C"});
+  save();render();
+  document.getElementById("draftWrap").style.display="none";
+  draftMsg(`已填入 ${filled} 個欄位、可借鏡 ${good.length} 項、不可借鏡 ${bad.length} 項，相關面向已標為 C 個人推測。請逐欄查證後修改並重標證據等級。`);
+};
 
 load();render();extLinks();
 document.getElementById('caseSel').addEventListener('change',extLinks);
