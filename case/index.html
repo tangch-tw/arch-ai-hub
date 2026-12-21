@@ -1079,31 +1079,42 @@ document.getElementById("arcCand").addEventListener("click",async e=>{
   const qid=b.dataset.arc;ARCNAME=b.dataset.nm;
   document.getElementById("arcList").innerHTML="";document.getElementById("arcHead").innerHTML="";
   arcMsg("讀取作品清單中，維基查詢約需數秒…");
-  const q=`SELECT ?w (SAMPLE(?enL) AS ?en) (SAMPLE(?zhL) AS ?zh) (SAMPLE(?jaL) AS ?ja)
- (MIN(?d) AS ?yr) (SAMPLE(?plL) AS ?pl) (SAMPLE(?coL) AS ?co) (SAMPLE(?anyL) AS ?any) WHERE {
+  const q=`SELECT ?w (MIN(?d) AS ?yr) (SAMPLE(?p0) AS ?pl) (SAMPLE(?c0) AS ?co) WHERE {
  ?w (wdt:P84|wdt:P170) wd:${qid} .
- OPTIONAL { ?w wdt:P1619 ?o1 }
- OPTIONAL { ?w wdt:P571 ?o2 }
- OPTIONAL { ?w wdt:P580 ?o3 }
+ OPTIONAL { ?w wdt:P1619 ?o1 } OPTIONAL { ?w wdt:P571 ?o2 } OPTIONAL { ?w wdt:P580 ?o3 }
  BIND(COALESCE(?o1,?o2,?o3) AS ?d)
- OPTIONAL { ?w wdt:P131 ?p0 . ?p0 rdfs:label ?plL FILTER(lang(?plL) IN ("zh-tw","zh","en")) }
- OPTIONAL { ?w wdt:P17 ?c0 . ?c0 rdfs:label ?coL FILTER(lang(?coL) IN ("zh-tw","zh","en")) }
- OPTIONAL { ?w rdfs:label ?enL FILTER(lang(?enL)="en") }
- OPTIONAL { ?w rdfs:label ?zhL FILTER(lang(?zhL) IN ("zh-tw","zh-hant","zh")) }
- OPTIONAL { ?w rdfs:label ?jaL FILTER(lang(?jaL)="ja") }
- OPTIONAL { ?w rdfs:label ?anyL }
+ OPTIONAL { ?w wdt:P131 ?p0 }
+ OPTIONAL { ?w wdt:P17 ?c0 }
 } GROUP BY ?w LIMIT 600`;
+  const t0=Date.now();
+  const tick=setInterval(()=>{arcMsg(`讀取作品清單中…已等候 ${Math.round((Date.now()-t0)/1000)} 秒。作品多的建築師需時較久，請勿重複點擊。`)},2000);
   try{
     const bs=await sparql(q);
-    if(!bs.length){arcMsg(`「${ARCNAME}」在維基資料上沒有登錄作品。個人與事務所是不同項目，請回候選清單改選另一個。`);return}
-    ARCWORKS=bs.map(x=>({
-      qid:x.w.value.split("/").pop(),
-      y:x.yr?parseInt(String(x.yr.value).slice(0,4),10)||0:0,
-      zh:x.zh?x.zh.value:"",en:x.en?x.en.value:"",ja:x.ja?x.ja.value:"",
-      pl:x.pl?x.pl.value:"",co:x.co?x.co.value:"",any:x.any?x.any.value:""}));
-    ARCWORKS.sort((a,b2)=>(b2.y-a.y)||((a.zh||a.en)<(b2.zh||b2.en)?-1:1));
+    if(!bs.length){clearInterval(tick);
+      arcMsg(`「${ARCNAME}」在維基資料上沒有登錄作品。個人與事務所是不同項目，請回候選清單改選另一個。`);return}
+    // 第二段：以輕量 API 批次取回所有名稱，避免 SPARQL 做多次標籤 join 而逾時
+    const ids=[],push=x=>{if(x&&ids.indexOf(x)<0)ids.push(x)};
+    bs.forEach(x=>{push(x.w.value.split("/").pop());
+      if(x.pl)push(x.pl.value.split("/").pop()); if(x.co)push(x.co.value.split("/").pop())});
+    const lab={};
+    for(let i=0;i<ids.length;i+=50){
+      try{const k=await jget("https://www.wikidata.org/w/api.php?action=wbgetentities&props=labels&format=json&origin=*&ids="+ids.slice(i,i+50).join("|"));
+        Object.keys(k.entities||{}).forEach(id=>{lab[id]=(k.entities[id].labels)||{}})}catch(x){}
+    }
+    clearInterval(tick);
+    const pick=(L,ks)=>{for(const x of ks){if(L&&L[x])return L[x].value}return ""};
+    const anyOf=L=>{if(!L)return "";const f=Object.keys(L)[0];return f?L[f].value:""};
+    ARCWORKS=bs.map(x=>{const id=x.w.value.split("/").pop(),L=lab[id]||{};
+      const plL=x.pl?lab[x.pl.value.split("/").pop()]:null, coL=x.co?lab[x.co.value.split("/").pop()]:null;
+      return {qid:id,
+        y:x.yr?parseInt(String(x.yr.value).slice(0,4),10)||0:0,
+        zh:pick(L,["zh-tw","zh-hant","zh"]),en:pick(L,["en"]),ja:pick(L,["ja"]),any:anyOf(L),
+        pl:plL?(pick(plL,["zh-tw","zh-hant","zh","en"])||anyOf(plL)):"",
+        co:coL?(pick(coL,["zh-tw","zh-hant","zh","en"])||anyOf(coL)):""}});
+    ARCWORKS.sort((a,b2)=>(b2.y-a.y)||((a.zh||a.en||"")<(b2.zh||b2.en||"")?-1:1));
     renderWorks();
-  }catch(e){arcMsg("讀取失敗："+e.message+"。維基查詢服務偶有忙線，請稍候再試。")}
+  }catch(e){try{clearInterval(tick)}catch(x){}
+    arcMsg("讀取失敗："+e.message+"。維基查詢服務偶有忙線，請稍候一兩分鐘再試一次。")}
 });
 function renderWorks(){
   const n=ARCWORKS.length,ny=ARCWORKS.filter(w=>!w.y).length;
