@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>建築案例分析工具｜中國科技大學建築系</title>
+<meta name="claude:search" content="A structured case-study analysis tool for architecture students. Students fill eight analysis dimensions for a precedent building, tag each with an evidence level, and export an A2 analysis sheet or a multi-case comparison table. Dark green and orange styling, Traditional Chinese, works on phone and desktop.">
+<style>
+:root{--g:#1f4d3d;--g2:#2d6b55;--g3:#eef2ef;--or:#e07b39;--or2:#c9652a;--bg:#f5f3ee;--cd:#fff;--tx:#23282b;--mu:#6b7470;--bd:#ddd8cf;--a:#2f7d5e;--b:#b8860b;--c:#9c4a2f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Microsoft JhengHei","微軟正黑體","PingFang TC","Heiti TC",sans-serif;line-height:1.6;font-size:16px}
+button,input,select,textarea{font-family:inherit;font-size:15px;color:var(--tx)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px 140px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.banner{background:var(--g);color:#fff;padding:20px 16px}
+.banner .in{max-width:1120px;margin:0 auto;display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.banner h1{margin:0 0 4px;font-size:21px;letter-spacing:.5px}
+.banner p{margin:0;font-size:13px;color:#cfe3da}
+.banner a{margin-left:auto;color:#cfe3da;font-size:13px;text-decoration:none;border:1px solid rgba(255,255,255,.35);padding:6px 12px;border-radius:6px}
+.banner a:hover{background:rgba(255,255,255,.1)}
+</style>
+<div class="banner"><div class="in">
+<div><h1>建築案例分析工具</h1><p>中國科技大學　規劃與設計學院　建築系　｜　設計課 D1R 法規分析與 D2 概念發展之間的案例研究</p></div>
+<a href="https://tangch-tw.github.io/arch-ai-hub/">返回 AI 教學工具入口</a>
+</div></div>
+
+<div class="wrap">
+
+<style>
+.tabs{display:flex;gap:6px;margin:16px 0 0;flex-wrap:wrap}
+.tab{padding:9px 18px;border:1px solid var(--bd);border-bottom:none;background:#ebe6dc;color:var(--mu);border-radius:8px 8px 0 0;cursor:pointer;font-size:15px}
+.tab.on{background:var(--cd);color:var(--g);font-weight:bold;border-color:var(--bd)}
+.pane{background:var(--cd);border:1px solid var(--bd);border-radius:0 10px 10px 10px;padding:18px}
+.pane[hidden]{display:none}
+</style>
+<div class="tabs">
+<button class="tab on" data-p="p1">① 單案分析</button>
+<button class="tab" data-p="p2">② 多案比較表</button>
+<button class="tab" data-p="p3">③ A2 分析頁輸出</button>
+<button class="tab" data-p="p4">④ 說明與資料</button>
+<button class="tab" data-p="p5">⑤ 建築師索引</button>
+</div>
+
+<!-- ============ 單案分析 ============ -->
+<style>
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.btn{padding:8px 14px;border-radius:6px;border:1px solid var(--bd);background:#fff;cursor:pointer;font-size:14px}
+.btn:hover{border-color:var(--g2)}
+.btn.pri{background:var(--or);border-color:var(--or);color:#fff;font-weight:bold}
+.btn.pri:hover{background:var(--or2);border-color:var(--or2)}
+.btn.gre{background:var(--g);border-color:var(--g);color:#fff;font-weight:bold}
+.btn.gre:hover{background:var(--g2);border-color:var(--g2)}
+.btn.sm{padding:4px 10px;font-size:13px}
+select.case{padding:8px 10px;border:1px solid var(--bd);border-radius:6px;min-width:220px;background:#fff}
+.meter{margin-left:auto;font-size:13px;color:var(--mu)}
+.meter b{font-size:15px}
+.sec{border:1px solid var(--bd);border-radius:10px;margin-bottom:14px;overflow:hidden}
+.sec>h2{margin:0;font-size:16px;background:var(--g3);color:var(--g);padding:10px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+.sec>h2 .no{background:var(--g);color:#fff;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+.sec>h2 .arw{margin-left:auto;font-size:12px;color:var(--mu);font-weight:normal}
+.sec.shut .body{display:none}
+.body{padding:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.f label{display:block;font-size:13px;color:var(--mu);margin-bottom:3px}
+.f input,.f select,.f textarea{width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:6px;background:#fffdfa}
+.f textarea{min-height:88px;resize:vertical}
+.full{grid-column:1/-1}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:5px 12px;border:1px solid var(--bd);border-radius:14px;background:#fff;cursor:pointer;font-size:14px}
+.chip.on{background:var(--or);border-color:var(--or);color:#fff}
+.ev{display:flex;gap:6px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--bd);flex-wrap:wrap}
+.ev span.lb{font-size:13px;color:var(--mu)}
+.evb{padding:4px 11px;border-radius:14px;border:1px solid var(--bd);background:#fff;cursor:pointer;font-size:13px}
+.evb.on[data-v=A]{background:var(--a);border-color:var(--a);color:#fff}
+.evb.on[data-v=B]{background:var(--b);border-color:var(--b);color:#fff}
+.evb.on[data-v=C]{background:var(--c);border-color:var(--c);color:#fff}
+.calc{background:var(--g3);border-radius:8px;padding:10px 12px;font-size:14px;color:var(--g);grid-column:1/-1}
+.calc b{font-size:17px}
+.rows .row{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;margin-bottom:8px}
+.rows .row.two{grid-template-columns:1fr 1.4fr auto}
+.rows input,.rows select{padding:7px 9px;border:1px solid var(--bd);border-radius:6px;background:#fffdfa;width:100%}
+.del{border:1px solid var(--bd);background:#fff;border-radius:6px;padding:0 10px;cursor:pointer;color:var(--c)}
+.hint{font-size:13px;color:var(--mu);margin:0 0 10px}
+.seq{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.seq .node{display:flex;gap:4px;align-items:center;background:#fffdfa;border:1px solid var(--bd);border-radius:6px;padding:4px 6px}
+.seq .node input{border:none;background:none;width:120px;padding:2px}
+@media(max-width:640px){.rows .row,.rows .row.two{grid-template-columns:1fr}}
+</style>
+<section class="pane" id="p1">
+  <div class="bar">
+    <select class="case" id="caseSel"></select>
+    <button class="btn gre" id="addCase">新增案例</button>
+    <button class="btn" id="renCase">重新命名</button>
+    <button class="btn" id="delCase">刪除</button>
+    <span class="meter" id="meter"></span>
+  </div>
+  <style>
+  .imp{border:1px solid var(--bd);border-radius:10px;background:#fbf9f4;padding:12px;margin-bottom:14px}
+  .imp h3{margin:0 0 8px;font-size:15px;color:var(--g)}
+  .imp .row1{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+  .imp input[type=text]{flex:1;min-width:200px;padding:8px 10px;border:1px solid var(--bd);border-radius:6px;background:#fff}
+  .imp select{padding:8px 10px;border:1px solid var(--bd);border-radius:6px;background:#fff}
+  .cand{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+  .cand button{text-align:left;padding:8px 10px;border:1px solid var(--bd);border-radius:6px;background:#fff;cursor:pointer;font-size:14px}
+  .cand button:hover{border-color:var(--or);background:#fff8f2}
+  .cand button b.cen{display:block;font-size:15px;color:var(--g);line-height:1.35}
+  .cand button .ccn{display:block;font-size:13.5px;color:var(--tx);margin:2px 0}
+  .cand button small{display:block;color:var(--mu);font-size:12px}
+  .nmbar{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0;padding:8px 10px;background:var(--g3);border-radius:6px;font-size:13.5px}
+  .nmbar div{display:flex;gap:6px;align-items:baseline}
+  .nmbar span{color:var(--g);font-weight:700;font-size:12px;border:1px solid var(--g2);border-radius:3px;padding:0 4px}
+  .nmbar i{color:var(--c);font-style:normal;font-size:12.5px}
+  .pics{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  .pics figure{width:124px;margin:0;cursor:pointer;border:1px solid var(--bd);border-radius:6px;overflow:hidden;background:#fff}
+  .pics figure:hover{border-color:var(--or);box-shadow:0 1px 6px rgba(0,0,0,.12)}
+  .pics img{width:100%;height:82px;object-fit:cover;display:block;background:var(--g3)}
+  .pics figcaption{font-size:10.5px;color:var(--mu);padding:3px 5px;line-height:1.3;word-break:break-all}
+  .cred{font-size:11.5px;color:var(--mu);margin-top:4px;line-height:1.4}
+  .imgrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px}
+  .imgrow input[type=text]{flex:1;min-width:220px}
+  .srcrow{display:flex;gap:6px;align-items:center;margin-top:6px}
+  .srcrow label{font-size:12px;color:var(--mu);white-space:nowrap}
+  .srcrow input{flex:1}
+  .sum{background:#fff;border:1px solid var(--bd);border-radius:6px;padding:10px;font-size:14px;margin-top:8px;max-height:150px;overflow:auto}
+  .links{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .links a{font-size:13px;padding:5px 11px;border:1px solid var(--bd);border-radius:14px;background:#fff;text-decoration:none;color:var(--g)}
+  .links a:hover{border-color:var(--g2);background:var(--g3)}
+  .note{font-size:12.5px;color:var(--mu);margin-top:8px}
+  </style>
+  <div class="imp">
+    <h3>資料帶入與外部查詢</h3>
+    <div class="row1">
+      <input type="text" id="impQ" placeholder="輸入案例名稱，中文即可">
+      <button class="btn gre" id="impWiki">查詢名稱</button>
+      <button class="btn" id="impOsm">查 OSM 建物資料</button>
+      <span id="impMsg" style="font-size:13px;color:var(--g2)"></span>
+    </div>
+    <div class="cand" id="impCand"></div>
+    <div id="impNames"></div>
+    <div id="impSum"></div>
+    <div class="links" id="impLinks"></div>
+    <div class="row1" style="margin-top:12px">
+      <button class="btn" id="impPic">查建築照片（維基共享資源）</button>
+      <select id="picSlot">
+        <option value="site__simg">點選後存為　外觀照片</option>
+        <option value="massing__mimg">點選後存為　量體示意圖</option>
+        <option value="plan__pimg">點選後存為　平面示意圖</option>
+      </select>
+      <span id="picMsg" style="font-size:13px;color:var(--g2)"></span>
+    </div>
+    <div class="pics" id="impPics"></div>
+    <p class="note" id="impTip"></p>
+    <p class="note">輸入中文名稱後，系統會列出對應的英文名稱供你選擇；選定後，文獻與案例網站一律以英文查詢。維基資料與 OSM 可自動帶入，ArchDaily、Divisare 等商業網站不開放跨網域讀取，僅能開啟連結自行查閱。凡自動帶入的欄位仍須自行核對後再標證據等級。</p>
+  </div>
+  <p class="hint">每個面向填完後，請在下方標示「證據等級」。這一步是本工具的重點：分清楚哪些是案例明確記載的、哪些是你從圖面判讀的、哪些只是你的推測。</p>
+  <div id="form"></div>
+</section>
+
+<!-- ============ 多案比較 ============ -->
+<style>
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.pick label{display:flex;align-items:center;gap:6px;border:1px solid var(--bd);border-radius:8px;padding:6px 12px;background:#fff;cursor:pointer;font-size:14px}
+.pick input{accent-color:var(--or);width:16px;height:16px}
+.tblwrap{overflow-x:auto;border:1px solid var(--bd);border-radius:8px}
+table.cmp{border-collapse:collapse;width:100%;font-size:14px;min-width:640px}
+table.cmp th,table.cmp td{border:1px solid var(--bd);padding:8px 10px;vertical-align:top;text-align:left}
+table.cmp thead th{background:var(--g);color:#fff;position:sticky;top:0}
+table.cmp th.rh{background:var(--g3);color:var(--g);width:150px;font-weight:bold}
+table.cmp tr.grp th{background:#e6ded0;color:var(--g);font-size:13px}
+table.cmp td{background:#fffdfa}
+</style>
+<section class="pane" id="p2" hidden>
+  <p class="hint">勾選二至五個案例並列比較。欄位依八個分析面向排列，空白表示該案尚未填寫。</p>
+  <div class="pick" id="pick"></div>
+  <div class="bar"><button class="btn pri" id="mkCmp">產生比較表</button><button class="btn" id="csvCmp">匯出 CSV</button><button class="btn" id="pngCmp">匯出 PNG（A3 橫式）</button><span id="cmpMsg" style="font-size:13px;color:var(--g2)"></span></div>
+  <div class="tblwrap"><table class="cmp" id="cmpTbl"></table></div>
+</section>
+
+<!-- ============ A2 輸出 ============ -->
+<style>
+.prev{border:1px solid var(--bd);border-radius:8px;background:#fff;padding:10px;overflow:auto;max-height:76vh}
+.prev svg{width:100%;height:auto;display:block}
+</style>
+<section class="pane" id="p3" hidden>
+  <div class="bar">
+    <select class="case" id="a3Sel"></select>
+    <button class="btn pri" id="mkA3">產生 A2 分析頁</button>
+    <button class="btn" id="svgA3">下載 SVG</button>
+    <button class="btn" id="pngA3">下載 PNG（3600px）</button>
+    <span id="a3Msg" style="font-size:13px;color:var(--g2)"></span>
+  </div>
+  <p class="hint">A2 直式 420×594mm，字級以一公尺外可讀為準，可直接作為評圖掛圖或貼入 A1 展板。圖片欄位未填時會保留虛線貼圖框與來源填寫線。下載功能需在一般瀏覽器開啟本頁才會作用。</p>
+  <div class="prev" id="a3Prev"></div>
+</section>
+
+<!-- ============ 說明 ============ -->
+<style>
+.doc h3{color:var(--g);font-size:16px;margin:18px 0 6px}
+.doc p,.doc li{font-size:15px}
+.doc ul{padding-left:20px}
+.lv{display:inline-block;padding:2px 9px;border-radius:12px;color:#fff;font-size:13px;margin-right:4px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+  .chips button{font-size:13.5px;padding:5px 12px;border:1px solid var(--bd);border-radius:15px;background:#fff;cursor:pointer;color:var(--tx)}
+  .chips button:hover{border-color:var(--or);background:#fff8f2}
+  .wlist{margin-top:12px;border-top:1px solid var(--bd)}
+  .wrow{display:grid;grid-template-columns:62px 1fr auto;gap:10px;align-items:start;padding:9px 2px;border-bottom:1px solid var(--bd)}
+  .wrow:hover{background:var(--g3)}
+  .wy{font-weight:700;color:var(--g);font-size:14px;padding-top:2px}
+  .wy.na{color:var(--mu);font-weight:400}
+  .wn{font-size:14.5px;line-height:1.45}
+  .wn small{display:block;color:var(--mu);font-size:12.5px;margin-top:2px}
+  .wa{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .wa a,.wa button{font-size:12.5px;padding:4px 10px;border:1px solid var(--bd);border-radius:13px;background:#fff;text-decoration:none;color:var(--g);cursor:pointer;white-space:nowrap}
+  .wa a:hover,.wa button:hover{border-color:var(--or);background:#fff8f2}
+  .whead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .whead b{font-size:17px;color:var(--g)}
+  .wcount{font-size:13px;color:var(--or2);border:1px solid var(--or);border-radius:12px;padding:1px 9px}
+</style>
+<section class="pane" id="p4" hidden>
+  <div class="doc">
+    <h3>這個工具要解決什麼</h3>
+    <p>學生做案例研究最常見的毛病有兩個：一是只看圖片不拆解邏輯，二是整案照抄而不問適不適用。本工具以固定的八個面向強迫拆解，並在第八面向要求寫出「不可借鏡」的理由，案例研究才會變成設計思考。</p>
+    <h3>證據等級</h3>
+    <p>每個面向填完後標示證據等級，共三級：</p>
+    <ul>
+      <li><span class="lv" style="background:#2f7d5e">A 原文記載</span>案例的官方說明、建築師自述或正式出版品明確寫出。</li>
+      <li><span class="lv" style="background:#b8860b">B 圖面判讀</span>原文未寫，但由平面、剖面或照片可直接判讀。</li>
+      <li><span class="lv" style="background:#9c4a2f">C 個人推測</span>沒有依據，是你自己的判斷。</li>
+    </ul>
+    <p>C 級過多表示案例資料蒐集不足。A2 分析頁會印出三級的統計，評圖時一眼可見。</p>
+    <h3>案例要去哪裡找</h3>
+    <p>本工具不自建案例庫，但單案分析頁上方的「資料帶入與外部查詢」可做兩件事。其一，以維基資料查詢案例，自動帶入名稱、建築師、完成年份、地點、建築類型、建築風格與坐標，並附上維基百科摘要與來源網址；其二，取得坐標後可查 OpenStreetMap，自動帶入地上與地下樓層數，並由建物輪廓估算建築面積。</p><p>另提供八個外部查詢連結（ArchDaily、Divisare、Google 圖片、Google 地圖、街景、維基百科、Google 學術、OpenStreetMap），會自動帶入案例名稱或坐標。ArchDaily 與 Divisare 等商業網站不開放跨網域讀取，靜態網頁無法自動抓取其內容，只能開啟連結自行查閱，這是技術限制而非省略。</p><p>ArchDaily 與 Divisare 不收錄中文條目，以中文名稱查詢一定是零結果。因此基本資料設有「原文／英文名稱」欄，維基資料查詢時會自動帶入，這三個國際網站的連結一律改以該名稱查詢。若該欄空白或仍查不到，請自行填入正確的英文或日文原名。</p><p>凡自動帶入的欄位都必須自行核對。維基資料的樓層、面積、年份欄位缺漏率高，OSM 的輪廓面積為估算值，兩者都不能直接當作正式數據引用。</p>
+    <h3>AI 怎麼用</h3>
+    <p>每個面向都有「複製 AI 提示詞」按鈕。把提示詞連同你找到的案例資料貼給 AI，取得初稿後務必自行查證再填入，並據實標示證據等級。AI 產出的內容若未經查證，一律屬於 C 級。</p>
+    <h3>資料存放</h3>
+    <p>所有資料只存在你自己的瀏覽器，不會上傳。換電腦或清除瀏覽資料前，請先匯出 JSON 備份。本工具不儲存案例圖片檔，上傳的圖片會壓縮後存於本機。</p>
+    <div class="bar" style="margin-top:16px">
+      <button class="btn gre" id="expJson">匯出全部案例（JSON）</button>
+      <button class="btn" id="impBtn">匯入 JSON</button>
+      <input type="file" id="impJson" accept="application/json" style="display:none">
+      <button class="btn" id="demo">載入三個示範案例</button>
+      <span id="dataMsg" style="font-size:13px;color:var(--g2)"></span>
+    </div>
+  </div>
+</section>
+
+<section class="pane" id="p5" hidden>
+  <p class="hint">依建築師查作品。資料來自維基資料，不含受著作權保護的圖片，因此圖片無法顯示時這一頁照常可用。點選作品可直接連到 ArchDaily 查圖，或直接建立成一個新案例帶入基本資料。維基資料的收錄並不均衡，歐美與日本建築師的作品較齊全，華人建築師普遍偏少，查到的筆數少不代表該建築師作品少。</p>
+  <div class="row1">
+    <input type="text" id="arcQ" placeholder="輸入建築師或事務所名稱，中英日皆可">
+    <button class="btn gre" id="arcGo">查詢建築師</button>
+    <span id="arcMsg" style="font-size:13px;color:var(--g2)"></span>
+  </div>
+  <div class="chips" id="arcQuick"></div>
+  <div class="cand" id="arcCand"></div>
+  <div id="arcHead"></div>
+  <div class="wlist" id="arcList"></div>
+</section>
+
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(35,40,43,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal[hidden]{display:none}
+.modal .box{background:#fff;border-radius:12px;padding:20px;max-width:420px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.2)}
+.modal h4{margin:0 0 10px;font-size:17px;color:var(--g)}
+.modal p{margin:0 0 12px;font-size:14px;color:var(--tx)}
+.modal input{width:100%;padding:9px 11px;border:1px solid var(--bd);border-radius:6px;background:#fffdfa;margin-bottom:14px}
+.modal .acts{display:flex;gap:8px;justify-content:flex-end}
+.btn.dang{background:var(--c);border-color:var(--c);color:#fff;font-weight:bold}
+.btn.dang:hover{background:#86381f;border-color:#86381f}
+</style>
+<div class="modal" id="modal" hidden><div class="box">
+<h4 id="mdT"></h4><p id="mdMsg"></p><input type="text" id="mdIn">
+<div class="acts"><button class="btn" id="mdNo">取消</button><button class="btn pri" id="mdYes">確定</button></div>
+</div></div>
+<p style="font-size:12px;color:var(--mu);text-align:center;margin:20px 0 0">中國科技大學　規劃與設計學院　建築系　｜　資料僅存於本機瀏覽器</p>
+</div>
+
+<script>
+/* ---------------- 結構定義 ---------------- */
+const SCHEMA=[
+{k:"basic",no:"1",t:"基本資料",p:"請依我提供的案例資料，整理出下列欄位並逐項註明出處：案例名稱、建築師、完成年份、地點、建築類型、基地面積、建築面積、樓地板面積、地上與地下樓層數。查不到的欄位請明確寫「查無資料」，不要推估。",
+ f:[{k:"name",l:"案例名稱",t:"text"},{k:"nameEn",l:"英文名稱（供文獻與案例網站查詢）",t:"text"},{k:"nameJa",l:"日文名稱（供圖片查詢，非日本作品可留空）",t:"text"},{k:"architect",l:"建築師／事務所",t:"text"},{k:"year",l:"完成年份",t:"text"},{k:"location",l:"地點",t:"text"},
+    {k:"btype",l:"建築類型",t:"sel",o:["","住宅","集合住宅","社會住宅","辦公","商業","文化展演","圖書館","教育","宗教","醫療照護","交通","工業","旅宿","複合","其他"]},
+    {k:"siteArea",l:"基地面積（m²）",t:"num"},{k:"bldgArea",l:"建築面積（m²）",t:"num"},{k:"floorArea",l:"樓地板面積（m²）",t:"num"},
+    {k:"fAbove",l:"地上樓層數",t:"num"},{k:"fBelow",l:"地下樓層數",t:"num"},
+    {k:"source",l:"資料來源（網址或書目）",t:"text",full:1}]},
+{k:"site",no:"2",t:"基地與涵構",p:"請依案例資料說明其基地與都市涵構：區位性質、臨路情形、鄰棟關係、主要朝向、氣候條件，以及建築如何回應這些條件。只寫資料明確支持的部分，推測的部分請標明。",
+ f:[{k:"context",l:"區位性質",t:"sel",o:["","都市核心","都市一般","市郊","鄉村聚落","自然環境","歷史街區","校園內","園區內"]},
+    {k:"road",l:"臨路情形",t:"text"},{k:"neighbor",l:"鄰棟關係",t:"text"},{k:"orient",l:"主要朝向",t:"text"},{k:"climate",l:"氣候條件",t:"text"},
+    {k:"resp",l:"基地回應策略",t:"ta",full:1},{k:"simg",l:"外觀照片（選填，會壓縮後存於本機）",t:"img",full:1}]},
+{k:"massing",no:"3",t:"量體操作",p:"請以動詞描述這個案例的量體操作（例如切、挖、抬、退、轉、疊、錯、挑、圍），說明每個操作的位置與目的，並指出哪些操作是為了回應基地條件、哪些是為了機能或造型。",
+ f:[{k:"verbs",l:"量體操作動詞（可複選）",t:"chips",o:["切","削","挖","抬","退","轉","疊","扭","錯","挑","圍","分","連","凹","穿"],full:1},
+    {k:"mdesc",l:"量體操作說明",t:"ta",full:1},
+    {k:"mimg",l:"量體示意圖（選填，會壓縮後存於本機）",t:"img",full:1}]},
+{k:"plan",no:"4",t:"平面與動線",p:"請依平面圖說明：主要入口的位置與數量、垂直動線（樓梯與電梯）的配置邏輯、公共與私密空間如何分區、平面屬於哪一種型態。請說明你是從哪一張圖判讀出來的。",
+ f:[{k:"ptype",l:"平面型態",t:"sel",o:["","線型","中廊型","單邊走廊","中庭環繞","核心筒型","自由平面","院落型","分棟配置","其他"]},
+    {k:"entry",l:"主要入口配置",t:"text"},{k:"vert",l:"垂直動線配置",t:"text"},
+    {k:"zoning",l:"公共與私密分區",t:"ta",full:1},{k:"flow",l:"動線說明",t:"ta",full:1},
+    {k:"pimg",l:"平面示意圖（選填）",t:"img",full:1}]},
+{k:"seq",no:"5",t:"空間序列",p:"請描述從基地外緣進入建築核心空間的完整序列，列出每一個序列節點，並說明各節點之間在尺度、光線、材料或視線上有什麼轉換。",
+ f:[{k:"nodes",l:"序列節點（由外到內，可增刪）",t:"seq",full:1},
+    {k:"sdesc",l:"序列轉換說明（尺度、光線、材料、視線）",t:"ta",full:1}]},
+{k:"struct",no:"6",t:"結構與構造",p:"請說明這個案例的結構系統、主要跨距、外牆與屋頂的構造做法，以及任何特殊的構造節點。若原始資料沒有提供結構資訊，請明確說明無資料，不要以常見做法代替。",
+ f:[{k:"sys",l:"結構系統",t:"sel",o:["","鋼筋混凝土","鋼構","鋼骨鋼筋混凝土","木構造","磚石構造","薄殼或張力結構","混合構造","不詳"]},
+    {k:"span",l:"主要跨距（m）",t:"text"},{k:"wall",l:"主要外牆材料",t:"text"},{k:"roof",l:"屋頂構造",t:"text"},
+    {k:"detail",l:"特殊構造節點",t:"ta",full:1}]},
+{k:"env",no:"7",t:"環境與永續",p:"請說明這個案例在採光、通風、遮陽、節能方面的具體手法，以及是否取得綠建築或其他永續認證。請區分哪些是資料明確記載的手法，哪些是你從外觀判斷的。",
+ f:[{k:"light",l:"採光策略",t:"text"},{k:"vent",l:"通風策略",t:"text"},{k:"shade",l:"遮陽策略",t:"text"},
+    {k:"cert",l:"永續認證",t:"text"},{k:"green",l:"節能與永續手法",t:"ta",full:1}]},
+{k:"lesson",no:"8",t:"借鏡評估",p:"請就這個案例，分別列出三項可以借鏡到台灣設計操作的要點（說明理由與轉化方式），以及三項不可直接借鏡的要點（說明是因為法規、氣候、預算、基地條件還是構造技術的差異）。",
+ f:[{k:"good",l:"可借鏡點",t:"good",full:1},{k:"bad",l:"不可借鏡點",t:"bad",full:1}]}
+];
+const BADR=["法規不同","氣候不同","預算不同","基地條件不同","構造技術不同","使用習慣不同","規模不同","其他"];
+const EVL={A:"A 原文記載",B:"B 圖面判讀",C:"C 個人推測"};
+const EVC={A:"#2f7d5e",B:"#b8860b",C:"#9c4a2f"};
+const KEY="cute-case-analysis-v1";
+
+/* ---------------- 資料 ---------------- */
+let DB={cases:[],cur:null};
+function uid(){return "c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function blank(n){const c={id:uid(),title:n,ev:{},d:{}};SCHEMA.forEach(s=>{c.d[s.k]={};c.ev[s.k]="";});c.cr={};c.d.basic.name=n;c.d.seq.nodes=[];c.d.massing.verbs=[];c.d.lesson.good=[];c.d.lesson.bad=[];return c}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){msg("dataMsg","儲存空間已滿，請先刪除圖片或匯出備份後刪除舊案例。")}}
+function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&o.cases)DB=o}}catch(e){}
+  if(!DB.cases.length){DB.cases=[blank("未命名案例")];DB.cur=DB.cases[0].id}
+  if(!DB.cur||!DB.cases.find(c=>c.id===DB.cur))DB.cur=DB.cases[0].id}
+const cur=()=>DB.cases.find(c=>c.id===DB.cur);
+function msg(id,t){const e=document.getElementById(id);if(!e)return;e.textContent=t;setTimeout(()=>{if(e.textContent===t)e.textContent=""},4000)}
+const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+/* ---------------- 表單 ---------------- */
+function fieldHtml(s,f,v){
+  const id=`${s.k}__${f.k}`,cls=f.full?"f full":"f";
+  if(f.t==="ta")return `<div class="${cls}"><label>${f.l}</label><textarea data-f="${id}">${esc(v)}</textarea></div>`;
+  if(f.t==="sel")return `<div class="${cls}"><label>${f.l}</label><select data-f="${id}">${f.o.map(o=>`<option value="${esc(o)}"${o===v?" selected":""}>${o||"（請選擇）"}</option>`).join("")}</select></div>`;
+  if(f.t==="num")return `<div class="${cls}"><label>${f.l}</label><input type="number" step="any" min="0" data-f="${id}" value="${esc(v)}"></div>`;
+  if(f.t==="chips"){const a=Array.isArray(v)?v:[];return `<div class="${cls}"><label>${f.l}</label><div class="chips" data-chips="${id}">${f.o.map(o=>`<button type="button" class="chip${a.includes(o)?" on":""}" data-v="${o}">${o}</button>`).join("")}</div></div>`}
+  if(f.t==="seq"){const a=Array.isArray(v)?v:[];return `<div class="${cls}"><label>${f.l}</label><div class="seq" data-seq="${id}">${a.map((x,i)=>`<span class="node"><input value="${esc(x)}" data-i="${i}"><button type="button" class="del" data-i="${i}">×</button></span>`).join("")}<button type="button" class="btn sm" data-add="1">＋ 加節點</button></div></div>`}
+  if(f.t==="img"){const cr=((cur().cr||{})[f.k]||{}).cr||"";
+    return `<div class="${cls}"><label>${f.l}</label><div>
+      <div class="imgrow"><input type="file" accept="image/*" data-img="${id}">
+      <input type="text" data-iurl="${id}" placeholder="或貼上圖片網址後按「帶入」" value="">
+      <button type="button" class="btn sm" data-ifetch="${id}">帶入</button></div>
+      ${v?`<div style="margin-top:8px"><img src="${v}" style="max-width:260px;border:1px solid var(--bd);border-radius:6px"><button type="button" class="btn sm" data-rmimg="${id}" style="margin-left:8px">移除</button>
+      <div class="srcrow"><label>圖片來源</label><input type="text" data-isrc="${f.k}" value="${esc(cr)}" placeholder="請填網址或出處，輸出圖面會一併印出"></div></div>`:""}
+      </div></div>`}
+  if(f.t==="good"||f.t==="bad"){const a=Array.isArray(v)?v:[];const bad=f.t==="bad";
+    return `<div class="${cls}"><label>${f.l}</label><div class="rows" data-rows="${id}" data-kind="${f.t}">${a.map((r,i)=>bad
+      ?`<div class="row two"><input placeholder="項目" value="${esc(r.item)}" data-i="${i}" data-k="item"><select data-i="${i}" data-k="reason">${BADR.map(o=>`<option${o===r.reason?" selected":""}>${o}</option>`).join("")}</select><button type="button" class="del" data-i="${i}">×</button></div>`
+      :`<div class="row"><input placeholder="項目" value="${esc(r.item)}" data-i="${i}" data-k="item"><input placeholder="理由" value="${esc(r.reason)}" data-i="${i}" data-k="reason"><input placeholder="如何轉化到我的設計" value="${esc(r.transfer||"")}" data-i="${i}" data-k="transfer"><button type="button" class="del" data-i="${i}">×</button></div>`).join("")}
+      <button type="button" class="btn sm" data-add="1">＋ 新增一項</button></div></div>`}
+  return `<div class="${cls}"><label>${f.l}</label><input data-f="${id}" value="${esc(v)}"></div>`;
+}
+function calcHtml(d){
+  const sa=+d.siteArea||0,fa=+d.floorArea||0,ba=+d.bldgArea||0,n=(+d.fAbove||0)+(+d.fBelow||0);
+  if(!sa&&!fa)return "";
+  const far=sa?(fa/sa*100).toFixed(1)+"%":"—",cov=sa&&ba?(ba/sa*100).toFixed(1)+"%":"—",avg=n&&fa?Math.round(fa/n)+" m²":"—";
+  return `<div class="calc">自動試算　容積率 <b>${far}</b>　建蔽率 <b>${cov}</b>　平均層面積 <b>${avg}</b>　<span style="font-size:12px;color:var(--mu)">（依填入數值計算，供比較用，非法定數值）</span></div>`;
+}
+function render(){
+  const c=cur();if(!c)return;
+  document.getElementById("form").innerHTML=SCHEMA.map(s=>{
+    const d=c.d[s.k]||{};
+    return `<section class="sec" data-s="${s.k}"><h2><span class="no">${s.no}</span>${s.t}<span class="arw">▾</span></h2>
+    <div class="body"><div class="grid">${s.f.map(f=>fieldHtml(s,f,d[f.k])).join("")}${s.k==="basic"?calcHtml(d):""}</div>
+    <div class="ev"><span class="lb">證據等級</span>${Object.keys(EVL).map(v=>`<button type="button" class="evb${c.ev[s.k]===v?" on":""}" data-ev="${s.k}" data-v="${v}">${EVL[v]}</button>`).join("")}
+    <button type="button" class="btn sm" data-prompt="${s.k}" style="margin-left:auto">複製 AI 提示詞</button></div></div></section>`;
+  }).join("");
+  sel();meter();if(typeof extLinks==='function')extLinks();
+}
+function sel(){
+  const o=DB.cases.map(c=>`<option value="${c.id}"${c.id===DB.cur?" selected":""}>${esc(c.title)}</option>`).join("");
+  document.getElementById("caseSel").innerHTML=o;document.getElementById("a3Sel").innerHTML=o;
+  document.getElementById("pick").innerHTML=DB.cases.map(c=>`<label><input type="checkbox" value="${c.id}">${esc(c.title)}</label>`).join("");
+}
+function meter(){
+  const c=cur();if(!c)return;const n={A:0,B:0,C:0,"":0};SCHEMA.forEach(s=>n[c.ev[s.k]||""]++);
+  document.getElementById("meter").innerHTML=`證據等級　<b style="color:${EVC.A}">A ${n.A}</b>　<b style="color:${EVC.B}">B ${n.B}</b>　<b style="color:${EVC.C}">C ${n.C}</b>　未標 ${n[""]}`
+    +(n.C>=4?`　<span style="color:${EVC.C}">推測偏多，建議補查資料</span>`:"");
+}
+
+/* ---------------- 互動 ---------------- */
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t===b));
+  ["p1","p2","p3","p4","p5"].forEach(p=>document.getElementById(p).hidden=(p!==b.dataset.p));});
+
+const form=document.getElementById("form");
+form.addEventListener("input",e=>{
+  const c=cur();const t=e.target;
+  if(t.dataset.f){const[s,k]=t.dataset.f.split("__");c.d[s][k]=t.value;save();
+    if(s==="basic"){const g=t.closest(".grid");const old=g.querySelector(".calc");const h=calcHtml(c.d.basic);
+      if(old)old.outerHTML=h||"";else if(h)g.insertAdjacentHTML("beforeend",h);}
+    if(s==="basic"&&k==="name"&&t.value){c.title=t.value;sel();extLinks();}return;}
+  const seq=t.closest("[data-seq]");if(seq){const[s,k]=seq.dataset.seq.split("__");c.d[s][k][+t.dataset.i]=t.value;save();return;}
+  const rows=t.closest("[data-rows]");if(rows){const[s,k]=rows.dataset.rows.split("__");c.d[s][k][+t.dataset.i][t.dataset.k]=t.value;save();return;}
+});
+form.addEventListener("change",e=>{
+  const c=cur(),t=e.target;
+  if(t.dataset.f){const[s,k]=t.dataset.f.split("__");c.d[s][k]=t.value;save();return;}
+  const rows=t.closest("[data-rows]");if(rows){const[s,k]=rows.dataset.rows.split("__");c.d[s][k][+t.dataset.i][t.dataset.k]=t.value;save();return;}
+  if(t.dataset.img){const[s,k]=t.dataset.img.split("__");const f=t.files&&t.files[0];if(!f)return;shrink(f,u=>{c.d[s][k]=u;save();render();});}
+});
+form.addEventListener("click",e=>{
+  const c=cur(),t=e.target;
+  const ch=t.closest(".chip");if(ch){const box=ch.closest("[data-chips]");const[s,k]=box.dataset.chips.split("__");
+    const a=c.d[s][k]||(c.d[s][k]=[]);const v=ch.dataset.v;const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);ch.classList.toggle("on");save();return;}
+  const ev=t.closest("[data-ev]");if(ev){c.ev[ev.dataset.ev]=c.ev[ev.dataset.ev]===ev.dataset.v?"":ev.dataset.v;save();render();return;}
+  const seq=t.closest("[data-seq]");if(seq){const[s,k]=seq.dataset.seq.split("__");const a=c.d[s][k]||(c.d[s][k]=[]);
+    if(t.dataset.add!=null){a.push("");save();render();return;} if(t.classList.contains("del")){a.splice(+t.dataset.i,1);save();render();return;}}
+  const rows=t.closest("[data-rows]");if(rows){const[s,k]=rows.dataset.rows.split("__");const a=c.d[s][k]||(c.d[s][k]=[]);
+    if(t.dataset.add!=null){a.push(rows.dataset.kind==="bad"?{item:"",reason:BADR[0]}:{item:"",reason:"",transfer:""});save();render();return;}
+    if(t.classList.contains("del")){a.splice(+t.dataset.i,1);save();render();return;}}
+  if(t.dataset.rmimg){const[s,k]=t.dataset.rmimg.split("__");c.d[s][k]="";if(c.cr)delete c.cr[k];save();render();return;}
+  const pb=t.closest("[data-prompt]");if(pb){const s=SCHEMA.find(x=>x.k===pb.dataset.prompt);
+    const txt=`我正在分析建築案例「${c.d.basic.name||c.title}」${c.d.basic.architect?`（建築師：${c.d.basic.architect}）`:""}。\n\n${s.p}\n\n請在每一項後面標註證據等級：A 原文記載、B 圖面判讀、C 推測。沒有依據的請直接寫「無資料」，不要編造。`;
+    navigator.clipboard.writeText(txt).then(()=>{pb.textContent="已複製";setTimeout(()=>pb.textContent="複製 AI 提示詞",2000)}).catch(()=>{pb.textContent="請手動複製";});return;}
+  const h=t.closest(".sec>h2");if(h){const s=h.parentNode;s.classList.toggle("shut");h.querySelector(".arw").textContent=s.classList.contains("shut")?"▸":"▾";}
+});
+function shrink(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
+  const m=1000,sc=Math.min(1,m/Math.max(im.width,im.height));const cv=document.createElement("canvas");
+  cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
+  cb(cv.toDataURL("image/jpeg",.8));};im.src=r.result;};r.readAsDataURL(file);}
+
+document.getElementById("caseSel").onchange=e=>{DB.cur=e.target.value;save();render();};
+document.getElementById("a3Sel").onchange=()=>{};
+document.getElementById("addCase").onclick=async()=>{
+  const n=await dialog({title:"新增案例",input:"",placeholder:"輸入案例名稱",ok:"建立"});
+  if(n===null)return;const c=blank((n||"").trim()||"未命名案例");DB.cases.push(c);DB.cur=c.id;save();render();};
+document.getElementById("renCase").onclick=async()=>{const c=cur();
+  const n=await dialog({title:"重新命名",input:c.title,ok:"更名"});
+  if(n===null)return;c.title=(n||"").trim()||c.title;c.d.basic.name=c.title;save();render();};
+document.getElementById("delCase").onclick=async()=>{
+  if(DB.cases.length<2){await tell("無法刪除","至少需保留一個案例。");return;}
+  const c=cur();
+  const y=await dialog({title:"刪除案例",message:`確定刪除「${c.title}」？此動作無法復原，建議先匯出備份。`,ok:"刪除",danger:1});
+  if(!y)return;DB.cases=DB.cases.filter(x=>x.id!==c.id);DB.cur=DB.cases[0].id;save();render();};
+
+/* ---------------- 比較表 ---------------- */
+const CMPROWS=[["基本資料",[["建築師",c=>c.d.basic.architect],["完成年份",c=>c.d.basic.year],["地點",c=>c.d.basic.location],["建築類型",c=>c.d.basic.btype],
+  ["基地面積",c=>c.d.basic.siteArea?c.d.basic.siteArea+" m²":""],["樓地板面積",c=>c.d.basic.floorArea?c.d.basic.floorArea+" m²":""],
+  ["容積率",c=>{const s=+c.d.basic.siteArea,f=+c.d.basic.floorArea;return s&&f?(f/s*100).toFixed(1)+"%":""}],
+  ["樓層",c=>{const a=c.d.basic.fAbove,b=c.d.basic.fBelow;return a||b?`地上 ${a||0} / 地下 ${b||0}`:""}]]],
+["基地與涵構",[["區位性質",c=>c.d.site.context],["臨路情形",c=>c.d.site.road],["基地回應策略",c=>c.d.site.resp]]],
+["量體操作",[["操作動詞",c=>(c.d.massing.verbs||[]).join("、")],["量體說明",c=>c.d.massing.mdesc]]],
+["平面與動線",[["平面型態",c=>c.d.plan.ptype],["主要入口",c=>c.d.plan.entry],["垂直動線",c=>c.d.plan.vert]]],
+["空間序列",[["序列節點",c=>(c.d.seq.nodes||[]).filter(Boolean).join(" → ")],["序列轉換",c=>c.d.seq.sdesc]]],
+["結構與構造",[["結構系統",c=>c.d.struct.sys],["主要跨距",c=>c.d.struct.span],["外牆材料",c=>c.d.struct.wall],["屋頂構造",c=>c.d.struct.roof]]],
+["環境與永續",[["採光",c=>c.d.env.light],["通風",c=>c.d.env.vent],["遮陽",c=>c.d.env.shade],["認證",c=>c.d.env.cert]]],
+["借鏡評估",[["可借鏡點",c=>(c.d.lesson.good||[]).filter(r=>r.item).map(r=>r.item).join("；")],
+  ["不可借鏡點",c=>(c.d.lesson.bad||[]).filter(r=>r.item).map(r=>`${r.item}（${r.reason}）`).join("；")],
+  ["證據等級",c=>{const n={A:0,B:0,C:0};SCHEMA.forEach(s=>{if(c.ev[s.k])n[c.ev[s.k]]++});return `A${n.A} B${n.B} C${n.C}`}]]]];
+let CMPSEL=[];
+function picked(){return [...document.querySelectorAll("#pick input:checked")].map(i=>DB.cases.find(c=>c.id===i.value)).filter(Boolean)}
+document.getElementById("mkCmp").onclick=()=>{
+  const cs=picked();if(cs.length<2||cs.length>5){msg("cmpMsg","請勾選二至五個案例。");return;}
+  CMPSEL=cs;
+  let h=`<thead><tr><th class="rh">分析面向</th>${cs.map(c=>`<th>${esc(c.title)}</th>`).join("")}</tr></thead><tbody>`;
+  CMPROWS.forEach(([g,rows])=>{h+=`<tr class="grp"><th colspan="${cs.length+1}">${g}</th></tr>`;
+    rows.forEach(([l,fn])=>{h+=`<tr><th class="rh">${l}</th>${cs.map(c=>`<td>${esc(fn(c)||"")}</td>`).join("")}</tr>`});});
+  document.getElementById("cmpTbl").innerHTML=h+"</tbody>";msg("cmpMsg","比較表已產生。");};
+document.getElementById("csvCmp").onclick=()=>{
+  if(!CMPSEL.length){msg("cmpMsg","請先產生比較表。");return;}
+  const q=s=>`"${String(s==null?"":s).replace(/"/g,'""')}"`;
+  let L=[[q("分析面向"),q("欄位"),...CMPSEL.map(c=>q(c.title))].join(",")];
+  CMPROWS.forEach(([g,rows])=>rows.forEach(([l,fn])=>L.push([q(g),q(l),...CMPSEL.map(c=>q(fn(c)||""))].join(","))));
+  dl(new Blob(["\ufeff"+L.join("\r\n")],{type:"text/csv;charset=utf-8"}),"案例比較表.csv").then(ok=>msg("cmpMsg",ok?"CSV 已下載。":"下載未完成，請改以一般瀏覽器開啟本頁。"));};
+
+/* ---------------- SVG 繪製 ---------------- */
+const MC=document.createElement("canvas").getContext("2d");
+function wrap(txt,size,w,bold){MC.font=`${bold?"bold ":""}${size}px "Microsoft JhengHei","PingFang TC",sans-serif`;
+  const out=[];String(txt==null?"":txt).split("\n").forEach(para=>{let line="";
+    const AW=/[0-9A-Za-z@#$%&*+\-\/=_.']/;
+    const toks=[];let run="";
+    for(const ch of para){if(AW.test(ch)){run+=ch}else{if(run){toks.push(run);run=""}toks.push(ch)}}
+    if(run)toks.push(run);
+    for(const tk of toks){
+      if(MC.measureText(tk).width>w){
+        if(line.trim()){out.push(line);line=""}
+        for(const ch of tk){if(MC.measureText(line+ch).width>w&&line){out.push(line);line=ch}else line+=ch}
+        continue}
+      if(MC.measureText(line+tk).width>w&&line.trim()){out.push(line);line=(tk===" "?"":tk)}
+      else line+=tk}
+    out.push(line);});
+  const CL="\u3002\uff0c\u3001\uff1b\uff1a\uff09\u300d\u300f\uff1f\uff01\u2019\u201d.,;:)";
+  for(let i=1;i<out.length;i++){while(out[i]&&CL.includes(out[i][0])){out[i-1]+=out[i][0];out[i]=out[i].slice(1)}}
+  return out.filter((l,i,a)=>l!==""||a.length===1||i<a.length-1)}
+const X=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function T(x,y,txt,o={}){return `<text x="${x}" y="${y}" font-family="Microsoft JhengHei, PingFang TC, sans-serif" font-size="${o.s||13}" fill="${o.c||"#23282b"}"${o.b?' font-weight="bold"':""}${o.a?` text-anchor="${o.a}"`:""}>${X(txt)}</text>`}
+function block(x,y,w,label,val,o={}){ // returns {svg,h}
+  if(!val)return {svg:"",h:0};
+  const bs=o.s||13,tg=o.t?1:0,ls=o.ls||(tg?11:12),lo=tg?Math.round(ls*0.85):Math.round(ls),to=tg?Math.round(ls*2.1):Math.round(ls*2.6),lh=bs*(tg?1.42:1.55);
+  let s=T(x,y+lo,label,{s:ls,c:"#6b7470",b:1}),yy=y+to;
+  wrap(val,bs,w,false).forEach(l=>{s+=T(x,yy,l,{s:bs});yy+=lh});
+  return {svg:s,h:yy-y+(tg?2:6)}}
+
+function a3svg(c){
+  /* A2 直式 420x594mm，1 單位 = 1/3.7795 mm。字級以 1 公尺可讀為準（本文 ≥5mm）。 */
+  const W=1587,H=2245,M=72,d=c.d,b=d.basic;
+  const MM=u=>(u/3.7795).toFixed(1);
+  const sa=+b.siteArea||0,fa=+b.floorArea||0,ba=+b.bldgArea||0;
+  const far=sa&&fa?(fa/sa*100).toFixed(1)+"%":"—",cov=sa&&ba?(ba/sa*100).toFixed(1)+"%":"—";
+  const n={A:0,B:0,C:0};SCHEMA.forEach(x=>{if(c.ev[x.k])n[c.ev[x.k]]++});
+  const PICL=[["simg","外觀照片",d.site.simg],["mimg","量體示意圖",d.massing.mimg],["pimg","平面示意圖",d.plan.pimg]];
+  let s=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#ffffff"/>`;
+  /* 標頭 */
+  s+=`<rect x="0" y="0" width="${W}" height="200" fill="#1f4d3d"/>`;
+  s+=T(M,100,b.name||c.title,{s:60,b:1,c:"#ffffff"});
+  s+=T(M,152,[b.architect,b.year,b.location].filter(Boolean).join("　｜　"),{s:27,c:"#cfe3da"});
+  s+=T(W-M,86,"案例分析",{s:24,c:"#cfe3da",a:"end"});
+  s+=T(W-M,126,b.btype||"",{s:26,c:"#e07b39",a:"end"});
+  if(c.ev.basic){s+=`<rect x="${W-M-132}" y="146" width="132" height="28" rx="14" fill="${EVC[c.ev.basic]}"/>`
+    +T(W-M-66,166,EVL[c.ev.basic],{s:17,c:"#ffffff",a:"middle"})
+    +T(W-M-144,166,"\u2460\u3000\u57fa\u672c\u8cc7\u6599",{s:18,c:"#cfe3da",a:"end"});}
+  /* 數據列 */
+  const st=[["基地面積",sa?sa+" m²":"—"],["樓地板面積",fa?fa+" m²":"—"],["容積率",far],["樓層",(b.fAbove||b.fBelow)?`${b.fAbove||0}F / B${b.fBelow||0}`:"—"]];
+  const bw=(W-M*2-42)/4;
+  st.forEach((v,i)=>{const x=M+i*(bw+14);s+=`<rect x="${x}" y="232" width="${bw}" height="112" fill="#f5f3ee" stroke="#ddd8cf" stroke-width="2"/>`;
+    s+=T(x+bw/2,296,v[1],{s:42,b:1,c:"#1f4d3d",a:"middle"});s+=T(x+bw/2,330,v[0],{s:20,c:"#6b7470",a:"middle"})});
+  /* 三欄 */
+  const GAP=30,cw=(W-M*2-GAP*2)/3,CX=[M,M+cw+GAP,M+2*(cw+GAP)],TOP=392;
+  function headSvg(x,y,no,t,ev){let o=`<rect x="${x}" y="${y}" width="${cw}" height="42" fill="#eef2ef"/>`;
+    o+=`<circle cx="${x+25}" cy="${y+21}" r="14" fill="#1f4d3d"/>`+T(x+25,y+28,no,{s:17,b:1,c:"#ffffff",a:"middle"});
+    o+=T(x+50,y+28,t,{s:26,b:1,c:"#1f4d3d"});
+    if(ev)o+=`<rect x="${x+cw-126}" y="${y+8}" width="118" height="26" rx="13" fill="${EVC[ev]}"/>`+T(x+cw-67,y+27,EVL[ev],{s:16,c:"#ffffff",a:"middle"});
+    return o}
+  function buildCols(bs,tg){
+    const HG=tg?50:56,FG=tg?6:10,BG=tg?14:22;
+    let out="",y=[TOP,TOP,TOP];
+    const put=(col,sk,items)=>{
+      const sc=SCHEMA.find(z=>z.k===sk),bodyF=items.filter(i=>i[1]);
+      if(!bodyF.length&&!c.ev[sk])return;
+      let yy=y[col],x=CX[col],o=headSvg(x,yy,sc.no,sc.t,c.ev[sk]);yy+=HG;
+      bodyF.forEach(([l,v])=>{const r=block(x,yy,cw-10,l,v,{s:bs,t:tg,ls:tg?18:19});o+=r.svg;yy+=r.h+FG});
+      yy+=BG;y[col]=yy;out+=o};
+    put(0,"site",[["區位性質",d.site.context],["臨路情形",d.site.road],["鄰棟關係",d.site.neighbor],["主要朝向與氣候",[d.site.orient,d.site.climate].filter(Boolean).join("／")],["基地回應策略",d.site.resp]]);
+    put(0,"massing",[["操作動詞",(d.massing.verbs||[]).join("、")],["量體操作說明",d.massing.mdesc]]);
+    put(1,"plan",[["平面型態",d.plan.ptype],["主要入口",d.plan.entry],["垂直動線",d.plan.vert],["公共與私密分區",d.plan.zoning],["動線說明",d.plan.flow]]);
+    put(1,"seq",[["序列節點",(d.seq.nodes||[]).filter(Boolean).join("　→　")],["序列轉換",d.seq.sdesc]]);
+    put(2,"struct",[["結構系統",d.struct.sys],["主要跨距",d.struct.span],["外牆材料",d.struct.wall],["屋頂構造",d.struct.roof],["特殊構造節點",d.struct.detail]]);
+    put(2,"env",[["採光",d.env.light],["通風",d.env.vent],["遮陽",d.env.shade],["永續認證",d.env.cert],["節能與永續手法",d.env.green]]);
+    return {out,ly:Math.max(y[0],y[1],y[2])}}
+  const good=(d.lesson.good||[]).filter(r=>r.item),bad=(d.lesson.bad||[]).filter(r=>r.item);
+  const lw=(W-M*2-GAP)/2;
+  const lessonH=(g,bd)=>{let gy=70,by=70;
+    g.forEach(r=>{gy+=32;const sub=[r.reason,r.transfer].filter(Boolean).join("／");wrap(sub,20,lw-26).forEach(()=>{gy+=28});gy+=10});
+    bd.forEach(()=>{by+=68});
+    return Math.max(gy,by)+14};
+  const FOOT=H-120, IH=200, BAND=IH+86;
+  let COL=null,BS=24,TG=0;
+  for(const [bs,tg] of [[24,0],[23,0],[23,1],[22,1],[21,1],[20,1],[19,1]]){
+    COL=buildCols(bs,tg);BS=bs;TG=tg;
+    if(COL.ly+lessonH(good.slice(0,5),bad.slice(0,5))+BAND<=FOOT)break;}
+  s+=COL.out;
+  let nItem=5,lh=0,y=0;
+  for(let g=0;g<12;g++){
+    lh=lessonH(good.slice(0,nItem),bad.slice(0,nItem));
+    y=Math.max(COL.ly,900);
+    if(y+lh+BAND<=FOOT)break;
+    if(nItem>3){nItem--;continue}
+    y=Math.max(TOP,FOOT-lh-BAND);break;}
+  /* 借鏡評估 */
+  const RX2=M+lw+GAP;
+  s+=`<rect x="${M}" y="${y}" width="${lw}" height="44" fill="#e7f0ea"/>`+T(M+18,y+30,"可借鏡點",{s:26,b:1,c:"#2f7d5e"});
+  s+=`<rect x="${RX2}" y="${y}" width="${lw}" height="44" fill="#f7ece5"/>`+T(RX2+18,y+30,"不可借鏡點",{s:26,b:1,c:"#9c4a2f"});
+  let gy=y+76,by=y+76;
+  good.slice(0,nItem).forEach((r,i)=>{s+=T(M,gy,`${i+1}. ${r.item}`,{s:23,b:1});gy+=32;
+    const sub=[r.reason,r.transfer].filter(Boolean).join("／");wrap(sub,20,lw-26).forEach(l=>{s+=T(M+22,gy,l,{s:20,c:"#6b7470"});gy+=28});gy+=10});
+  bad.slice(0,nItem).forEach((r,i)=>{s+=T(RX2,by,`${i+1}. ${r.item}`,{s:23,b:1});by+=32;
+    s+=T(RX2+22,by,`原因：${r.reason||""}`,{s:20,c:"#9c4a2f"});by+=36});
+  /* 圖片條帶：有圖印圖，無圖留出貼圖位置與來源欄 */
+  const BY=y+lh+20,gp=20,bw2=(W-M*2-gp*2)/3;
+  s+=T(M,BY-12,"圖片",{s:20,b:1,c:"#6b7470"});
+  PICL.forEach((z,i)=>{const x=M+i*(bw2+gp),cr=((c.cr||{})[z[0]]||{}).cr||"";
+    if(z[2]){
+      s+=`<rect x="${x}" y="${BY}" width="${bw2}" height="${IH}" fill="#eef2ef"/>`;
+      s+=`<image x="${x}" y="${BY}" width="${bw2}" height="${IH}" preserveAspectRatio="xMidYMid slice" xlink:href="${z[2]}" href="${z[2]}"/>`;
+      s+=`<rect x="${x}" y="${BY}" width="${bw2}" height="${IH}" fill="none" stroke="#ddd8cf" stroke-width="2"/>`;
+    }else{
+      s+=`<rect x="${x}" y="${BY}" width="${bw2}" height="${IH}" fill="#fbfaf7" stroke="#c9c2b6" stroke-width="2" stroke-dasharray="10 8"/>`;
+      s+=T(x+bw2/2,BY+IH/2-6,"待貼入",{s:24,c:"#9b9384",a:"middle"});
+      s+=T(x+bw2/2,BY+IH/2+26,z[1],{s:20,c:"#9b9384",a:"middle"});
+    }
+    s+=T(x,BY+IH+28,z[1],{s:20,b:1,c:"#1f4d3d"});
+    let ct;
+    if(cr){let u=String(cr).trim().replace(/^https?:\/\//i,"");
+      if(u.length>58){const seg=u.split("/");
+        u=seg.length>2?seg[0]+"/…/"+seg[seg.length-1]:u;
+        if(u.length>58)u=u.slice(0,57)+"…"}
+      ct="來源："+u}
+    else ct="圖片來源：＿＿＿＿＿＿＿＿＿＿＿＿＿＿";
+    const cl=wrap(ct,16,bw2*0.9);
+    if(cl.length>2){cl.length=2;cl[1]=cl[1].slice(0,Math.max(1,cl[1].length-1))+"…"}
+    cl.forEach((l,k)=>{s+=T(x,BY+IH+52+k*20,l,{s:16,c:"#6b7470"})});});
+  /* 頁尾 */
+  const fy=H-72;s+=`<line x1="${M}" y1="${fy-30}" x2="${W-M}" y2="${fy-30}" stroke="#ddd8cf" stroke-width="2"/>`;
+  s+=T(M,fy,"中國科技大學　規劃與設計學院　建築系",{s:20,c:"#6b7470"});
+  s+=T(M,fy+28,"資料來源："+(b.source||"未填"),{s:17,c:"#6b7470"});
+  s+=T(W-M,fy,`證據等級　A 原文記載 ${n.A}　B 圖面判讀 ${n.B}　C 個人推測 ${n.C}`,{s:19,c:"#6b7470",a:"end"});
+  s+=T(W-M,fy+28,`A2 420×594mm　本文字級 ${MM(BS)} mm`,{s:17,c:"#6b7470",a:"end"});
+  return s+"</svg>"}
+
+function cmpsvg(cs){
+  const W=1587,H=1123,M=46;
+  let rows=[];CMPROWS.forEach(([g,rs])=>{rows.push({g:1,l:g});rs.forEach(([l,fn])=>rows.push({l,v:cs.map(c=>fn(c)||"")}))});
+  const lw=190,cw=(W-M*2-lw)/cs.length,startY=144,maxY=H-56,avail=maxY-startY;
+  let fs=11,lh=16,minH=24,gh=24,lines=null;
+  for(const cfg of [[11,16,24,24],[11,15,22,22],[10,14,21,21],[10,13,19,20],[9,12,18,18]]){
+    [fs,lh,minH,gh]=cfg;
+    lines=rows.map(r=>r.g?null:r.v.map(v=>wrap(v,fs,cw-18)));
+    const tot=rows.reduce((a,r,i)=>a+(r.g?gh:Math.max(minH,Math.max(...lines[i].map(x=>x.length))*lh+8)),0);
+    if(tot<=avail)break;
+  }
+  let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#ffffff"/>`;
+  s+=`<rect x="0" y="0" width="${W}" height="86" fill="#1f4d3d"/>`+T(M,52,"建築案例比較表",{s:28,b:1,c:"#ffffff"});
+  s+=T(W-M,52,"中國科技大學　規劃與設計學院　建築系",{s:13,c:"#cfe3da",a:"end"});
+  let y=112;s+=`<rect x="${M}" y="${y}" width="${W-M*2}" height="32" fill="#1f4d3d"/>`;
+  s+=T(M+10,y+21,"分析面向",{s:13,b:1,c:"#ffffff"});
+  cs.forEach((c,i)=>s+=T(M+lw+i*cw+10,y+21,c.title.slice(0,20),{s:13,b:1,c:"#ffffff"}));
+  y=startY;let cut=false;
+  for(let i=0;i<rows.length;i++){const r=rows[i];
+    if(r.g){if(y+gh>maxY){cut=true;break}
+      s+=`<rect x="${M}" y="${y}" width="${W-M*2}" height="${gh}" fill="#e6ded0"/>`+T(M+10,y+gh*0.7,r.l,{s:fs+1,b:1,c:"#1f4d3d"});y+=gh;continue}
+    const cells=lines[i],h=Math.max(minH,Math.max(...cells.map(a=>a.length))*lh+8);
+    if(y+h>maxY){cut=true;break}
+    s+=`<rect x="${M}" y="${y}" width="${W-M*2}" height="${h}" fill="#fffdfa" stroke="#ddd8cf"/>`;
+    s+=`<rect x="${M}" y="${y}" width="${lw}" height="${h}" fill="#eef2ef" stroke="#ddd8cf"/>`+T(M+10,y+lh+1,r.l,{s:fs+1,b:1,c:"#1f4d3d"});
+    cells.forEach((a,j)=>{let yy=y+lh+1;a.forEach(l=>{s+=T(M+lw+j*cw+9,yy,l,{s:fs});yy+=lh});
+      s+=`<line x1="${M+lw+j*cw}" y1="${y}" x2="${M+lw+j*cw}" y2="${y+h}" stroke="#ddd8cf"/>`});
+    y+=h}
+  s+=T(M,H-26,"A3 420\u00d7297mm　｜　空白表示該案尚未填寫"+(cut?"　｜　因版面限制，部分欄位未列出":""),{s:11,c:"#6b7470"});
+  return s+"</svg>"}
+
+/* ---------------- 輸出 ---------------- */
+let DLCAP=null;
+try{if(window.claude&&typeof claude.use==="function")claude.use("downloads").then(c=>{DLCAP=c||null}).catch(()=>{DLCAP=null})}catch(e){}
+function dl(blob,name){
+  if(DLCAP){return DLCAP.save({filename:name,data:blob}).then(()=>true).catch(()=>false)}
+  try{const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);return Promise.resolve(true)}
+  catch(e){return Promise.resolve(false)}}
+function svg2png(svg,outW,name,done){
+  const img=new Image();const b=new Blob([svg],{type:"image/svg+xml;charset=utf-8"});const u=URL.createObjectURL(b);
+  img.onload=()=>{const sc=outW/img.width,cv=document.createElement("canvas");cv.width=outW;cv.height=Math.round(img.height*sc);
+    const g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,cv.width,cv.height);g.drawImage(img,0,0,cv.width,cv.height);
+    cv.toBlob(bl=>{URL.revokeObjectURL(u);dl(bl,name).then(ok=>done&&done(ok))},"image/png");};
+  img.onerror=()=>{URL.revokeObjectURL(u);done&&done(false)};img.src=u;}
+let A3="";
+document.getElementById("mkA3").onclick=()=>{const c=DB.cases.find(x=>x.id===document.getElementById("a3Sel").value)||cur();
+  A3=a3svg(c);document.getElementById("a3Prev").innerHTML=A3;msg("a3Msg","已產生，可下載。");};
+document.getElementById("svgA3").onclick=()=>{if(!A3){msg("a3Msg","請先產生。");return}dl(new Blob([A3],{type:"image/svg+xml"}),"案例分析_A2.svg").then(ok=>msg("a3Msg",ok?"SVG 已下載。":"下載未完成，請改以一般瀏覽器開啟本頁。"))};
+document.getElementById("pngA3").onclick=()=>{if(!A3){msg("a3Msg","請先產生。");return}msg("a3Msg","產生中…");svg2png(A3,4960,"案例分析_A2_4960px.png",ok=>msg("a3Msg",ok?"PNG 已下載。":"下載未完成，請改以一般瀏覽器開啟本頁。"))};
+document.getElementById("pngCmp").onclick=()=>{if(!CMPSEL.length){msg("cmpMsg","請先產生比較表。");return}
+  msg("cmpMsg","產生中…");svg2png(cmpsvg(CMPSEL),3600,"案例比較表_A3_3600px.png",ok=>msg("cmpMsg",ok?"PNG 已下載。":"下載未完成，請改以一般瀏覽器開啟本頁。"))};
+
+/* ---------------- 頁內對話框 ---------------- */
+function dialog(o){return new Promise(res=>{
+  const m=document.getElementById("modal"),T=document.getElementById("mdT"),M=document.getElementById("mdMsg"),
+        I=document.getElementById("mdIn"),Y=document.getElementById("mdYes"),N=document.getElementById("mdNo");
+  T.textContent=o.title||"";M.textContent=o.message||"";M.hidden=!o.message;
+  const hasIn=o.input!=null;I.hidden=!hasIn;if(hasIn){I.value=o.input;I.placeholder=o.placeholder||""}
+  Y.textContent=o.ok||"確定";Y.className="btn "+(o.danger?"dang":"pri");
+  N.hidden=!!o.alone;N.textContent=o.cancel||"取消";
+  m.hidden=false;setTimeout(()=>{if(hasIn){I.focus();I.select()}else Y.focus()},30);
+  function done(v){m.hidden=true;Y.onclick=N.onclick=m.onclick=I.onkeydown=null;res(v)}
+  Y.onclick=()=>done(hasIn?I.value:true);N.onclick=()=>done(null);
+  m.onclick=e=>{if(e.target===m)done(null)};
+  I.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();done(I.value)}if(e.key==="Escape")done(null)};
+});}
+const tell=(t,msg)=>dialog({title:t,message:msg,ok:"知道了",alone:1});
+
+/* ---------------- 資料進出 ---------------- */
+document.getElementById("expJson").onclick=()=>{dl(new Blob([JSON.stringify(DB,null,1)],{type:"application/json"}),"案例分析備份.json").then(ok=>msg("dataMsg",ok?"已匯出。":"下載未完成，請改以一般瀏覽器開啟本頁。"))};
+document.getElementById("impBtn").onclick=()=>document.getElementById("impJson").click();
+document.getElementById("impJson").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const o=JSON.parse(r.result);if(!o.cases)throw 0;
+    dialog({title:"匯入備份",message:"匯入將覆蓋目前全部案例，確定？",ok:"匯入",danger:1}).then(y=>{
+      if(!y)return;DB=o;if(!DB.cur||!DB.cases.find(c=>c.id===DB.cur))DB.cur=DB.cases[0].id;save();render();msg("dataMsg","匯入完成。")})}
+    catch(x){msg("dataMsg","檔案格式不正確。")}};r.readAsText(f);e.target.value="";};
+function demoYokosuka(){
+  const c=blank("橫須賀美術館");
+  Object.assign(c.d.basic,{name:"橫須賀美術館",nameEn:"Yokosuka Museum of Art",nameJa:"横須賀美術館",
+    architect:"山本理顯（山本理顯設計工場）",year:"2007",location:"日本神奈川縣橫須賀市鴨居",btype:"文化展演",
+    siteArea:"22000",bldgArea:"4234",floorArea:"12095",fAbove:"2",fBelow:"2",
+    source:"橫須賀美術館官方網站「美術館概要」、日文維基百科建築概要。示範資料，使用前請自行查證。"});
+  Object.assign(c.d.site,{context:"都市邊緣，位於縣立公園範圍內",road:"面向縣道，背側以山坡步道連接觀音崎公園",
+    neighbor:"三面為縣立觀音崎公園的森林，北面正對東京灣",orient:"北面朝海，為主要景觀面",
+    climate:"臨海，鹽害顯著，潮風為外皮設計的首要條件",
+    resp:"將主要量體埋入地下、建築全高壓低至約 7.6m，使公園望向東京灣的視線不被新建築切斷；外層再以玻璃盒包覆，阻隔鹽害對本體的侵蝕。"});
+  c.d.massing.verbs=["埋","退","圍","穿"];
+  c.d.massing.mdesc="外層玻璃皮包覆內層白色鋼板皮，形成雙層表皮。中心為展示與典藏的內盒，外周部為餐廳與共同研究等可開放設施的外盒，平面如大盒子套住小盒子。量體半埋於地下，屋頂作為可登上的展望平台，以橋與背山步道相接。";
+  Object.assign(c.d.plan,{ptype:"盒中盒",entry:"面海草坪廣場為主入口，另於背山側不同高程設第二出入口",
+    vert:"貫通地下二層至地上二層的挑空與垂直動線",
+    zoning:"外周部配置餐廳與共同研究等可開放設施，中心部安放需嚴格控制環境的展示與典藏空間。",
+    flow:"可自海側廣場進入，亦可自山側步道或屋頂平台進入，不設單一主動線。"});
+  c.d.seq.nodes=["草坪廣場","玻璃簷廊","門廳挑空","鋼板內盒展示室","屋頂展望平台"];
+  c.d.seq.sdesc="由開闊的海景廣場穿過玻璃簷廊，進入被白色鋼板包覆的內盒；牆面與天花的圓形開口將自然光與海天景色切片引入，最後由屋頂平台重新回到開闊地景。";
+  Object.assign(c.d.struct,{sys:"鋼筋混凝土造，一部分鋼骨造",span:"建築全高約 7.6m，主要量體半埋於地下",
+    wall:"外層玻璃帷幕、內層白色鋼板的雙層表皮",roof:"可登上的屋頂平台，以橋連接背山步道",
+    detail:"雙層表皮之間為維護與環境緩衝空間；牆面與天花開設圓形孔洞，兼作採光與借景裝置。"});
+  Object.assign(c.d.env,{light:"以牆面與天花的圓形開口導入自然光",vent:"展示與典藏空間以機械空調嚴格控制",
+    shade:"雙層表皮本身即為環境緩衝層",cert:"無資料",
+    green:"玻璃外皮的首要目的是阻隔鹽害而非採光；量體埋入地下有助於降低外殼熱負荷並減少對周邊環境的衝擊。"});
+  c.d.lesson.good=[
+    {item:"將主要量體埋入地下以壓低建築高度",reason:"使既有公園的望海視線不被新建築切斷",transfer:"基地位於景觀敏感區或既有視廊上時，可將下埋量體列為首要策略，而非只在立面上調整"},
+    {item:"外周部開放、中心部嚴格保護的盒中盒配置",reason:"把環境控制需求最高的空間包在最內層，由外層空間代為承受外部環境",transfer:"需恆溫恆濕的典藏、實驗或資料空間，可用服務性空間包覆，避免直接臨外牆"},
+    {item:"屋頂作為公共步道系統的一段",reason:"建築不只是動線的終點，也是周邊步道的節點",transfer:"校園或公園內的建築可將屋頂納入既有步道系統"}];
+  c.d.lesson.bad=[{item:"雙層表皮的鋼板內皮",reason:"預算不同"},{item:"大面積半地下化開挖",reason:"基地條件不同"},{item:"以鹽害為前提的外皮設計",reason:"氣候不同"}];
+  c.ev={basic:"A",site:"A",massing:"B",plan:"B",seq:"B",struct:"A",env:"C",lesson:"C"};
+  return c;}
+function demoHakodate(){
+  const c=blank("公立函館未來大學");
+  Object.assign(c.d.basic,{name:"公立函館未來大學",nameEn:"Future University Hakodate",nameJa:"公立はこだて未来大学",
+    architect:"山本理顯（山本理顯設計工場・亞洲航測設計共同企業體）",year:"2000",location:"日本北海道函館市龜田中野町",btype:"教育",
+    siteArea:"166403",bldgArea:"13287",floorArea:"26839",fAbove:"5",fBelow:"0",
+    source:"山本理顯設計工場官方網站作品頁。示範資料，使用前請自行查證。"});
+  Object.assign(c.d.site,{context:"市郊丘陵",road:"校舍位於約十六萬六千平方公尺基地的中央，單棟集中配置",
+    neighbor:"隔市街區可望見函館灣與函館山",orient:"南面設全面開口",climate:"北海道，冬季嚴寒多雪",
+    resp:"校舍集中為單一棟，將大部分基地留為地景；內部斷面順應傾斜地形作成階梯狀，把地形高差轉換為空間層次。"});
+  c.d.massing.verbs=["疊","錯","圍","挑"];
+  c.d.massing.mdesc="外形為約 100×120m 的單純箱型五層量體。內部順著傾斜地形作成段狀斷面，其上覆蓋天花高約 20m 的巨大挑空，即校方稱為 Studio 的大空間。";
+  Object.assign(c.d.plan,{ptype:"單一大空間（一棟集中）",entry:"南側全面開口面",
+    vert:"沿雛壇狀樓板逐層退縮的連續垂直動線",
+    zoning:"各層以 Studio 與玻璃研究室相對而置，研究實驗室與講義室集中配置於其後方。",
+    flow:"研究室與 Studio 之間以透明玻璃相隔，彼此活動相互可見。"});
+  c.d.seq.nodes=["丘陵上的校門","南側全面開口","二十米挑空 Studio","雛壇狀學習空間","玻璃研究室"];
+  c.d.seq.sdesc="進入後即面對貫通五層的巨大挑空，學習空間以雛壇狀逐層退縮，視線可同時看見上下各層的活動，空間序列不以牆面轉折而以視線層疊展開。";
+  Object.assign(c.d.struct,{sys:"全預鑄混凝土（PCaPC）構造，一部分鋼筋混凝土造與鋼骨造",span:"主要跨距 12.6m×12.6m",
+    wall:"大量使用透明玻璃隔間取代實牆",roof:"單純箱型屋頂",
+    detail:"採 PC 壓著接合工法；地上五層高的柱斷面僅 950mm 見方，樓板採 Double T 與 Triple T 版以降低樓板厚度與軀體量體。"});
+  Object.assign(c.d.env,{light:"南側全面開口為主要採光面",vent:"貫通五層的挑空為寒地大空間的溫熱環境課題",
+    shade:"無資料",cert:"無資料",
+    green:"在嚴寒地區設置二十米挑空的大空間，暖房負荷是設計上必須面對的代價，不宜僅視為空間效果。"});
+  c.d.lesson.good=[
+    {item:"以透明玻璃隔間取代實牆",reason:"讓不同領域的活動彼此可見，支撐校方 Open Space, Open Mind 的辦學主張",transfer:"系館或工作室類空間可用視線穿透取代走廊兩側的封閉教室"},
+    {item:"雛壇狀斷面順應傾斜地形",reason:"用地形高差換取各層都能看見中央大空間",transfer:"坡地基地可用段狀樓板把高差轉為空間層次，而非僅以擋土牆處理"},
+    {item:"不指定機能的 Studio",reason:"資訊科學的教學內容隨時代改變，空間不先鎖定用途",transfer:"變動快速的學程可保留大面積彈性空間，再以家具與隔間調整"}];
+  c.d.lesson.bad=[{item:"二十米挑空的大空間",reason:"法規不同"},{item:"全預鑄混凝土構造",reason:"構造技術不同"},
+    {item:"十六萬平方公尺的低密度配置",reason:"基地條件不同"},{item:"大面積單層玻璃隔間",reason:"法規不同"}];
+  c.ev={basic:"A",site:"B",massing:"A",plan:"A",seq:"B",struct:"A",env:"C",lesson:"C"};
+  return c;}
+function demoKanazawa(){
+  const c=blank("金澤21世紀美術館");
+  Object.assign(c.d.basic,{name:"金澤21世紀美術館",nameEn:"21st Century Museum of Contemporary Art",nameJa:"金沢21世紀美術館",architect:"SANAA（妹島和世＋西澤立衛）",year:"2004",location:"日本石川縣金澤市",btype:"文化展演",siteArea:"26964",bldgArea:"9516",floorArea:"27920",fAbove:"2",fBelow:"1",source:"示範資料，使用前請自行查證。"});
+  Object.assign(c.d.site,{context:"都市核心",road:"四面臨道路，無明確正背面",neighbor:"鄰接兼六園與市役所，周邊為低層市街",orient:"圓形平面無單一主朝向",climate:"日本海側多雪多雨",resp:"以圓形玻璃量體取消正背面，四向皆可進入，使美術館成為可穿越的都市公園延伸。"});
+  c.d.massing.verbs=["圍","分","穿"];
+  c.d.massing.mdesc="單一扁平圓形量體內散置數個方形展間，展間高度各異並突出於屋頂，形成內部街道般的留白空間。";
+  Object.assign(c.d.plan,{ptype:"自由平面",entry:"東西南北四處入口",vert:"分散式電梯與樓梯，無集中核心",zoning:"環形外圈為免費開放的交流區，中央方形展間為收費區。",flow:"動線不設固定順序，參觀者自行選擇路徑。"});
+  c.d.seq.nodes=["草坪與戶外作品","玻璃外廊","免費交流區","展間入口","展間"];
+  c.d.seq.sdesc="由全透明外廊進入不透明展間，光線由均質自然光轉為控制光，材料由玻璃轉為白牆。";
+  Object.assign(c.d.struct,{sys:"鋼構",span:"展間跨距約 10 至 20m",wall:"曲面強化玻璃帷幕",roof:"鋼構平屋頂，部分展間設天窗",detail:"玻璃帷幕採極細框，柱徑縮小以強化通透感。"});
+  Object.assign(c.d.env,{light:"展間天窗導入頂光，外圈由玻璃帷幕採光",vent:"以機械空調為主",shade:"外圈設深出簷與局部遮簾",cert:"無資料",green:"大面積玻璃的熱負荷以出簷與空調分區處理。"});
+  c.d.lesson.good=[{item:"取消正背面的四向入口",reason:"使公共建築成為可穿越的都市節點",transfer:"基地四面臨路時，可考慮多入口而非單一主入口"},
+    {item:"免費區與收費區同層並置",reason:"提高非參觀者的到訪意願",transfer:"社區型公共建築可設免費交流帶"}];
+  c.d.lesson.bad=[{item:"全周玻璃帷幕",reason:"氣候不同"},{item:"低密度大基地配置",reason:"基地條件不同"},{item:"極細柱徑的玻璃帷幕工法",reason:"構造技術不同"}];
+  c.ev={basic:"A",site:"A",massing:"B",plan:"B",seq:"B",struct:"A",env:"C",lesson:"C"};
+  return c;}
+document.getElementById("demo").onclick=()=>{
+  const a=demoYokosuka(),b=demoHakodate(),k=demoKanazawa();
+  DB.cases.push(a,b,k);DB.cur=a.id;save();render();extLinks();
+  msg("dataMsg","已載入三個示範案例：橫須賀美術館、公立函館未來大學、金澤21世紀美術館。前兩案為山本理顯作品，可做同一建築師的縱向比較；第三案為 SANAA 作品，可做同類型不同建築師的橫向比較。");
+  document.querySelector('.tab[data-p="p1"]').click();};
+
+
+/* ---------------- 外部資料串接 ---------------- */
+const TYPEMAP=[[/美術館|博物館|museum|美术馆/i,"文化展演"],[/圖書館|図書館|library/i,"圖書館"],[/學校|大學|school|university|campus/i,"教育"],
+ [/住宅|公寓|residence|housing|apartment/i,"集合住宅"],[/辦公|office/i,"辦公"],[/車站|空港|airport|station/i,"交通"],
+ [/醫院|hospital|clinic/i,"醫療照護"],[/教堂|寺|神社|church|temple|mosque/i,"宗教"],[/旅館|飯店|hotel/i,"旅宿"],
+ [/劇場|音樂廳|theatre|theater|concert/i,"文化展演"],[/商場|百貨|store|shop|mall/i,"商業"],[/工廠|factory|plant/i,"工業"]];
+let IMPCOORD=null;
+const impMsg=t=>msg("impMsg",t);
+const wdv=c=>(c&&c[0]&&c[0].mainsnak&&c[0].mainsnak.datavalue)?c[0].mainsnak.datavalue.value:null;
+async function jget(u){const r=await fetch(u);if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}
+
+function extLinks(){
+  const c=cur(),B=c.d.basic,n=(B.name||c.title||"").trim();
+  const box=document.getElementById("impLinks"),tipEl=document.getElementById("impTip"),nb=document.getElementById("impNames");
+  if(!n){box.innerHTML="";tipEl.innerHTML="";nb.innerHTML="";return}
+  const en=(B.nameEn||"").trim(), ja=(B.nameJa||"").trim(), geo=IMPCOORD;
+  const qI=encodeURIComponent(en||n), qJ=encodeURIComponent(ja||en||n), qZ=encodeURIComponent(n);
+  const L=[["ArchDaily",`https://www.archdaily.com/search/all?q=${qI}`,"en"],
+   ["Divisare",`https://divisare.com/search?q=${qI}`,"en"],
+   ["Google 學術",`https://scholar.google.com/scholar?q=${qI}`,"en"],
+   ["Google 圖片",`https://www.google.com/search?tbm=isch&q=${qJ}`,"img"],
+   ["維基百科",`https://zh.wikipedia.org/w/index.php?search=${qZ}`,"zh"],
+   ["Google 地圖",geo?`https://www.google.com/maps/@${geo.lat},${geo.lon},18z`:`https://www.google.com/maps/search/${qZ}`,"geo"],
+   ["街景",geo?`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${geo.lat},${geo.lon}`:`https://www.google.com/maps/search/${qZ}`,"geo"],
+   ["OpenStreetMap",geo?`https://www.openstreetmap.org/#map=19/${geo.lat}/${geo.lon}`:`https://www.openstreetmap.org/search?query=${qZ}`,"geo"]];
+  const TT={en:"\u4ee5\u82f1\u6587\u540d\u7a31\u67e5\u8a62",img:"\u4ee5\u65e5\u6587\u540d\u7a31\u67e5\u8a62",zh:"\u4ee5\u4e2d\u6587\u540d\u7a31\u67e5\u8a62",geo:geo?"\u4ee5\u5750\u6a19\u5b9a\u4f4d":"\u5c1a\u7121\u5750\u6a19\uff0c\u66ab\u4ee5\u4e2d\u6587\u540d\u7a31\u67e5\u8a62"};
+  box.innerHTML=L.map(([t,u,g])=>`<a href="${u}" target="_blank" rel="noopener" title="${TT[g]}">${t} \u2197</a>`).join("");
+  nb.innerHTML=`<div class="nmbar"><div><span>中文</span>${esc(n)}</div>`
+   +`<div><span>英文</span>${en?esc(en):"<i>未填，國際網站將改用中文查詢，幾乎查不到</i>"}</div>`
+   +`<div><span>日文</span>${ja?esc(ja):"<i>未填，圖片查詢改用"+(en?"英文":"中文")+"</i>"}</div></div>`;
+  let tip=`查詢分流：<b>ArchDaily、Divisare、Google 學術</b>以英文名稱查詢；<b>Google 圖片</b>以日文名稱查詢；<b>維基百科</b>以中文名稱查詢；<b>Google 地圖、街景、OpenStreetMap</b>${geo?"以坐標定位，不受名稱影響":"尚無坐標，暫以中文名稱查詢"}。三個名稱欄位都可在基本資料中自行修改。`;
+  if(en&&/[\u3400-\u9fff\u3040-\u30ff]/.test(en))tip+=` <b style="color:var(--c)">英文名稱欄目前填的是中日文，ArchDaily 與 Divisare 不收錄中日文條目，請改填英文。</b>`;
+  tipEl.innerHTML=tip;
+}
+async function wdSearch(q){
+  const seen={},ids=[];
+  const push=i=>{if(i&&!seen[i]){seen[i]=1;ids.push(i)}};
+  for(const L of ["zh","ja","en"]){
+    try{const j=await jget(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(q)}&language=${L}&uselang=zh-tw&format=json&limit=7&type=item&origin=*`);
+      (j.search||[]).forEach(h=>push(h.id))}catch(e){}
+  }
+  for(const host of ["zh","ja"]){
+    if(ids.length>=3)break;
+    try{const w=await jget(`https://${host}.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=6&prop=pageprops&ppprop=wikibase_item&format=json&formatversion=2&origin=*`);
+      (((w.query||{}).pages)||[]).forEach(pg=>push((pg.pageprops||{}).wikibase_item))}catch(e){}
+  }
+  if(!ids.length)return [];
+  const chunk=ids.slice(0,20),out=[];
+  try{
+    const k=await jget(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${chunk.join("|")}&props=labels|descriptions&languages=zh-tw|zh-hant|zh|en|ja&format=json&origin=*`);
+    const g=(o,ks)=>{for(const x of ks){if(o&&o[x])return o[x].value}return ""};
+    chunk.forEach(i=>{const e=(k.entities||{})[i];if(!e||e.missing!==undefined)return;
+      out.push({id:i,en:g(e.labels,["en"]),zh:g(e.labels,["zh-tw","zh-hant","zh"]),ja:g(e.labels,["ja"]),
+        desc:g(e.descriptions,["zh-tw","zh-hant","zh","en","ja"])})});
+  }catch(e){}
+  return out;
+}
+document.getElementById("impWiki").onclick=async()=>{
+  const q=document.getElementById("impQ").value.trim()||cur().d.basic.name||cur().title;
+  if(!q){impMsg("請先輸入案例名稱。");return}
+  document.getElementById("impCand").innerHTML="";document.getElementById("impSum").innerHTML="";impMsg("查詢中…");
+  try{
+    const hit=await wdSearch(q);
+    if(!hit.length){impMsg("查無結果。請改用原文名稱（日文或英文）再查一次，或直接手動填寫基本資料。");return}
+    document.getElementById("impCand").innerHTML=hit.map(h=>{
+      const main=h.en||h.zh||h.ja||h.id, sub=[h.zh,h.ja].filter(x=>x&&x!==main).join("　／　");
+      return `<button type="button" data-wd="${h.id}" data-en="${esc(h.en||"")}" data-ja="${esc(h.ja||"")}" data-zh="${esc(h.zh||"")}">`
+        +`<b class="cen">${esc(main)}</b>`
+        +(sub?`<span class="ccn">${esc(sub)}</span>`:"")
+        +(h.en?"":`<span class="ccn"><i style="color:var(--c);font-style:normal">此項目無英文名稱，選用後請自行填寫英文名稱欄</i></span>`)
+        +`<small>${esc(h.desc||"（無說明）")}　${h.id}</small></button>`}).join("");
+    impMsg("請點選正確的項目。選定後，文獻與案例網站會以英文名稱查詢。");
+  }catch(e){impMsg("無法連線（本頁需以正式網址開啟才能查詢外部資料）。")}
+};
+document.getElementById("impCand").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-wd]");if(!b)return;impMsg("帶入中…");
+  try{
+    const id=b.dataset.wd,j=await jget(`https://www.wikidata.org/wiki/Special:EntityData/${id}.json`);
+    const ent=Object.values(j.entities)[0],cl=ent.claims||{},c=cur(),B=c.d.basic;
+    const lb=o=>(o["zh-tw"]||o.zh||o["zh-hant"]||o.en||o.ja||{}).value||"";
+    B.name=lb(ent.labels)||B.name;c.title=B.name||c.title;
+    const enl=(ent.labels.en||{}).value;if(enl)B.nameEn=enl; else if(b.dataset.en)B.nameEn=b.dataset.en;
+    const jal=(ent.labels.ja||{}).value;if(jal)B.nameJa=jal; else if(b.dataset.ja)B.nameJa=b.dataset.ja;
+    const ids=[];["P84","P31","P131","P17","P149"].forEach(p=>{(cl[p]||[]).forEach(x=>{const v=x.mainsnak.datavalue;if(v&&v.value&&v.value.id)ids.push(v.value.id)})});
+    let LB={};
+    if(ids.length){const k=await jget(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${[...new Set(ids)].slice(0,40).join("|")}&props=labels&languages=zh-tw|zh|en|ja&format=json&origin=*`);
+      Object.entries(k.entities||{}).forEach(([i,v])=>LB[i]=lb(v.labels||{}))}
+    const names=p=>(cl[p]||[]).map(x=>{const v=x.mainsnak.datavalue;return v&&v.value&&v.value.id?LB[v.value.id]:null}).filter(Boolean);
+    const arch=names("P84");if(arch.length)B.architect=arch.join("、");
+    const t=cl.P571&&wdv(cl.P571);if(t&&t.time)B.year=String(t.time).slice(1,5);
+    const loc=[...names("P131"),...names("P17")];if(loc.length)B.location=loc.join("　");
+    const ty=names("P31").join(" ");if(ty){const m=TYPEMAP.find(([re])=>re.test(ty));if(m)B.btype=m[1];}
+    const fl=cl.P1101&&wdv(cl.P1101);if(fl&&fl.amount)B.fAbove=String(Math.abs(+fl.amount));
+    const fb=cl.P1139&&wdv(cl.P1139);if(fb&&fb.amount)B.fBelow=String(Math.abs(+fb.amount));
+    const ar=cl.P2046&&wdv(cl.P2046);if(ar&&ar.amount&&!B.siteArea)B.siteArea=String(Math.abs(+ar.amount));
+    const st=names("P149");if(st.length&&!c.d.struct.detail)c.d.struct.detail="建築風格："+st.join("、");
+    const co=cl.P625&&wdv(cl.P625);if(co){IMPCOORD={lat:+co.latitude.toFixed(6),lon:+co.longitude.toFixed(6)};}
+    const sl=ent.sitelinks||{},pick=sl.zhwiki||sl.jawiki||sl.enwiki;
+    let srcUrl=`https://www.wikidata.org/wiki/${id}`,extract="";
+    if(pick){const host=sl.zhwiki?"zh":(sl.jawiki?"ja":"en");srcUrl=`https://${host}.wikipedia.org/wiki/${encodeURIComponent(pick.title)}`;
+      try{const w=await jget(`https://${host}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(pick.title)}`);extract=w.extract||""}catch(x){}}
+    B.source=srcUrl;
+    let filled=[];
+    const WH=[];
+    if(sl.zhwiki)WH.push(["zh",sl.zhwiki.title]);
+    if(sl.jawiki)WH.push(["ja",sl.jawiki.title]);
+    if(sl.enwiki)WH.push(["en",sl.enwiki.title]);
+    for(const [host,wtitle] of WH){
+      if(B.year&&B.architect&&B.siteArea&&B.bldgArea&&B.floorArea&&B.fAbove)break;
+      try{const wr=await jget(`https://${host}.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&titles=${encodeURIComponent(wtitle)}&format=json&formatversion=2&origin=*`);
+        const pg0=((wr.query||{}).pages||[])[0]||{};
+        const wt=(((pg0.revisions||[])[0]||{}).slots||{}).main ? pg0.revisions[0].slots.main.content : "";
+        const bx=wt.match(/\{\{\s*Infobox[\s\S]*?\n\}\}/i);
+        if(bx){const P={};
+          let inner=bx[0].replace(/^\{\{\s*Infobox[^\n|]*/i,"").replace(/\}\}\s*$/,"");
+          let prev,guard=0;
+          do{prev=inner;inner=inner.replace(/\{\{([^{}]*)\}\}/g,(m,t)=>" "+t.split("|").slice(1).join(" ")+" ");guard++}
+          while(inner!==prev&&guard<6);
+          inner=inner.replace(/<ref[\s\S]*?(\/>|<\/ref>)/gi,"").replace(/<[^>]+>/g,"");
+          const norm="\n"+inner.replace(/\|\s*([A-Za-z0-9_\u4e00-\u9fff][^=|\n]{0,26}?)\s*=/g,"\n|$1=");
+          [...norm.matchAll(/\n\|([^=\n]{1,28})=([^\n]{0,200})/g)].forEach(m=>{
+            const k=m[1].trim().toLowerCase();
+            let v=m[2].replace(/\[\[([^\]|]*\|)?([^\]]*)\]\]/g,"$2").replace(/'{2,3}/g,"").replace(/^\|+/,"").trim();
+            if(v&&v.indexOf("=")<0)P[k]=v});
+          const pk=keys=>{const ks=Object.keys(P);
+            for(const k of keys){const h=ks.find(x=>x===k);if(h)return P[h]}
+            for(const k of keys){const h=ks.find(x=>x.indexOf(k)>=0);if(h)return P[h]}
+            return ""};
+          const num=v=>{const m2=String(v).replace(/,/g,"").match(/([\d.]+)/);return m2?m2[1]:""};
+          const yr=pk(["established","竣工","落成","完工","開放","啟用","启用","completion_date","opened_date","opening"]);
+          if(!B.year&&yr){const m2=yr.match(/(\d{4})/);if(m2){B.year=m2[1];filled.push("完成年份")}}
+          const fl=pk(["floor_count","樓層數","层数","樓層","floors"]);
+          if(!B.fAbove&&fl){const v=num(fl);if(v){B.fAbove=v;filled.push("地上樓層")}}
+          const fa=pk(["延床面積","floor_area","樓地板面積","總樓地板面積","总建筑面积","総床面積"]);
+          if(!B.floorArea&&fa){const v=num(fa);if(v){B.floorArea=v;filled.push("樓地板面積")}}
+          const ba=pk(["建築面積","建筑面积","building_area"]);
+          if(!B.bldgArea&&ba){const v=num(ba);if(v){B.bldgArea=v;filled.push("建築面積")}}
+          const ar=pk(["敷地面積","基地面積","占地面積","site_area","用地面积"]);
+          if(!B.siteArea&&ar){const v=num(ar);if(v){B.siteArea=v;filled.push("基地面積")}}
+          const hg=pk(["height","高度"]);
+          if(hg&&!c.d.struct.span){const v=num(hg);if(v){c.d.struct.span="建築高度約 "+v+" m（維基百科）";filled.push("高度")}}
+          const ac=pk(["architect","建築師","建筑师","设计师","建物設計"]);
+          if(!B.architect&&ac){B.architect=ac;filled.push("建築師")}
+        }}catch(x){}}
+    window.__wikiFilled=filled;
+    document.getElementById("impSum").innerHTML=extract
+      ?`<div class="sum"><b>維基百科摘要</b>（供閱讀與摘取，未自動填入任何分析欄位）<br>${esc(extract)}</div>`
+      :`<div class="sum">該項目無百科摘要，已填入維基資料連結作為來源。</div>`;
+    if(IMPCOORD)document.getElementById("impSum").insertAdjacentHTML("beforeend",`<p class="note">坐標 ${IMPCOORD.lat}, ${IMPCOORD.lon}　已可查 OSM 建物資料。</p>`);
+    save();render();document.getElementById("impQ").value=B.name||"";extLinks();
+    impMsg("已帶入基本資料"+((window.__wikiFilled||[]).length?"，另自維基條文補齊："+window.__wikiFilled.join("、"):"")+"。請自行核對。");
+  }catch(e){impMsg("帶入失敗："+e.message)}
+});
+document.getElementById("impOsm").onclick=async()=>{
+  if(!IMPCOORD){impMsg("請先以維基資料取得坐標。");return}
+  impMsg("查詢 OSM 中…");
+  const oq=`[out:json][timeout:25];way(around:70,${IMPCOORD.lat},${IMPCOORD.lon})["building"];out tags geom 8;`;
+  const EPS=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://overpass.private.coffee/api/interpreter"];
+  let j=null,why="";
+  for(const ep of EPS){
+    try{const r=await fetch(ep,{method:"POST",body:oq});
+      const txt=await r.text();
+      if(!r.ok){why=[429,502,503,504].includes(r.status)?"busy":"HTTP "+r.status;continue}
+      if(txt.trim().charAt(0)!=="{"){why="busy";continue}
+      j=JSON.parse(txt);break;
+    }catch(e){why="net"}
+  }
+  if(!j){
+    impMsg(why==="busy"?"OSM 查詢伺服器目前忙線（三個節點都試過了），請稍候一兩分鐘再按一次。這不是你的資料有問題。"
+      :why==="net"?"無法連線到 OSM 查詢伺服器。若本頁是以本機檔案開啟，請改用正式網址。"
+      :"OSM 查詢失敗（"+why+"）。");
+    return}
+  try{
+    const els=(j.elements||[]).filter(e=>e.geometry&&e.geometry.length>3);
+    if(!els.length){impMsg("OSM 查無建物輪廓。");return}
+    const nm=(cur().d.basic.name||"").toLowerCase();
+    const area=g=>{const la=g.reduce((a,p)=>a+p.lat,0)/g.length,kx=111320*Math.cos(la*Math.PI/180),ky=110574;
+      let s2=0;for(let i=0;i<g.length;i++){const a=g[i],b=g[(i+1)%g.length];s2+=(a.lon*kx)*(b.lat*ky)-(b.lon*kx)*(a.lat*ky)}return Math.abs(s2/2)};
+    els.forEach(e=>e._a=area(e.geometry));
+    let best=els.find(e=>e.tags&&e.tags.name&&nm&&(e.tags.name.toLowerCase().includes(nm)||nm.includes(e.tags.name.toLowerCase())));
+    if(!best)best=els.sort((a,b)=>b._a-a._a)[0];
+    const B=cur().d.basic,t=best.tags||{},got=[];
+    if(t["building:levels"]){B.fAbove=String(parseInt(t["building:levels"]));got.push("地上樓層")}
+    if(t["building:levels:underground"]){B.fBelow=String(parseInt(t["building:levels:underground"]));got.push("地下樓層")}
+    if(best._a>30){B.bldgArea=String(Math.round(best._a));got.push("建築面積（由輪廓估算）")}
+    save();render();
+    impMsg(got.length?`已帶入：${got.join("、")}。輪廓面積為估算值，請自行核對。`:"OSM 無可用欄位。");
+  }catch(e){impMsg("OSM 資料解析失敗："+e.message)}
+};
+
+/* ---------------- 維基共享資源照片匯入 ---------------- */
+const picMsg=t=>msg("picMsg",t);
+const CR=c=>(c.cr=c.cr||{});
+const clean=h=>String(h||"").replace(/<[^>]+>/g," ").replace(/&[a-z]+;/gi," ").replace(/\s+/g," ").trim();
+function imgFromUrl(url,maxW){return new Promise(res=>{
+  const im=new Image();im.crossOrigin="anonymous";
+  im.onload=()=>{try{
+    const sc=Math.min(1,maxW/im.naturalWidth);
+    const cv=document.createElement("canvas");
+    cv.width=Math.max(1,Math.round(im.naturalWidth*sc));cv.height=Math.max(1,Math.round(im.naturalHeight*sc));
+    cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
+    res({data:cv.toDataURL("image/jpeg",.8),ar:cv.width/cv.height});
+  }catch(e){res(null)}};
+  im.onerror=()=>res(null);im.src=url;});}
+async function commonsFind(){
+  const B=cur().d.basic,seen={},out=[];
+  const API="https://commons.wikimedia.org/w/api.php?format=json&formatversion=2&origin=*&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=240";
+  const add=pgs=>(pgs||[]).forEach(pg=>{
+    const ii=(pg.imageinfo||[])[0];if(!ii||!ii.thumburl)return;
+    if(seen[pg.title])return;seen[pg.title]=1;
+    const em=ii.extmetadata||{};
+    out.push({title:String(pg.title).replace(/^File:/,""),thumb:ii.thumburl,
+      lic:clean((em.LicenseShortName||{}).value).slice(0,40),
+      art:clean((em.Artist||{}).value).slice(0,60)});});
+  if(B.nameEn){try{add((((await jget(API+"&action=query&generator=categorymembers&gcmtype=file&gcmlimit=40&gcmtitle="+encodeURIComponent("Category:"+B.nameEn))).query)||{}).pages)}catch(e){}}
+  for(const n of [B.nameJa,B.nameEn,B.name].filter(Boolean)){
+    if(out.length>=30)break;
+    try{add(((( await jget(API+"&action=query&generator=search&gsrnamespace=6&gsrlimit=20&gsrsearch="+encodeURIComponent(n))).query)||{}).pages)}catch(e){}
+  }
+  return out.slice(0,30);}
+let PICS=[];
+async function commonsBig(title){
+  try{const j=await jget("https://commons.wikimedia.org/w/api.php?format=json&formatversion=2&origin=*&action=query&prop=imageinfo&iiprop=url&iiurlwidth=1200&titles="+encodeURIComponent("File:"+title));
+    const pg=(((j.query||{}).pages)||[])[0]||{},ii=(pg.imageinfo||[])[0]||{};
+    return [ii.thumburl,ii.url].filter(Boolean)}catch(e){return []}}
+document.getElementById("impPic").onclick=async()=>{
+  const B=cur().d.basic;
+  if(!B.name&&!B.nameEn){picMsg("請先輸入或查詢案例名稱。");return}
+  document.getElementById("impPics").innerHTML="";picMsg("查詢中…");
+  try{
+    PICS=await commonsFind();
+    if(!PICS.length){picMsg("維基共享資源查無此案例的照片。可改用英文名稱再查一次，或自行上傳圖片。");return}
+    document.getElementById("impPics").innerHTML=PICS.map((x,i)=>
+      `<figure data-pic="${i}"><img src="${x.thumb}" alt="" loading="lazy"><figcaption>${esc(x.lic||"授權未標示")}<br>${esc((x.art||"作者不詳").slice(0,24))}</figcaption></figure>`).join("");
+    picMsg(`找到 ${PICS.length} 張。先在右側選好要存到哪一欄，再點選照片。照片多為實景，未必含平面圖。`);
+  }catch(e){picMsg("無法連線（本頁需以正式網址開啟才能查詢外部資料）。")}
+};
+document.getElementById("impPics").addEventListener("click",async e=>{
+  const f=e.target.closest("[data-pic]");if(!f)return;
+  const x=PICS[+f.dataset.pic];if(!x)return;
+  const [sec,key]=document.getElementById("picSlot").value.split("__");
+  picMsg("下載並壓縮中…");
+  let r=null;
+  for(const u of [...(await commonsBig(x.title)),x.thumb]){r=await imgFromUrl(u,1000);if(r)break}
+  if(!r){picMsg("這張照片無法載入或不允許跨網域取用，請改選其他張。");return}
+  const c=cur();c.d[sec][key]=r.data;
+  CR(c)[key]={cr:`${x.title}　${x.art||"作者不詳"}　${x.lic||"授權未標示"}　維基共享資源`,ar:r.ar,src:"commons"};
+  save();render();
+  picMsg(`已存入${{simg:"外觀照片",mimg:"量體示意圖",pimg:"平面示意圖"}[key]}，來源與授權已一併記錄。請自行確認授權條件允許你的用途。`);
+});
+
+/* ---------------- ⑤ 建築師索引 ---------------- */
+const QUICK=[
+ ["隈研吾 Kengo Kuma","Kengo Kuma"],["安藤忠雄 Tadao Ando","Tadao Ando"],["伊東豊雄 Toyo Ito","Toyo Ito"],
+ ["妹島和世 Kazuyo Sejima","Kazuyo Sejima"],["SANAA","SANAA"],["藤本壯介 Sou Fujimoto","Sou Fujimoto"],
+ ["坂茂 Shigeru Ban","Shigeru Ban"],["山本理顯 Riken Yamamoto","Riken Yamamoto"],
+ ["槇文彥 Fumihiko Maki","Fumihiko Maki"],["丹下健三 Kenzo Tange","Kenzo Tange"],
+ ["Zaha Hadid","Zaha Hadid"],["Zaha Hadid Architects","Zaha Hadid Architects"],
+ ["Norman Foster","Norman Foster"],["Foster + Partners","Foster and Partners"],
+ ["Rem Koolhaas","Rem Koolhaas"],["OMA","Office for Metropolitan Architecture"],
+ ["Herzog & de Meuron","Herzog & de Meuron"],["Renzo Piano","Renzo Piano"],["Jean Nouvel","Jean Nouvel"],
+ ["Peter Zumthor","Peter Zumthor"],["Álvaro Siza","Alvaro Siza"],["Rafael Moneo","Rafael Moneo"],
+ ["BIG Bjarke Ingels","Bjarke Ingels Group"],["MVRDV","MVRDV"],["Snøhetta","Snohetta"],["Steven Holl","Steven Holl"],
+ ["貝聿銘 I. M. Pei","I. M. Pei"],["王澍 Wang Shu","Wang Shu"],["姚仁喜 Kris Yao","Kris Yao"],
+ ["黃聲遠 Huang Sheng-Yuan","Huang Sheng-Yuan"],
+ ["Le Corbusier","Le Corbusier"],["Mies van der Rohe","Mies van der Rohe"],
+ ["Frank Lloyd Wright","Frank Lloyd Wright"],["Alvar Aalto","Alvar Aalto"]];
+const arcMsg=t=>msg("arcMsg",t);
+let ARCWORKS=[],ARCNAME="";
+document.getElementById("arcQuick").innerHTML=QUICK.map(([d,q])=>`<button type="button" data-q="${esc(q)}">${esc(d)}</button>`).join("");
+document.getElementById("arcQuick").addEventListener("click",e=>{
+  const b=e.target.closest("[data-q]");if(!b)return;
+  document.getElementById("arcQ").value=b.dataset.q;document.getElementById("arcGo").click();});
+async function sparql(q){
+  const r=await fetch("https://query.wikidata.org/sparql?format=json&query="+encodeURIComponent(q),
+    {headers:{Accept:"application/sparql-results+json"}});
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  const j=await r.json();return j.results.bindings;}
+document.getElementById("arcGo").onclick=async()=>{
+  const raw=document.getElementById("arcQ").value.trim();
+  if(!raw){arcMsg("請先輸入建築師或事務所名稱。");return}
+  document.getElementById("arcCand").innerHTML="";document.getElementById("arcHead").innerHTML="";
+  document.getElementById("arcList").innerHTML="";arcMsg("查詢中…");
+  try{
+    const hits=await wdSearch(raw.replace(/[（(].*?[）)]/g,"").trim());
+    if(!hits.length){arcMsg("查無此建築師。請改用英文原名再查一次。");return}
+    document.getElementById("arcCand").innerHTML=hits.slice(0,6).map(h=>{
+      const main=h.en||h.zh||h.ja||h.id,sub=[h.zh,h.ja].filter(x=>x&&x!==main).join("　／　");
+      return `<button type="button" data-arc="${h.id}" data-nm="${esc(main)}"><b class="cen">${esc(main)}</b>`
+        +(sub?`<span class="ccn">${esc(sub)}</span>`:"")
+        +`<small>${esc(h.desc||"（無說明）")}　${h.id}</small></button>`}).join("");
+    arcMsg("請點選正確的項目。個人與事務所在維基資料上常是不同項目，若查到的作品是 0 筆，請改選另一個。");
+  }catch(e){arcMsg("無法連線（本頁需以正式網址開啟才能查詢外部資料）。")}
+};
+document.getElementById("arcCand").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-arc]");if(!b)return;
+  const qid=b.dataset.arc;ARCNAME=b.dataset.nm;
+  document.getElementById("arcList").innerHTML="";document.getElementById("arcHead").innerHTML="";
+  arcMsg("讀取作品清單中，維基查詢約需數秒…");
+  const q=`SELECT ?w (SAMPLE(?enL) AS ?en) (SAMPLE(?zhL) AS ?zh) (SAMPLE(?jaL) AS ?ja)
+ (MIN(?d) AS ?yr) (SAMPLE(?plL) AS ?pl) (SAMPLE(?coL) AS ?co) WHERE {
+ ?w (wdt:P84|wdt:P170) wd:${qid} .
+ OPTIONAL { ?w wdt:P1619 ?o1 }
+ OPTIONAL { ?w wdt:P571 ?o2 }
+ OPTIONAL { ?w wdt:P580 ?o3 }
+ BIND(COALESCE(?o1,?o2,?o3) AS ?d)
+ OPTIONAL { ?w wdt:P131 ?p0 . ?p0 rdfs:label ?plL FILTER(lang(?plL) IN ("zh-tw","zh","en")) }
+ OPTIONAL { ?w wdt:P17 ?c0 . ?c0 rdfs:label ?coL FILTER(lang(?coL) IN ("zh-tw","zh","en")) }
+ OPTIONAL { ?w rdfs:label ?enL FILTER(lang(?enL)="en") }
+ OPTIONAL { ?w rdfs:label ?zhL FILTER(lang(?zhL) IN ("zh-tw","zh-hant","zh")) }
+ OPTIONAL { ?w rdfs:label ?jaL FILTER(lang(?jaL)="ja") }
+} GROUP BY ?w LIMIT 600`;
+  try{
+    const bs=await sparql(q);
+    if(!bs.length){arcMsg(`「${ARCNAME}」在維基資料上沒有登錄作品。個人與事務所是不同項目，請回候選清單改選另一個。`);return}
+    ARCWORKS=bs.map(x=>({
+      qid:x.w.value.split("/").pop(),
+      y:x.yr?parseInt(String(x.yr.value).slice(0,4),10)||0:0,
+      zh:x.zh?x.zh.value:"",en:x.en?x.en.value:"",ja:x.ja?x.ja.value:"",
+      pl:x.pl?x.pl.value:"",co:x.co?x.co.value:""}));
+    ARCWORKS.sort((a,b2)=>(b2.y-a.y)||((a.zh||a.en)<(b2.zh||b2.en)?-1:1));
+    renderWorks();
+  }catch(e){arcMsg("讀取失敗："+e.message+"。維基查詢服務偶有忙線，請稍候再試。")}
+});
+function renderWorks(){
+  const n=ARCWORKS.length,ny=ARCWORKS.filter(w=>!w.y).length;
+  document.getElementById("arcHead").innerHTML=
+    `<div class="whead"><b>${esc(ARCNAME)}</b><span class="wcount">${n} 例</span>`
+    +`<span class="note" style="margin:0">依年份新到舊排列${ny?`，其中 ${ny} 例維基未登錄年份，排在最後`:""}。</span></div>`
+    +`<p class="note">年份取自維基資料的啟用日或創建日。美術館、學校等機構類項目的年份可能是機構成立年而非建築完成年，引用前請自行核對。</p>`;
+  document.getElementById("arcList").innerHTML=ARCWORKS.map((w,i)=>{
+    const main=w.zh||w.en||w.ja,alt=[w.en,w.ja].filter(x=>x&&x!==main).join("　／　");
+    const nm=w.en||w.ja||main;
+    const gq=encodeURIComponent(`site:archdaily.com "${nm}" ${ARCNAME}`);
+    const aq=encodeURIComponent(nm+" "+ARCNAME);
+    const place=[w.pl,w.co].filter(Boolean).join("　・　");
+    return `<div class="wrow"><div class="wy${w.y?"":" na"}">${w.y||"—"}</div>`
+      +`<div class="wn">${esc(main)}${(alt||place)?`<small>${esc([alt,place].filter(Boolean).join("　・　"))}</small>`:""}</div>`
+      +`<div class="wa"><a href="https://www.google.com/search?q=${gq}" target="_blank" rel="noopener" title="以 Google 站內搜尋精確命中 ArchDaily 的專案頁">ArchDaily 專案 ↗</a>`
+      +`<a href="https://www.archdaily.com/search/projects?q=${aq}" target="_blank" rel="noopener" title="ArchDaily 站內搜尋，結果較發散">站內搜尋 ↗</a>`
+      +`<a href="https://www.wikidata.org/wiki/${w.qid}" target="_blank" rel="noopener">維基 ↗</a>`
+      +`<button type="button" data-mk="${i}">建立案例</button></div></div>`}).join("");
+  arcMsg(`共 ${n} 例。`);
+}
+document.getElementById("arcList").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-mk]");if(!b)return;
+  const w=ARCWORKS[+b.dataset.mk];if(!w)return;
+  const nm=w.zh||w.en||w.ja;
+  const c=blank(nm);
+  Object.assign(c.d.basic,{name:nm,nameEn:w.en||"",nameJa:w.ja||"",architect:ARCNAME,
+    year:w.y?String(w.y):"",location:[w.pl,w.co].filter(Boolean).join("　"),
+    source:"https://www.wikidata.org/wiki/"+w.qid});
+  DB.cases.push(c);DB.cur=c.id;save();render();
+  document.getElementById("impQ").value=nm;
+  if(typeof extLinks==="function")extLinks();
+  document.querySelector('.tab[data-p="p1"]').click();
+  window.scrollTo(0,0);
+  msg("impMsg","已由建築師索引建立案例，基本資料為維基資料的初步帶入，請按「查詢名稱」補齊其餘欄位並自行核對。");
+});
+
+/* ---------------- 以網址帶入圖片 ---------------- */
+document.getElementById("form").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-ifetch]");if(!b)return;
+  const id=b.dataset.ifetch,[sec,key]=id.split("__");
+  const inp=document.querySelector(`[data-iurl="${id}"]`);
+  const url=(inp&&inp.value||"").trim();
+  if(!url){tell("帶入圖片","請先貼上圖片的網址。網址要指向圖片本身（結尾通常是 .jpg 或 .png），不是網頁。");return}
+  if(!/^https?:\/\//i.test(url)){tell("帶入圖片","網址需以 http:// 或 https:// 開頭。");return}
+  b.textContent="帶入中…";b.disabled=true;
+  const r=await imgFromUrl(url,1000);
+  b.textContent="帶入";b.disabled=false;
+  if(!r){tell("無法帶入這張圖片",
+    "這個網站不允許其他網頁取用它的圖片，瀏覽器已擋下。\n\n"
+   +"可行做法：先把圖片存到自己電腦，再用左邊的「選擇檔案」上傳，然後把原始網址填進下方的「圖片來源」欄，輸出的圖面一樣會印出來源。");return}
+  const c=cur();c.d[sec][key]=r.data;CR(c)[key]={cr:url,ar:r.ar,src:"url"};
+  save();render();
+  tell("已帶入","圖片已存入，來源網址已自動記錄，輸出的分析頁會一併印出。請自行確認該圖片的授權允許你的用途。");
+});
+document.getElementById("form").addEventListener("input",e=>{
+  const t=e.target;if(!t.dataset.isrc)return;
+  const c=cur();CR(c)[t.dataset.isrc]=Object.assign(CR(c)[t.dataset.isrc]||{},{cr:t.value});save();
+});
+
+load();render();extLinks();
+document.getElementById('caseSel').addEventListener('change',extLinks);
+
+</script>
+</body>
+</html>
