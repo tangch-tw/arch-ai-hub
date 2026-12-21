@@ -196,6 +196,7 @@ select.case{padding:8px 10px;border:1px solid var(--bd);border-radius:6px;min-wi
       <div class="row1">
         <button class="btn gre" id="aiAll">AI 產生完整分析（只填空白欄位）</button>
         <button class="btn" id="aiAllOver">重新產生全部（覆寫既有內容）</button>
+        <button class="btn sm" id="aiRaw">顯示 AI 原始回覆</button>
       </div>
       <p class="aiwarn">金鑰只存在你自己的瀏覽器，直接送給你選的服務商，不會經過本站或任何第三方。預設只保留到關閉瀏覽器為止；勾選「記住在這台電腦」才會長期保存，<b>共用電腦請不要勾選</b>，用完請按「清除金鑰」。費用由金鑰持有人自行負擔。</p>
       <p class="note" style="margin-top:4px">沒有金鑰也能用：下方「產生完整分析草稿提示詞」會把已知事實與維基條文組成提示詞，複製後貼到任何 AI 工具，再把回覆整段貼回來即可。</p>
@@ -294,7 +295,7 @@ table.cmp td{background:#fffdfa}
     <h3>案例要去哪裡找</h3>
     <p>本工具不自建案例庫，但單案分析頁上方的「資料帶入與外部查詢」可做兩件事。其一，以維基資料查詢案例，自動帶入名稱、建築師、完成年份、地點、建築類型、建築風格與坐標，並附上維基百科摘要與來源網址；其二，取得坐標後可查 OpenStreetMap，自動帶入地上與地下樓層數，並由建物輪廓估算建築面積。</p><p>另提供八個外部查詢連結（ArchDaily、Divisare、Google 圖片、Google 地圖、街景、維基百科、Google 學術、OpenStreetMap），會自動帶入案例名稱或坐標。ArchDaily 與 Divisare 等商業網站不開放跨網域讀取，靜態網頁無法自動抓取其內容，只能開啟連結自行查閱，這是技術限制而非省略。</p><p>ArchDaily 與 Divisare 不收錄中文條目，以中文名稱查詢一定是零結果。因此基本資料設有「原文／英文名稱」欄，維基資料查詢時會自動帶入，這三個國際網站的連結一律改以該名稱查詢。若該欄空白或仍查不到，請自行填入正確的英文或日文原名。</p><p>凡自動帶入的欄位都必須自行核對。維基資料的樓層、面積、年份欄位缺漏率高，OSM 的輪廓面積為估算值，兩者都不能直接當作正式數據引用。</p>
     <h3>AI 怎麼用</h3>
-    <p style="color:var(--mu);font-size:12.5px">程式版本　1151221-07　（若畫面與說明不符，請按 Ctrl+Shift+R 或 Cmd+Shift+R 強制重新整理）</p>
+    <p style="color:var(--mu);font-size:12.5px">程式版本　1151221-08　（若畫面與說明不符，請按 Ctrl+Shift+R 或 Cmd+Shift+R 強制重新整理）</p>
     <p>每個面向都有「複製 AI 提示詞」按鈕。把提示詞連同你找到的案例資料貼給 AI，取得初稿後務必自行查證再填入，並據實標示證據等級。AI 產出的內容若未經查證，一律屬於 C 級。</p>
     <h3>資料存放</h3>
     <p>所有資料只存在你自己的瀏覽器，不會上傳。換電腦或清除瀏覽資料前，請先匯出 JSON 備份。本工具不儲存案例圖片檔，上傳的圖片會壓縮後存於本機。</p>
@@ -1328,14 +1329,20 @@ function applyDraft(txt,opt){
   const L2K={};SCHEMA.forEach(sc=>{L2K[sc.k]={};sc.f.forEach(f=>{L2K[sc.k][f.l.replace(/（.*?）/g,"").trim()]=f.k})});
   const has=v=>Array.isArray(v)?v.length>0:!!String(v||"").trim();
   let sec=null,filled=0,touched={},good=[],bad=[];
-  String(txt).split(/\r?\n/).forEach(line=>{
-    const h=line.match(/^\s*[\[【]\s*([^\]】]+?)\s*[\]】]\s*$/);
-    if(h){sec=LAB2SEC[h[1].trim()]||null;return}
+  const clean=l=>String(l).replace(/^\s*```+\w*\s*$/,"")
+    .replace(/^\s*[-*•·–—]\s+/,"").replace(/^\s*\d+\s*[.、)]\s*/,"")
+    .replace(/\*\*/g,"").replace(/^\s*#+\s*/,"").replace(/[　\t]+/g," ").trim();
+  String(txt).split(/\r?\n/).forEach(raw=>{
+    const line=clean(raw);
+    if(!line)return;
+    const h=line.match(/^[\[【]\s*([^\]】]+?)\s*[\]】]$/);
+    if(h){sec=LAB2SEC[h[1].replace(/[①-⑧\d\s.、]/g,"").trim()]||LAB2SEC[h[1].trim()]||null;return}
     if(!sec)return;
     if(opt.only&&sec!==opt.only)return;
-    const m=line.match(/^\s*([^：:]{2,16})\s*[：:]\s*(.+)$/);
+    const m=line.match(/^([^：:]{2,22})\s*[：:]\s*(.+)$/);
     if(!m)return;
-    const lab=m[1].trim();let val=m[2].trim();
+    const lab=m[1].replace(/（.*?）/g,"").replace(/\(.*?\)/g,"").trim();
+    let val=m[2].trim();
     if(!val||/^無資料$/.test(val))return;
     if(sec==="lesson"){
       const parts=val.split(/[｜|]/).map(x=>x.trim()).filter(Boolean);
@@ -1466,7 +1473,17 @@ async function aiCall(prompt,maxTok){
       throw new Error(em);
     }
     const cand=(j.candidates||[])[0];
-    return ((((cand||{}).content||{}).parts||[]).map(x=>x.text||"").join("")).trim();
+    const txt=((((cand||{}).content||{}).parts||[]).map(x=>x.text||"").join("")).trim();
+    if(!txt){
+      const fr=String((cand&&cand.finishReason)||"UNKNOWN");
+      if(/MAX_TOKENS/i.test(fr)&&!aiCall._bigger){
+        aiCall._bigger=true;
+        try{const out=await aiCall(prompt,Math.min(16000,(mt||1400)*4));aiCall._bigger=false;return out}
+        catch(e2){aiCall._bigger=false;throw e2}
+      }
+      throw new Error("模型沒有回傳文字（finishReason="+fr+"）。請改選其他模型，或減少一次產生的份量。");
+    }
+    return txt;
   }
   if(c.prov==="anthropic"){
     const r=await fetch("https://api.anthropic.com/v1/messages",
@@ -1508,6 +1525,7 @@ document.getElementById("aiTest").onclick=async()=>{
 };
 /* 共用：案例脈絡與維基條文快取 */
 const WKC={};
+let AIRAW="";
 async function caseContext(c,limit){
   const B=c.d.basic;
   const facts=[["案例名稱",B.name],["英文名稱",B.nameEn],["日文名稱",B.nameJa],["建築師",B.architect],["完成年份",B.year],
@@ -1570,7 +1588,8 @@ async function aiSection(sk,btn){
          if(f.t==="chips")return lab+"：從 "+(f.o||[]).join("、")+" 中選二至四個，以頓號分隔";
          if(f.t==="seq")return lab+"：由外到內四至六個，以 → 分隔";
          return lab+"：";}).join("\n");
-    const out=await aiCall(`你是建築設計課的案例分析助教。\n\n${ctx}\n${AIRULES}\n\n【任務】\n請完成「${sc.t}」這一個面向，嚴格依下列格式輸出，每欄一行：\n\n${spec}`,1200);
+    const out=await aiCall(`你是建築設計課的案例分析助教。\n\n${ctx}\n${AIRULES}\n\n【任務】\n請完成「${sc.t}」這一個面向，嚴格依下列格式輸出，每欄一行：\n\n${spec}`,3000);
+    AIRAW=`===== ${sc.t} =====\n`+out;
     const n=applyDraft(`[${SECLAB[sk]}]\n`+out,{only:sk});
     if(!n){aiMsg("AI 回覆格式不符，未填入任何欄位。請再按一次。");return}
     aiMsg(`「${sc.t}」已產生 ${n} 項，標為 C 個人推測，請自行查證後修改。`);
@@ -1584,6 +1603,7 @@ async function aiWhole(overwrite,btn){
   if(overwrite){const ok=await dialog({title:"重新產生全部",message:"這會覆寫八個面向中既有的內容，包含你自己寫的部分。確定嗎？",ok:"確定覆寫",cancel:"取消",danger:1});
     if(!ok)return}
   btn.disabled=true;const old=btn.textContent;
+  AIRAW="";const rep2=[];
   try{
     const ctx=await caseContext(c,7000);
     let total=0;
@@ -1598,13 +1618,23 @@ async function aiWhole(overwrite,btn){
            if(f.t==="seq")return lab+"：由外到內四至六個，以 → 分隔";
            return lab+"：";}).join("\n");
       try{
-        const out=await aiCall(`你是建築設計課的案例分析助教。\n\n${ctx}\n${AIRULES}\n\n【任務】\n請完成「${sc.t}」這一個面向，嚴格依下列格式輸出，每欄一行：\n\n${spec}`,1200);
-        total+=applyDraft(`[${SECLAB[sc.k]}]\n`+out,{only:sc.k,overwrite:overwrite});
-      }catch(e){aiMsg(`${sc.t} 產生失敗：`+String(e.message).slice(0,80))}
+        const out=await aiCall(`你是建築設計課的案例分析助教。\n\n${ctx}\n${AIRULES}\n\n【任務】\n請完成「${sc.t}」這一個面向，嚴格依下列格式輸出，每欄一行：\n\n${spec}`,3000);
+        AIRAW+=`===== ${sc.t} =====\n`+out+"\n\n";
+        const got=applyDraft(`[${SECLAB[sc.k]}]\n`+out,{only:sc.k,overwrite:overwrite});
+        total+=got; rep2.push(`${sc.t} ${got?got+" 項":"0 項（格式不符或已有內容）"}`);
+      }catch(e){rep2.push(`${sc.t} 失敗：`+String(e.message).slice(0,46));AIRAW+=`===== ${sc.t} =====\n[失敗] ${e.message}\n\n`}
     }
-    aiMsg(`完成，共填入 ${total} 項，相關面向已標為 C 個人推測。接下來請逐欄修改、增減、補充，並重新標示證據等級。`);
+    if(total)aiMsg(`完成，共填入 ${total} 項。明細：${rep2.join("　｜　")}。相關面向已標為 C 個人推測，請逐欄修改、增減、補充後重標等級。`);
+    else aiMsg(`一項都沒有填入。明細：${rep2.join("　｜　")}。請按「顯示 AI 原始回覆」查看模型實際回了什麼。`);
   }finally{btn.disabled=false;btn.textContent=old}
 }
+document.getElementById("aiRaw").onclick=()=>{
+  if(!AIRAW){aiMsg("目前沒有可顯示的原始回覆，請先執行一次 AI 產生完整分析。");return}
+  document.getElementById("draftWrap").style.display="block";
+  document.getElementById("draftBox").value=AIRAW;
+  draftMsg("這是模型實際回傳的內容。若格式正確但未填入，請按「填入八個面向」；若格式不符，請改選其他模型再試。");
+  document.getElementById("draftBox").scrollIntoView({block:"center"});
+};
 document.getElementById("aiAll").onclick=function(){aiWhole(false,this)};
 document.getElementById("aiAllOver").onclick=function(){aiWhole(true,this)};
 document.getElementById("form").addEventListener("click",e=>{
