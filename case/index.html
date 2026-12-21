@@ -169,7 +169,8 @@ select.case{padding:8px 10px;border:1px solid var(--bd);border-radius:6px;min-wi
       <div class="row1">
         <b style="font-size:14px;color:var(--g)">AI 協助設定</b>
         <select id="aiProv">
-          <option value="gemini">Google Gemini（學校帳號）</option>
+          <option value="gemini">Google Gemini（AI Studio 金鑰）</option>
+          <option value="vertex">Google Vertex AI（商用／企業）</option>
           <option value="openai">OpenAI</option>
           <option value="anthropic">Anthropic Claude</option>
           <option value="custom">其他（OpenAI 相容端點）</option>
@@ -186,6 +187,11 @@ select.case{padding:8px 10px;border:1px solid var(--bd);border-radius:6px;min-wi
       </div>
       <div class="row1" id="aiCustomRow" style="display:none">
         <input type="text" id="aiBase" placeholder="端點網址，例如 https://your-host/v1/chat/completions" style="flex:1;min-width:320px">
+      </div>
+      <div class="row1" id="aiVertexRow" style="display:none">
+        <input type="text" id="aiProject" placeholder="Google Cloud 專案 ID" style="width:220px">
+        <input type="text" id="aiRegion" placeholder="區域，例如 us-central1" style="width:190px">
+        <span class="note" style="margin:0">Vertex 用的是 OAuth 存取權杖，不是 API 金鑰。可用 gcloud auth print-access-token 取得，權杖約一小時後失效。</span>
       </div>
       <div class="row1">
         <button class="btn gre" id="aiAll">AI 產生完整分析（只填空白欄位）</button>
@@ -1364,7 +1370,20 @@ document.getElementById("draftApply").onclick=async()=>{
 };
 
 /* ---------------- AI 協助：金鑰設定與呼叫 ---------------- */
-const AIDEF={gemini:"gemini-2.0-flash",openai:"gpt-4o-mini",anthropic:"claude-3-5-haiku-latest",custom:""};
+const AIDEF={gemini:"gemini-2.0-flash",vertex:"gemini-2.0-flash",openai:"gpt-4o-mini",anthropic:"claude-3-5-haiku-latest",custom:""};
+function keyHint(prov,key){
+  const k=String(key||"").trim();
+  if(!k)return "";
+  if(k.charAt(0)==="{")return "你貼的是服務帳戶 JSON 檔的內容，不是金鑰。請改貼金鑰字串，或改用 Vertex AI 並貼存取權杖。";
+  if(/\s/.test(k))return "金鑰中含有空白或換行，請重新複製一次，不要連前後文一起複製。";
+  if(prov==="gemini"&&(k.indexOf("ya29.")===0||k.length>120))
+    return "這看起來是 OAuth 存取權杖而不是 AI Studio 金鑰。商用或企業環境請把服務商改選「Google Vertex AI（商用／企業）」。";
+  if(prov==="gemini"&&k.indexOf("AIza")!==0)
+    return "AI Studio 的金鑰通常以 AIza 開頭。若你的金鑰來自 Google Cloud 主控台，請確認該專案已啟用 Generative Language API。";
+  if(prov==="vertex"&&k.indexOf("AIza")===0)
+    return "Vertex AI 不接受 AIza 開頭的 API 金鑰，需要 OAuth 存取權杖。若只有 API 金鑰，請把服務商改回 Google Gemini。";
+  return "";
+}
 const aiMsg=t=>msg("aiMsg",t);
 function aiStore(){try{return localStorage.getItem("archAIcfg")?localStorage:sessionStorage}catch(e){return null}}
 function aiLoad(){
@@ -1378,6 +1397,9 @@ function aiLoad(){
   document.getElementById("aiBase").value=c.base||"";
   document.getElementById("aiRemember").checked=!!c.remember;
   document.getElementById("aiCustomRow").style.display=(c.prov==="custom")?"flex":"none";
+  document.getElementById("aiVertexRow").style.display=(c.prov==="vertex")?"flex":"none";
+  if(c.project)document.getElementById("aiProject").value=c.project;
+  if(c.region)document.getElementById("aiRegion").value=c.region;
   aiMsg(c.key?"金鑰已設定。":"尚未設定金鑰。");
 }
 function aiModelVal(){
@@ -1388,17 +1410,20 @@ function aiCfg(){return {prov:document.getElementById("aiProv").value,
   model:aiModelVal()||AIDEF[document.getElementById("aiProv").value],
   key:document.getElementById("aiKey").value.trim(),
   base:document.getElementById("aiBase").value.trim(),
+  project:(document.getElementById("aiProject")||{}).value?document.getElementById("aiProject").value.trim():"",
+  region:(document.getElementById("aiRegion")||{}).value?document.getElementById("aiRegion").value.trim():"",
   remember:document.getElementById("aiRemember").checked}}
 function aiSave(){
   const c=aiCfg();const raw=JSON.stringify(c);
   try{if(c.remember){localStorage.setItem("archAIcfg",raw);sessionStorage.removeItem("archAIcfg")}
       else{sessionStorage.setItem("archAIcfg",raw);localStorage.removeItem("archAIcfg")}}catch(e){}
 }
-["aiProv","aiModel","aiKey","aiBase","aiRemember"].forEach(id=>{
+["aiProv","aiModel","aiKey","aiBase","aiProject","aiRegion","aiRemember"].forEach(id=>{
   document.getElementById(id).addEventListener("change",()=>{
     if(id==="aiProv"){const pv=document.getElementById("aiProv").value;
       fillModels(AIMODELS[pv],AIDEF[pv]||"");
-      document.getElementById("aiCustomRow").style.display=(pv==="custom")?"flex":"none"}
+      document.getElementById("aiCustomRow").style.display=(pv==="custom")?"flex":"none";
+      document.getElementById("aiVertexRow").style.display=(pv==="vertex")?"flex":"none"}
     aiSave();aiMsg(aiCfg().key?"已更新設定。":"尚未設定金鑰。")});
 });
 document.getElementById("aiClear").onclick=()=>{
@@ -1409,10 +1434,18 @@ async function aiCall(prompt,maxTok){
   const c=aiCfg();
   if(!c.key)throw new Error("尚未設定 API 金鑰");
   const mt=maxTok||1400;
-  if(c.prov==="gemini"){
-    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(c.model)}:generateContent?key=${encodeURIComponent(c.key)}`,
-      {method:"POST",headers:{"Content-Type":"application/json"},
-       body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.3,maxOutputTokens:mt}})});
+  if(c.prov==="gemini"||c.prov==="vertex"){
+    let url,hdr;
+    if(c.prov==="vertex"){
+      if(!c.project||!c.region)throw new Error("請先填入 Google Cloud 專案 ID 與區域");
+      url=`https://${encodeURIComponent(c.region)}-aiplatform.googleapis.com/v1/projects/${encodeURIComponent(c.project)}/locations/${encodeURIComponent(c.region)}/publishers/google/models/${encodeURIComponent(c.model)}:generateContent`;
+      hdr={"Content-Type":"application/json","Authorization":"Bearer "+c.key};
+    }else{
+      url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(c.model)}:generateContent`;
+      hdr={"Content-Type":"application/json","x-goog-api-key":c.key};
+    }
+    const r=await fetch(url,{method:"POST",headers:hdr,
+       body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:0.3,maxOutputTokens:mt}})});
     const j=await r.json();
     if(!r.ok)throw new Error((j.error&&j.error.message)||("HTTP "+r.status));
     const cand=(j.candidates||[])[0];
@@ -1440,6 +1473,8 @@ document.getElementById("aiTest").onclick=async()=>{
   aiSave();const c=aiCfg();
   if(!c.key){aiMsg("請先貼上 API 金鑰。");return}
   if(!c.model){aiMsg("請先選擇或輸入模型名稱。");return}
+  const kh=keyHint(c.prov,c.key);
+  if(kh){aiMsg(kh);return}
   aiMsg(`測試中…（${c.prov}／${c.model}）`);
   try{const t=await aiCall("請只回覆兩個字：可用",200);
     if(!String(t).trim()){aiMsg(`連線成功，但模型沒有回傳文字。請改選其他模型（目前為 ${c.model}），或按「讀取可用模型」取得這把金鑰實際支援的清單。`);return}
@@ -1655,13 +1690,13 @@ document.getElementById("aiModel").addEventListener("change",()=>{
 document.getElementById("aiModelCustom").addEventListener("change",aiSave);
 document.getElementById("aiModels").onclick=async()=>{
   const c=aiCfg();
-  if(c.prov==="custom"){aiMsg("自訂端點無法自動取得清單，請直接輸入模型名稱。");return}
+  if(c.prov==="custom"||c.prov==="vertex"){aiMsg(c.prov==="vertex"?"Vertex AI 請直接選擇或輸入模型名稱。":"自訂端點無法自動取得清單，請直接輸入模型名稱。");return}
   if(!c.key){aiMsg("請先貼上 API 金鑰，再讀取可用模型。");return}
   aiMsg("讀取模型清單中…");
   try{
     let list=[];
     if(c.prov==="gemini"){
-      const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models?key="+encodeURIComponent(c.key)+"&pageSize=200");
+      const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",{headers:{"x-goog-api-key":c.key}});
       const j=await r.json();
       if(!r.ok)throw new Error((j.error&&j.error.message)||("HTTP "+r.status));
       list=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).indexOf("generateContent")>=0)
