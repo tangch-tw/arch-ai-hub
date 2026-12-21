@@ -294,6 +294,7 @@ table.cmp td{background:#fffdfa}
     <h3>案例要去哪裡找</h3>
     <p>本工具不自建案例庫，但單案分析頁上方的「資料帶入與外部查詢」可做兩件事。其一，以維基資料查詢案例，自動帶入名稱、建築師、完成年份、地點、建築類型、建築風格與坐標，並附上維基百科摘要與來源網址；其二，取得坐標後可查 OpenStreetMap，自動帶入地上與地下樓層數，並由建物輪廓估算建築面積。</p><p>另提供八個外部查詢連結（ArchDaily、Divisare、Google 圖片、Google 地圖、街景、維基百科、Google 學術、OpenStreetMap），會自動帶入案例名稱或坐標。ArchDaily 與 Divisare 等商業網站不開放跨網域讀取，靜態網頁無法自動抓取其內容，只能開啟連結自行查閱，這是技術限制而非省略。</p><p>ArchDaily 與 Divisare 不收錄中文條目，以中文名稱查詢一定是零結果。因此基本資料設有「原文／英文名稱」欄，維基資料查詢時會自動帶入，這三個國際網站的連結一律改以該名稱查詢。若該欄空白或仍查不到，請自行填入正確的英文或日文原名。</p><p>凡自動帶入的欄位都必須自行核對。維基資料的樓層、面積、年份欄位缺漏率高，OSM 的輪廓面積為估算值，兩者都不能直接當作正式數據引用。</p>
     <h3>AI 怎麼用</h3>
+    <p style="color:var(--mu);font-size:12.5px">程式版本　1151221-07　（若畫面與說明不符，請按 Ctrl+Shift+R 或 Cmd+Shift+R 強制重新整理）</p>
     <p>每個面向都有「複製 AI 提示詞」按鈕。把提示詞連同你找到的案例資料貼給 AI，取得初稿後務必自行查證再填入，並據實標示證據等級。AI 產出的內容若未經查證，一律屬於 C 級。</p>
     <h3>資料存放</h3>
     <p>所有資料只存在你自己的瀏覽器，不會上傳。換電腦或清除瀏覽資料前，請先匯出 JSON 備份。本工具不儲存案例圖片檔，上傳的圖片會壓縮後存於本機。</p>
@@ -1663,27 +1664,33 @@ async function adResolve(name,architect,year){
   return {url:best.url,title:best.title,exact:best.sc>=100};
 }
 async function adOpen(name,architect,btn,report,year){
-  const w=window.open("","_blank");
+  if(!name){report("這一列沒有可用的名稱，無法查詢。");return}
   const old=btn?btn.textContent:"";
   if(btn){btn.disabled=true;btn.textContent="查詢中…"}
   try{
     const hit=await adResolve(name,architect,year);
-    if(!hit){ if(w)w.close();
-      report("ArchDaily 查無此案，或站上的英文名稱與維基不同（例如臺中國家歌劇院在 ArchDaily 名為 National Taichung Theater）。請改按「站內搜尋」自行尋找。");return}
-    if(w){w.location.href=hit.url;report(`已開啟：${hit.title}${hit.exact?"":"（名稱非完全相符，請自行確認）"}`)}
-    else{report(`找到：${hit.title}。瀏覽器擋下了新分頁，請改用「站內搜尋」。`)}
-  }catch(e){ if(w)w.close(); report("查詢失敗："+String(e.message).slice(0,80)) }
+    if(!hit){
+      report("ArchDaily 查無此案，或站上的英文名稱與維基不同（例如臺中國家歌劇院在 ArchDaily 名為 National Taichung Theater）。請改按「站內搜尋」自行尋找。");
+      return}
+    const note=hit.exact?"":"（名稱非完全相符，請自行確認）";
+    let opened=false;
+    try{const w=window.open(hit.url,"_blank","noopener");if(w)opened=true}catch(e){}
+    report(`<a href="${hit.url}" target="_blank" rel="noopener" style="color:var(--or2);font-weight:700">`
+      +`${esc(hit.title)}</a>${note}　${opened?"已開新分頁。":"瀏覽器擋下了新分頁，請點上面這一行開啟。"}`,true);
+  }catch(e){report("查詢失敗："+String(e.message).slice(0,90))}
   finally{ if(btn){btn.disabled=false;btn.textContent=old} }
 }
 document.getElementById("arcList").addEventListener("click",e=>{
   const b=e.target.closest("[data-adr]");if(!b)return;
   const w=ARCWORKS[+b.dataset.adr];if(!w)return;
-  adOpen(w.en||w.ja||w.zh||w.any,ARCNAME,b,arcMsg,w.y||"");
+  adOpen(w.en||w.ja||w.zh||w.any,ARCNAME,b,(t,html)=>{const el=document.getElementById("arcMsg");
+    if(html)el.innerHTML=t;else el.textContent=t},w.y||"");
 });
 document.getElementById("impLinks").addEventListener("click",e=>{
   const b=e.target.closest("#adGo");if(!b)return;
   const B=cur().d.basic;
-  adOpen(B.nameEn||B.name,B.architect,b,t=>msg("impMsg",t),B.year||"");
+  adOpen(B.nameEn||B.name,B.architect,b,(t,html)=>{const el=document.getElementById("impMsg");
+    if(html)el.innerHTML=t;else el.textContent=t},B.year||"");
 });
 /* ---------------- 模型清單 ---------------- */
 /* 這些只是尚未讀取清單前的暫用項目。各家模型汰換很快，實際可用名稱一律以「讀取可用模型」為準。 */
