@@ -1560,43 +1560,64 @@ document.getElementById("form").addEventListener("click",e=>{
 });
 
 /* ---------------- ArchDaily 專案直達（走 ArchDaily 自己的搜尋介面） ---------------- */
-async function adResolve(name,architect){
-  const tryQ=[[name,architect].filter(Boolean).join(" "),name];
-  for(const q of tryQ){
-    if(!q)continue;
-    try{
-      const r=await fetch("https://www.archdaily.com/search/api/v1/us/projects?q="+encodeURIComponent(q));
-      if(!r.ok)continue;
-      const j=await r.json();
-      let arr=j.results||j.projects||j.hits||j.data||j.items||[];
-      if(!Array.isArray(arr)&&arr&&typeof arr==="object")arr=arr.results||arr.hits||[];
+const ADSTOP=["the","of","and","for","house","center","centre","building","hall","city","new"];
+const adNorm=x=>String(x||"").toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g," ").trim();
+function adOffices(x){const o=x.offices;
+  if(Array.isArray(o))return o.map(v=>typeof v==="string"?v:((v&&(v.name||v.title))||"")).join(" ");
+  return String(o||"")}
+async function adResolve(name,architect,year){
+  const want=adNorm(name);
+  const words=want.split(" ").filter(w=>w.length>2);
+  const key=words.filter(w=>ADSTOP.indexOf(w)<0);
+  const aw=adNorm(architect).split(" ")
+    .filter(w=>w.length>2&&["and","associates","architects","partners","office","studio","設計","建築"].indexOf(w)<0);
+  const eps=["https://www.archdaily.com/search/api/v1/us/projects?q=",
+             "https://www.archdaily.com/search/api/v1/us/all?q="];
+  const qs=[[name,architect].filter(Boolean).join(" "),name];
+  let best=null;
+  for(const ep of eps){
+    for(const q of qs){
+      if(!q)continue;
+      let arr=[];
+      try{const r=await fetch(ep+encodeURIComponent(q));
+        if(!r.ok)continue;
+        const j=await r.json();
+        arr=j.results||j.projects||j.hits||j.data||j.items||[];
+        if(!Array.isArray(arr)&&arr&&typeof arr==="object")arr=arr.results||arr.hits||[];
+      }catch(e){continue}
       if(!Array.isArray(arr)||!arr.length)continue;
-      const norm=x=>String(x||"").toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g," ").trim();
-      const want=norm(name), words=want.split(" ").filter(w=>w.length>2);
-      const score=x=>{const t=norm(x.title||x.name||x.headline);
-        if(!t)return -1;
-        if(t.indexOf(want)>=0)return 100;
-        return words.filter(w=>t.indexOf(w)>=0).length;};
-      let best=null,bs=-1;
-      arr.forEach(x=>{const sc=score(x);if(sc>bs){bs=sc;best=x}});
-      if(!best||bs<=0)continue;
-      let u=best.url||best.link||best.permalink||best.href||"";
-      if(!u&&best.slug)u="/"+best.slug;
-      if(!u)continue;
-      if(!/^https?:/i.test(u))u="https://www.archdaily.com"+(u.charAt(0)==="/"?"":"/")+u;
-      return {url:u,title:String(best.title||best.name||best.headline||"").slice(0,90),exact:bs>=100};
-    }catch(e){}
+      arr.forEach(x=>{
+        const t=adNorm(x.title||x.name||x.headline); if(!t)return;
+        const of=adNorm(adOffices(x));
+        let sc=0;
+        if(t.indexOf(want)>=0)sc=100;
+        else{
+          const kd=key.length?key.filter(w=>t.indexOf(w)>=0).length/key.length:0;
+          const wd=words.length?words.filter(w=>t.indexOf(w)>=0).length/words.length:0;
+          sc=kd*55+wd*15;
+        }
+        if(aw.length&&aw.some(w=>of.indexOf(w)>=0||t.indexOf(w)>=0))sc+=40;
+        if(year&&String(x.year||"")===String(year))sc+=8;
+        let u=x.url||x.link||x.permalink||x.href||(x.slug?("/"+x.slug):"");
+        if(!u)return;
+        if(!/^https?:/i.test(u))u="https://www.archdaily.com"+(u.charAt(0)==="/"?"":"/")+u;
+        if(!best||sc>best.sc)best={sc,url:u,title:String(x.title||x.name||x.headline||"").slice(0,90)};
+      });
+      if(best&&best.sc>=100)break;
+    }
+    if(best&&best.sc>=100)break;
   }
-  return null;
+  if(!best||best.sc<55)return null;
+  return {url:best.url,title:best.title,exact:best.sc>=100};
 }
-async function adOpen(name,architect,btn,report){
+async function adOpen(name,architect,btn,report,year){
   const w=window.open("","_blank");
   const old=btn?btn.textContent:"";
   if(btn){btn.disabled=true;btn.textContent="查詢中…"}
   try{
-    const hit=await adResolve(name,architect);
+    const hit=await adResolve(name,architect,year);
     if(!hit){ if(w)w.close();
-      report("ArchDaily 查無此案。該案可能未被 ArchDaily 收錄，可改按「站內搜尋」瀏覽相近案例。");return}
+      report("ArchDaily 查無此案，或站上的英文名稱與維基不同（例如臺中國家歌劇院在 ArchDaily 名為 National Taichung Theater）。請改按「站內搜尋」自行尋找。");return}
     if(w){w.location.href=hit.url;report(`已開啟：${hit.title}${hit.exact?"":"（名稱非完全相符，請自行確認）"}`)}
     else{report(`找到：${hit.title}。瀏覽器擋下了新分頁，請改用「站內搜尋」。`)}
   }catch(e){ if(w)w.close(); report("查詢失敗："+String(e.message).slice(0,80)) }
@@ -1605,12 +1626,12 @@ async function adOpen(name,architect,btn,report){
 document.getElementById("arcList").addEventListener("click",e=>{
   const b=e.target.closest("[data-adr]");if(!b)return;
   const w=ARCWORKS[+b.dataset.adr];if(!w)return;
-  adOpen(w.en||w.ja||w.zh||w.any,ARCNAME,b,arcMsg);
+  adOpen(w.en||w.ja||w.zh||w.any,ARCNAME,b,arcMsg,w.y||"");
 });
 document.getElementById("impLinks").addEventListener("click",e=>{
   const b=e.target.closest("#adGo");if(!b)return;
   const B=cur().d.basic;
-  adOpen(B.nameEn||B.name,B.architect,b,t=>msg("impMsg",t));
+  adOpen(B.nameEn||B.name,B.architect,b,t=>msg("impMsg",t),B.year||"");
 });
 /* ---------------- 模型清單 ---------------- */
 const AIMODELS={
