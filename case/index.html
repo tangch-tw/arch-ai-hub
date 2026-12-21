@@ -195,6 +195,11 @@ select.case{padding:8px 10px;border:1px solid var(--bd);border-radius:6px;min-wi
       <div class="drop" id="drop">把圖面拖曳到這裡，或點此一次選取多張<br>
         <span style="font-size:12.5px">外觀照片、量體圖、平面圖、剖面圖、細部圖都可以，建議先到 ArchDaily 該案頁面下載</span></div>
       <input type="file" id="galFile" accept="image/*" multiple hidden>
+      <div class="row1" style="margin-top:8px">
+        <button class="btn pri" id="galAI">AI 判讀所有圖面</button>
+        <button class="btn" id="galAIover">重新判讀（覆寫既有）</button>
+        <span style="font-size:12.5px;color:var(--mu)">判讀類型、對接面向與圖說，需先設定 API 金鑰</span>
+      </div>
       <div class="gal" id="gal"></div>
       <p class="note" id="galMsg" style="margin-top:6px">圖面會壓縮後存在本機。每張請選類型並填來源，A2 分析頁會依序印出並標註來源。</p>
     </div>
@@ -328,7 +333,7 @@ table.cmp td{background:#fffdfa}
     <h3>案例要去哪裡找</h3>
     <p>本工具不自建案例庫，但單案分析頁上方的「資料帶入與外部查詢」可做兩件事。其一，以維基資料查詢案例，自動帶入名稱、建築師、完成年份、地點、建築類型、建築風格與坐標，並附上維基百科摘要與來源網址；其二，取得坐標後可查 OpenStreetMap，自動帶入地上與地下樓層數，並由建物輪廓估算建築面積。</p><p>另提供八個外部查詢連結（ArchDaily、Divisare、Google 圖片、Google 地圖、街景、維基百科、Google 學術、OpenStreetMap），會自動帶入案例名稱或坐標。ArchDaily 與 Divisare 等商業網站不開放跨網域讀取，靜態網頁無法自動抓取其內容，只能開啟連結自行查閱，這是技術限制而非省略。</p><p>ArchDaily 與 Divisare 不收錄中文條目，以中文名稱查詢一定是零結果。因此基本資料設有「原文／英文名稱」欄，維基資料查詢時會自動帶入，這三個國際網站的連結一律改以該名稱查詢。若該欄空白或仍查不到，請自行填入正確的英文或日文原名。</p><p>凡自動帶入的欄位都必須自行核對。維基資料的樓層、面積、年份欄位缺漏率高，OSM 的輪廓面積為估算值，兩者都不能直接當作正式數據引用。</p>
     <h3>AI 怎麼用</h3>
-    <p style="color:var(--mu);font-size:12.5px">程式版本　1151221-13　（若畫面與說明不符，請按 Ctrl+Shift+R 或 Cmd+Shift+R 強制重新整理）</p>
+    <p style="color:var(--mu);font-size:12.5px">程式版本　1151221-14　（若畫面與說明不符，請按 Ctrl+Shift+R 或 Cmd+Shift+R 強制重新整理）</p>
     <p>每個面向都有「複製 AI 提示詞」按鈕。把提示詞連同你找到的案例資料貼給 AI，取得初稿後務必自行查證再填入，並據實標示證據等級。AI 產出的內容若未經查證，一律屬於 C 級。</p>
     <h3>資料存放</h3>
     <p>所有資料只存在你自己的瀏覽器，不會上傳。換電腦或清除瀏覽資料前，請先匯出 JSON 備份。本工具不儲存案例圖片檔，上傳的圖片會壓縮後存於本機。</p>
@@ -757,7 +762,7 @@ function a2plate(c){
     s+=`<rect x="${x}" y="${y}" width="${bw}" height="${ih}" fill="#f4f6f4" stroke="#ddd8cf" stroke-width="2"/>`;
     s+=`<image x="${x+3}" y="${y+3}" width="${bw-6}" height="${ih-6}" preserveAspectRatio="xMidYMid meet" xlink:href="${g.data}" href="${g.data}"/>`;
     let ty=y+ih+26;
-    const head="圖 "+(i+1)+"　"+(g.type||"圖面");
+    const head="圖 "+(i+1)+((!g.type||g.type==="（待判讀）")?"":"　"+g.type);
     s+=T(x,ty,head,{s:fsN,b:1,c:"#1f4d3d"});
     const sc=g.sec?SECNAME(g.sec):"";
     if(sc)s+=T(x+bw,ty,sc,{s:fsS,b:1,c:"#9c4a2f",a:"end"});
@@ -830,7 +835,9 @@ document.getElementById("mkA3").onclick=()=>{const c=DB.cases.find(x=>x.id===doc
   document.getElementById("a3Prev").innerHTML=A3+(A3B?'<div style="height:18px"></div>'+A3B:"");
   const GL=(Array.isArray(c.imgs)?c.imgs:[]).filter(g=>g&&g.data);
   const lack=["site","massing","plan","seq","struct","env"].filter(k=>!GL.some(g=>g.sec===k));
+  const un=GL.filter(g=>!g.type||g.type==="（待判讀）").length;
   msg("a3Msg",A3B?`已產生兩頁，第二頁圖版共 ${GL.length} 張。`
+      +(un?`${un} 張尚未判讀，請回單案分析按「AI 判讀所有圖面」。`:"")
       +(lack.length?`尚有 ${lack.length} 個面向沒有圖支撐。`:"七個面向都有圖支撐。")
     :"已產生第一頁。尚未上傳圖面，沒有第二頁圖版。");};
 function dlBoth(mk,done){
@@ -1571,10 +1578,14 @@ document.getElementById("aiClear").onclick=()=>{
   document.getElementById("aiKey").value="";
   try{localStorage.removeItem("archAIcfg");sessionStorage.removeItem("archAIcfg")}catch(e){}
   aiMsg("金鑰已清除。")};
-async function aiCall(prompt,maxTok){
+function dataParts(imgs){
+  return (imgs||[]).map(d=>{const m=String(d).match(/^data:([^;]+);base64,(.+)$/);
+    return m?{mime:m[1],b64:m[2]}:null}).filter(Boolean)}
+async function aiCall(prompt,maxTok,imgs){
   const c=aiCfg();
   if(!c.key)throw new Error("尚未設定 API 金鑰");
   const mt=maxTok||1400;
+  const PICS=dataParts(imgs);
   if(c.prov==="gemini"||c.prov==="vertex"){
     let url,hdr;
     if(c.prov==="vertex"){
@@ -1586,7 +1597,9 @@ async function aiCall(prompt,maxTok){
       hdr={"Content-Type":"application/json","x-goog-api-key":c.key};
     }
     const r=await fetch(url,{method:"POST",headers:hdr,
-       body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:0.3,maxOutputTokens:mt}})});
+       body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}].concat(
+           PICS.map(x=>({inline_data:{mime_type:x.mime,data:x.b64}})))}],
+         generationConfig:{temperature:0.3,maxOutputTokens:mt}})});
     const j=await r.json();
     if(!r.ok){
       const em=String((j.error&&j.error.message)||("HTTP "+r.status));
@@ -1622,7 +1635,10 @@ async function aiCall(prompt,maxTok){
     const r=await fetch("https://api.anthropic.com/v1/messages",
       {method:"POST",headers:{"Content-Type":"application/json","x-api-key":c.key,
         "anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
-       body:JSON.stringify({model:c.model,max_tokens:mt,temperature:0.3,messages:[{role:"user",content:prompt}]})});
+       body:JSON.stringify({model:c.model,max_tokens:mt,temperature:0.3,
+         messages:[{role:"user",content:PICS.length
+           ?[{type:"text",text:prompt}].concat(PICS.map(x=>({type:"image",source:{type:"base64",media_type:x.mime,data:x.b64}})))
+           :prompt}]})});
     const j=await r.json();
     if(!r.ok)throw new Error((j.error&&j.error.message)||("HTTP "+r.status));
     return (j.content||[]).map(x=>x.text||"").join("").trim();
@@ -1631,7 +1647,10 @@ async function aiCall(prompt,maxTok){
   if(!url)throw new Error("請填入自訂端點網址");
   const r=await fetch(url,{method:"POST",
     headers:{"Content-Type":"application/json","Authorization":"Bearer "+c.key},
-    body:JSON.stringify({model:c.model,temperature:0.3,max_tokens:mt,messages:[{role:"user",content:prompt}]})});
+    body:JSON.stringify({model:c.model,temperature:0.3,max_tokens:mt,
+      messages:[{role:"user",content:PICS.length
+        ?[{type:"text",text:prompt}].concat(PICS.map((x,i)=>({type:"image_url",image_url:{url:imgs[i]}})))
+        :prompt}]})});
   const j=await r.json();
   if(!r.ok)throw new Error((j.error&&j.error.message)||("HTTP "+r.status));
   return (((j.choices||[])[0]||{}).message||{}).content||"";
@@ -1924,7 +1943,7 @@ aiLoad();
 if(aiCfg().key)aiFetchModels(true);
 
 /* ---------------- 多圖上傳與管理 ---------------- */
-const IMGT=["外觀照片","空照／區位圖","配置圖","量體圖","平面圖","剖面圖","立面圖","細部圖","室內照片","分析圖","其他"];
+const IMGT=["（待判讀）","外觀照片","空照／區位圖","配置圖","量體圖","平面圖","剖面圖","立面圖","細部圖","室內照片","分析圖","其他"];
 const IMGSEC=[["","（未指定對接面向）"],["site","② 基地與涵構"],["massing","③ 量體操作"],["plan","④ 平面與動線"],
   ["seq","⑤ 空間序列"],["struct","⑥ 結構與構造"],["env","⑦ 環境與永續"],["lesson","⑧ 借鏡評估"],["basic","① 基本資料"]];
 const SECNAME=k=>(IMGSEC.find(x=>x[0]===k)||["","未指定"])[1];
@@ -1947,10 +1966,12 @@ function renderGal(){
   const nosec=L.filter(g=>!g.sec).length;
   const lack=["site","massing","plan","seq","struct","env"].filter(k=>!L.some(g=>g.sec===k))
     .map(k=>SECNAME(k)).join("、");
+  const unread=L.filter(g=>!g.type||g.type===IMGT[0]).length;
   galMsg(L.length?`已上傳 ${L.length} 張，A2 第二頁會全部印出。`
-      +(nosec?`　尚有 ${nosec} 張未指定對接面向。`:"")
+      +(unread?`　${unread} 張尚未判讀，請按「AI 判讀所有圖面」自動填入類型、對接面向與圖說。`
+              :(nosec?`　尚有 ${nosec} 張未指定對接面向。`:""))
       +(lack?`　目前沒有圖支撐：${lack}。`:"　七個面向都有圖支撐。")
-    :"圖面會壓縮後存在本機。每張請指定對接面向並填圖說與來源，A2 第一頁的面向標題會自動標出對應圖號。");
+    :"圖面會壓縮後存在本機。上傳後按「AI 判讀所有圖面」會自動填入類型、對接面向與圖說，再由您修改。");
 }
 function addFiles(fs){
   const c=cur(),L=imgs(c);
@@ -2066,6 +2087,84 @@ function libRender(){
     document.querySelector('.tab[data-p="p1"]').click();
     window.scrollTo({top:0,behavior:"smooth"});});
 })();
+
+/* ---------------- AI 判讀圖面 ---------------- */
+function shrinkData(d,maxW){
+  return new Promise(res=>{const im=new Image();
+    im.onload=()=>{const sc=Math.min(1,maxW/im.naturalWidth);
+      const cv=document.createElement("canvas");
+      cv.width=Math.max(1,Math.round(im.naturalWidth*sc));cv.height=Math.max(1,Math.round(im.naturalHeight*sc));
+      const g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,cv.width,cv.height);
+      g.drawImage(im,0,0,cv.width,cv.height);
+      try{res(cv.toDataURL("image/jpeg",0.72))}catch(e){res(d)}};
+    im.onerror=()=>res(d);im.src=d});
+}
+function caseDigest(c){
+  const out=[];
+  SCHEMA.forEach(sc=>{if(sc.k==="basic")return;
+    const d=c.d[sc.k]||{};const parts=[];
+    sc.f.forEach(f=>{if(f.t==="img")return;const v=d[f.k];
+      if(!v)return;
+      parts.push(f.l.replace(/（.*?）/g,"").trim()+"："+(Array.isArray(v)?v.join("、"):String(v)))});
+    if(sc.k==="lesson"){(d.good||[]).forEach(r=>r.item&&parts.push("可借鏡："+r.item));
+      (d.bad||[]).forEach(r=>r.item&&parts.push("不可借鏡："+r.item))}
+    if(parts.length)out.push(sc.no+" "+sc.t+"\n"+parts.join("\n"))});
+  return out.join("\n\n")||"（本案尚未填寫分析內容）";
+}
+async function galAI(over,btn){
+  const c=cur(),L=imgs(c);
+  if(!L.length){galMsg("尚未上傳圖面。");return}
+  if(!aiCfg().key){galMsg("請先在下方 AI 設定區填入 API 金鑰。");return}
+  const idx=[];L.forEach((g,i)=>{if(over||!g.sec||g.type===IMGT[0]||!g.cap)idx.push(i)});
+  if(!idx.length){galMsg("所有圖面都已判讀。要重做請按「重新判讀」。");return}
+  const old=btn.textContent;btn.disabled=true;
+  const b=c.d.basic||{};
+  const BATCH=4;let okN=0,errs=[];
+  AIRAW="";
+  for(let s0=0;s0<idx.length;s0+=BATCH){
+    const grp=idx.slice(s0,s0+BATCH);
+    btn.textContent=`判讀中…${s0+1}-${Math.min(idx.length,s0+BATCH)}／${idx.length}`;
+    galMsg(`判讀中，第 ${s0+1} 至 ${Math.min(idx.length,s0+BATCH)} 張，共 ${idx.length} 張。`);
+    const small=[];
+    for(const i of grp)small.push(await shrinkData(L[i].data,640));
+    const prompt=
+`你是建築案例分析的助教。以下是「${b.name||c.title}」（${b.architect||"建築師未填"}，${b.year||"年份未填"}）的分析內容：
+
+${caseDigest(c)}
+
+我接著提供 ${grp.length} 張該案的圖面，順序為圖 ${grp.map(i=>i+1).join("、")}。請逐張判讀，每張輸出三行，格式嚴格如下，不要加編號符號、不要加粗體、不要其他說明：
+
+圖${grp[0]+1}類型：（從 ${IMGT.slice(1).join("、")} 擇一）
+圖${grp[0]+1}面向：（從 基地與涵構、量體操作、平面與動線、空間序列、結構與構造、環境與永續、借鏡評估 擇一，選最能被這張圖佐證的那一個）
+圖${grp[0]+1}圖說：（一句話，二十五字以內，說明這張圖呈現什麼、支撐上述哪一段分析。只描述圖上看得到的內容，看不出來的不要寫。）
+
+接著依同樣格式輸出其餘各圖。判讀依據必須是圖上實際可見的內容：有牆線剖面填充與樓層線的是剖面圖，有房間隔間與開口的俯視圖是平面圖，單面無透視的外牆正投影是立面圖，有周邊道路與基地範圍的俯視圖是配置圖或空照／區位圖，實景拍攝的建築外部是外觀照片，室內實景是室內照片，示意性的量體或流程繪圖是量體圖或分析圖。`;
+    let txt="";
+    try{txt=await aiCall(prompt,1600,small)}
+    catch(e){errs.push(String(e.message||e));continue}
+    AIRAW+=`【圖 ${grp.map(i=>i+1).join("、")}】\n`+txt+"\n\n";
+    const SECMAP={"基地與涵構":"site","量體操作":"massing","平面與動線":"plan","空間序列":"seq",
+      "結構與構造":"struct","環境與永續":"env","借鏡評估":"lesson"};
+    txt.split(/\r?\n/).forEach(line=>{
+      const t=String(line).replace(/\*\*/g,"").replace(/^\s*[-*•·]\s+/,"").trim();
+      const m=t.match(/^圖\s*(\d+)\s*(類型|面向|圖說)\s*[：:]\s*(.+)$/);
+      if(!m)return;
+      const i=+m[1]-1;if(!L[i]||grp.indexOf(i)<0)return;
+      let v=m[3].replace(/^（/,"").replace(/）$/,"").trim();
+      if(m[2]==="類型"){const hit=IMGT.slice(1).find(x=>v.indexOf(x)>=0);if(hit&&(over||L[i].type===IMGT[0])){L[i].type=hit;okN++}}
+      else if(m[2]==="面向"){const k=Object.keys(SECMAP).find(x=>v.indexOf(x)>=0);
+        if(k&&(over||!L[i].sec))L[i].sec=SECMAP[k]}
+      else if(over||!L[i].cap)L[i].cap=v.slice(0,40);
+    });
+    save();renderGal();
+  }
+  btn.disabled=false;btn.textContent=old;
+  const left=L.filter(g=>g.type===IMGT[0]).length;
+  galMsg(`判讀完成，${okN} 張已填入類型與面向。`+(left?`仍有 ${left} 張未判讀。`:"")
+    +(errs.length?`錯誤：${errs[0]}`:"請逐張檢查並修改。")+"　按「顯示 AI 原始回覆」可看模型原文。");
+}
+document.getElementById("galAI").onclick=function(){galAI(false,this)};
+document.getElementById("galAIover").onclick=function(){galAI(true,this)};
 
 load();render();extLinks();
 renderGal();
