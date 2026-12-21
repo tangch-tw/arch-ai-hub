@@ -331,7 +331,7 @@ table.cmp td{background:#fffdfa}
     <h3>案例要去哪裡找</h3>
     <p>本工具不自建案例庫，但單案分析頁上方的「資料帶入與外部查詢」可做兩件事。其一，以維基資料查詢案例，自動帶入名稱、建築師、完成年份、地點、建築類型、建築風格與坐標，並附上維基百科摘要與來源網址；其二，取得坐標後可查 OpenStreetMap，自動帶入地上與地下樓層數，並由建物輪廓估算建築面積。</p><p>另提供八個外部查詢連結（ArchDaily、Divisare、Google 圖片、Google 地圖、街景、維基百科、Google 學術、OpenStreetMap），會自動帶入案例名稱或坐標。ArchDaily 與 Divisare 等商業網站不開放跨網域讀取，靜態網頁無法自動抓取其內容，只能開啟連結自行查閱，這是技術限制而非省略。</p><p>ArchDaily 與 Divisare 不收錄中文條目，以中文名稱查詢一定是零結果。因此基本資料設有「原文／英文名稱」欄，維基資料查詢時會自動帶入，這三個國際網站的連結一律改以該名稱查詢。若該欄空白或仍查不到，請自行填入正確的英文或日文原名。</p><p>凡自動帶入的欄位都必須自行核對。維基資料的樓層、面積、年份欄位缺漏率高，OSM 的輪廓面積為估算值，兩者都不能直接當作正式數據引用。</p>
     <h3>AI 怎麼用</h3>
-    <p style="color:var(--mu);font-size:12.5px">程式版本　1151221-15　（若畫面與說明不符，請按 Ctrl+Shift+R 或 Cmd+Shift+R 強制重新整理）</p>
+    <p style="color:var(--mu);font-size:12.5px">程式版本　1151221-16　（若畫面與說明不符，請按 Ctrl+Shift+R 或 Cmd+Shift+R 強制重新整理）</p>
     <p>每個面向都有「複製 AI 提示詞」按鈕。把提示詞連同你找到的案例資料貼給 AI，取得初稿後務必自行查證再填入，並據實標示證據等級。AI 產出的內容若未經查證，一律屬於 C 級。</p>
     <h3>資料存放</h3>
     <p>所有資料只存在你自己的瀏覽器，不會上傳。換電腦或清除瀏覽資料前，請先匯出 JSON 備份。本工具不儲存案例圖片檔，上傳的圖片會壓縮後存於本機。</p>
@@ -360,6 +360,15 @@ table.cmp td{background:#fffdfa}
 
 <!-- ============ 案例庫 ============ -->
 <style>
+.asgn{border:1px solid var(--bd);border-radius:10px;padding:12px 14px;background:#f6f8f6;margin:10px 0}
+.asgnhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.asgnhead b{color:var(--c);font-size:15px}
+.asgng{margin-top:10px}
+.asgng>b{display:block;font-size:13px;color:var(--or2);margin:8px 0 4px}
+.asgnr{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:6px 2px;border-bottom:1px solid var(--bd)}
+.asgnr .n{font-size:14px;line-height:1.45}
+.asgnr .n small{display:block;color:var(--mu);font-size:12px;margin-top:1px}
+.asgnr .ok{font-size:12.5px;color:#2f7d5e;white-space:nowrap}
 .libstat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
 .libstat div{border:1px solid var(--bd);border-radius:8px;padding:10px 12px;background:#fbfaf7}
 .libstat b{display:block;font-size:24px;color:var(--c);line-height:1.3}
@@ -384,7 +393,31 @@ table.cmp td{background:#fffdfa}
 .libwall .tg i.c{background:#fdf0e8;color:#9c4a2f}
 </style>
 <section class="pane" id="p6" hidden>
-  <p class="hint">把累積的案例看成一座個人案例庫。統計依您自己填寫的欄位計算，空白欄位會歸入「未填」，所以這一頁同時也是填寫完整度的檢查表。點選任一張卡片可直接切到該案例繼續編輯。</p>
+  <p class="hint">上半部是課程的<b>指定案例清單</b>，由授課教師設定，點「建立案例」即帶入基本資料並自動查詢維基資料。下半部是你自己的分析進度，統計依你填寫的欄位計算，空白欄位會歸入「未填」。</p>
+
+  <div class="asgn" id="asgnWrap">
+    <div class="asgnhead">
+      <b>指定案例清單</b>
+      <span id="asgnCnt" style="font-size:13px;color:var(--mu)"></span>
+      <button class="btn sm" id="asgnEdit" style="margin-left:auto">教師設定清單</button>
+      <button class="btn sm" id="asgnExp">匯出清單</button>
+    </div>
+    <div id="asgnList"></div>
+    <div id="asgnBox" hidden>
+      <p class="note" style="margin:8px 0 4px">每行一個案例，以直線分隔，前兩欄必填：<br>
+        <code>中文名稱｜英文名稱｜建築師｜年份｜建築類型</code><br>
+        要分組就單獨寫一行 <code>#課題名稱</code>，之後的案例歸入該組。貼上後按「套用清單」。</p>
+      <textarea id="asgnTa" rows="10" style="width:100%;font-size:13px;font-family:monospace"
+        placeholder="#社會住宅&#10;Sluishuis｜Sluishuis｜BIG｜2022｜集合住宅&#10;八八雪梨公寓｜8 House｜BIG｜2010｜集合住宅"></textarea>
+      <div class="row1" style="margin-top:6px">
+        <button class="btn pri" id="asgnSave">套用清單</button>
+        <button class="btn" id="asgnCancel">取消</button>
+        <button class="btn" id="asgnClear">清空清單</button>
+        <span id="asgnMsg" style="font-size:13px;color:var(--g2)"></span>
+      </div>
+    </div>
+  </div>
+  <h3 style="margin:18px 0 0;font-size:16px;color:var(--c)">我的分析進度</h3>
   <div class="row1">
     <select id="libF1"></select><select id="libF2"></select><select id="libF3"></select><select id="libF4"></select>
     <button class="btn" id="libReset">清除篩選</button>
@@ -528,7 +561,7 @@ function meter(){
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;
   document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t===b));
   ["p1","p2","p3","p4","p5","p6"].forEach(p=>document.getElementById(p).hidden=(p!==b.dataset.p));
-  if(b.dataset.p==="p6")libRender();});
+  if(b.dataset.p==="p6"){asgnRender();libRender()}});
 
 const form=document.getElementById("form");
 form.addEventListener("input",e=>{
@@ -2165,6 +2198,84 @@ ${caseDigest(c)}
 }
 document.getElementById("galAI").onclick=function(){galAI(false,this)};
 document.getElementById("galAIover").onclick=function(){galAI(true,this)};
+
+/* ---------------- 指定案例清單 ---------------- */
+const ASGNKEY="cute-case-assigned";
+const ASGN_DEFAULT=[];
+function asgnLoad(){
+  try{const r=localStorage.getItem(ASGNKEY);if(r){const a=JSON.parse(r);if(Array.isArray(a))return a}}catch(e){}
+  return ASGN_DEFAULT.slice();
+}
+function asgnSaveList(a){try{localStorage.setItem(ASGNKEY,JSON.stringify(a))}catch(e){}}
+function asgnParse(txt){
+  const out=[];let grp="";
+  String(txt||"").split(/\r?\n/).forEach(line=>{
+    const t=line.trim();if(!t)return;
+    if(t[0]==="#"){grp=t.slice(1).trim();return}
+    const f=t.split(/[｜|]/).map(x=>x.trim());
+    if(!f[0])return;
+    out.push({g:grp,name:f[0],nameEn:f[1]||"",architect:f[2]||"",year:f[3]||"",btype:f[4]||""});});
+  return out;
+}
+function asgnText(a){
+  let out="",g=null;
+  a.forEach(r=>{if(r.g!==g){g=r.g;if(g)out+="#"+g+"\n"}
+    out+=[r.name,r.nameEn,r.architect,r.year,r.btype].join("｜").replace(/｜+$/,"")+"\n"});
+  return out;
+}
+function asgnRender(){
+  const a=asgnLoad(),host=document.getElementById("asgnList");
+  document.getElementById("asgnCnt").textContent=a.length?`共 ${a.length} 件`:"尚未設定";
+  if(!a.length){host.innerHTML=`<p class="note" style="margin:8px 0 0">授課教師尚未設定指定案例。教師可按右上角「教師設定清單」貼上清單，設定後只存在這台電腦的瀏覽器，匯出後可發給學生或交回系上統一上架。</p>`;return}
+  const groups=[];a.forEach(r=>{let g=groups.find(x=>x.g===r.g);if(!g){g={g:r.g,rows:[]};groups.push(g)}g.rows.push(r)});
+  host.innerHTML=groups.map(gr=>`<div class="asgng">${gr.g?`<b>${esc(gr.g)}</b>`:""}`+
+    gr.rows.map(r=>{
+      const done=DB.cases.find(c=>((c.d.basic||{}).name||c.title)===r.name);
+      const meta=[r.architect,r.year,r.btype].filter(Boolean).join("　|　");
+      return `<div class="asgnr"><div class="n">${esc(r.name)}${r.nameEn?`　<span style="color:var(--mu);font-size:12.5px">${esc(r.nameEn)}</span>`:""}
+        ${meta?`<small>${esc(meta)}</small>`:""}</div>
+        ${done?`<span class="ok">已建立　<button class="btn sm" data-asgngo="${esc(r.name)}">開啟</button></span>`
+              :`<button class="btn sm pri" data-asgnnew="${esc(r.name)}">建立案例</button>`}</div>`}).join("")+`</div>`).join("");
+}
+function asgnCreate(name){
+  const a=asgnLoad(),r=a.find(x=>x.name===name);if(!r)return;
+  const c=blank(r.name);
+  c.d.basic.name=r.name;
+  if(r.nameEn)c.d.basic.nameEn=r.nameEn;
+  if(r.architect)c.d.basic.architect=r.architect;
+  if(r.year)c.d.basic.year=r.year;
+  if(r.btype)c.d.basic.btype=r.btype;
+  DB.cases.push(c);DB.cur=c.id;save();render();renderGal();
+  document.getElementById("impQ").value=r.nameEn||r.name;
+  document.querySelector('.tab[data-p="p1"]').click();
+  window.scrollTo(0,0);
+  msg("impMsg","已由指定清單建立案例。按「查詢名稱」可向維基資料補齊年份、面積與座標，再上傳圖面並做八面向分析。");
+  const b=document.getElementById("impWiki");if(b)setTimeout(()=>b.click(),300);
+}
+(function(){
+  const box=document.getElementById("asgnBox"),ta=document.getElementById("asgnTa");
+  document.getElementById("asgnEdit").onclick=()=>{
+    ta.value=asgnText(asgnLoad());box.hidden=!box.hidden};
+  document.getElementById("asgnCancel").onclick=()=>{box.hidden=true};
+  document.getElementById("asgnSave").onclick=()=>{
+    const a=asgnParse(ta.value);
+    if(!a.length){msg("asgnMsg","沒有讀到任何案例，請檢查格式。");return}
+    asgnSaveList(a);asgnRender();libRender();box.hidden=true;
+    msg("asgnMsg",`已套用 ${a.length} 件。`)};
+  document.getElementById("asgnClear").onclick=async()=>{
+    if(await dialog({title:"清空指定清單",message:"清空後學生端就看不到指定案例，已建立的案例不受影響。確定清空？",ok:"清空",danger:1})===null)return;
+    asgnSaveList([]);ta.value="";asgnRender();msg("asgnMsg","已清空。")};
+  document.getElementById("asgnExp").onclick=()=>{
+    const a=asgnLoad();if(!a.length){msg("asgnMsg","清單是空的。");return}
+    dl(new Blob([asgnText(a)],{type:"text/plain;charset=utf-8"}),"指定案例清單.txt")
+      .then(ok=>msg("asgnMsg",ok?"已下載，可發給學生或交回系上統一上架。":"下載未完成。"))};
+  document.getElementById("asgnList").addEventListener("click",e=>{
+    const n=e.target.closest("[data-asgnnew]"),o=e.target.closest("[data-asgngo]");
+    if(n)return asgnCreate(n.dataset.asgnnew);
+    if(o){const c=DB.cases.find(x=>((x.d.basic||{}).name||x.title)===o.dataset.asgngo);
+      if(!c)return;DB.cur=c.id;save();render();renderGal();
+      document.querySelector('.tab[data-p="p1"]').click();window.scrollTo(0,0)}});
+})();
 
 load();render();extLinks();
 renderGal();
