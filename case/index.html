@@ -126,6 +126,15 @@ select.case{padding:8px 10px;border:1px solid var(--bd);border-radius:6px;min-wi
   .srcrow{display:flex;gap:6px;align-items:center;margin-top:6px}
   .srcrow label{font-size:12px;color:var(--mu);white-space:nowrap}
   .srcrow input{flex:1}
+  label .aib{margin-left:6px;font-size:10.5px;padding:1px 7px;border:1px solid var(--bd);border-radius:9px;
+    background:#fff;color:var(--g2);cursor:pointer;vertical-align:1px;font-weight:400}
+  label .aib:hover{border-color:var(--or);color:var(--or2);background:#fff8f2}
+  label .aib[disabled]{opacity:.5;cursor:default}
+  .aipanel{background:var(--g3);border:1px solid var(--bd);border-radius:8px;padding:12px 14px;margin:12px 0}
+  .aipanel .row1{margin:0 0 8px}
+  .aipanel input[type=password],.aipanel input[type=text]{min-width:180px}
+  .aiwarn{font-size:12.5px;color:var(--c);line-height:1.5;margin-top:6px}
+  .aistat{font-size:13px;color:var(--g2)}
   .sum{background:#fff;border:1px solid var(--bd);border-radius:6px;padding:10px;font-size:14px;margin-top:8px;max-height:150px;overflow:auto}
   .links{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
   .links a{font-size:13px;padding:5px 11px;border:1px solid var(--bd);border-radius:14px;background:#fff;text-decoration:none;color:var(--g)}
@@ -154,6 +163,33 @@ select.case{padding:8px 10px;border:1px solid var(--bd);border-radius:6px;min-wi
       <span id="picMsg" style="font-size:13px;color:var(--g2)"></span>
     </div>
     <div class="pics" id="impPics"></div>
+    <div class="aipanel" id="aiPanel">
+      <div class="row1">
+        <b style="font-size:14px;color:var(--g)">AI 協助設定</b>
+        <select id="aiProv">
+          <option value="gemini">Google Gemini（學校帳號）</option>
+          <option value="openai">OpenAI</option>
+          <option value="anthropic">Anthropic Claude</option>
+          <option value="custom">其他（OpenAI 相容端點）</option>
+        </select>
+        <input type="text" id="aiModel" placeholder="模型名稱" style="width:190px">
+        <input type="password" id="aiKey" placeholder="貼上 API 金鑰" style="width:200px" autocomplete="off">
+        <label style="font-size:12.5px;display:flex;align-items:center;gap:4px;white-space:nowrap">
+          <input type="checkbox" id="aiRemember"> 記住在這台電腦</label>
+        <button class="btn sm" id="aiTest">測試</button>
+        <button class="btn sm" id="aiClear">清除金鑰</button>
+        <span id="aiMsg" class="aistat"></span>
+      </div>
+      <div class="row1" id="aiCustomRow" style="display:none">
+        <input type="text" id="aiBase" placeholder="端點網址，例如 https://your-host/v1/chat/completions" style="flex:1;min-width:320px">
+      </div>
+      <div class="row1">
+        <button class="btn gre" id="aiAll">AI 產生完整分析（只填空白欄位）</button>
+        <button class="btn" id="aiAllOver">重新產生全部（覆寫既有內容）</button>
+      </div>
+      <p class="aiwarn">金鑰只存在你自己的瀏覽器，直接送給你選的服務商，不會經過本站或任何第三方。預設只保留到關閉瀏覽器為止；勾選「記住在這台電腦」才會長期保存，<b>共用電腦請不要勾選</b>，用完請按「清除金鑰」。費用由金鑰持有人自行負擔。</p>
+      <p class="note" style="margin-top:4px">沒有金鑰也能用：下方「產生完整分析草稿提示詞」會把已知事實與維基條文組成提示詞，複製後貼到任何 AI 工具，再把回覆整段貼回來即可。</p>
+    </div>
     <div class="row1" style="margin-top:14px;border-top:1px solid var(--bd);padding-top:12px">
       <button class="btn gre" id="draftGen">產生完整分析草稿提示詞</button>
       <button class="btn" id="draftShow">貼回 AI 回覆</button>
@@ -307,7 +343,7 @@ const SCHEMA=[
     {k:"road",l:"臨路情形",t:"text"},{k:"neighbor",l:"鄰棟關係",t:"text"},{k:"orient",l:"主要朝向",t:"text"},{k:"climate",l:"氣候條件",t:"text"},
     {k:"resp",l:"基地回應策略",t:"ta",full:1},{k:"simg",l:"外觀照片（選填，會壓縮後存於本機）",t:"img",full:1}]},
 {k:"massing",no:"3",t:"量體操作",p:"請以動詞描述這個案例的量體操作（例如切、挖、抬、退、轉、疊、錯、挑、圍），說明每個操作的位置與目的，並指出哪些操作是為了回應基地條件、哪些是為了機能或造型。",
- f:[{k:"verbs",l:"量體操作動詞（可複選）",t:"chips",o:["切","削","挖","抬","退","轉","疊","扭","錯","挑","圍","分","連","凹","穿"],full:1},
+ f:[{k:"verbs",l:"量體操作動詞（可複選）",t:"chips",o:["切","削","挖","埋","抬","退","轉","疊","扭","錯","挑","圍","分","連","凹","穿"],full:1},
     {k:"mdesc",l:"量體操作說明",t:"ta",full:1},
     {k:"mimg",l:"量體示意圖（選填，會壓縮後存於本機）",t:"img",full:1}]},
 {k:"plan",no:"4",t:"平面與動線",p:"請依平面圖說明：主要入口的位置與數量、垂直動線（樓梯與電梯）的配置邏輯、公共與私密空間如何分區、平面屬於哪一種型態。請說明你是從哪一張圖判讀出來的。",
@@ -348,11 +384,13 @@ const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").rep
 /* ---------------- 表單 ---------------- */
 function fieldHtml(s,f,v){
   const id=`${s.k}__${f.k}`,cls=f.full?"f full":"f";
-  if(f.t==="ta")return `<div class="${cls}"><label>${f.l}</label><textarea data-f="${id}">${esc(v)}</textarea></div>`;
-  if(f.t==="sel")return `<div class="${cls}"><label>${f.l}</label><select data-f="${id}">${f.o.map(o=>`<option value="${esc(o)}"${o===v?" selected":""}>${o||"（請選擇）"}</option>`).join("")}</select></div>`;
-  if(f.t==="num")return `<div class="${cls}"><label>${f.l}</label><input type="number" step="any" min="0" data-f="${id}" value="${esc(v)}"></div>`;
-  if(f.t==="chips"){const a=Array.isArray(v)?v:[];return `<div class="${cls}"><label>${f.l}</label><div class="chips" data-chips="${id}">${f.o.map(o=>`<button type="button" class="chip${a.includes(o)?" on":""}" data-v="${o}">${o}</button>`).join("")}</div></div>`}
-  if(f.t==="seq"){const a=Array.isArray(v)?v:[];return `<div class="${cls}"><label>${f.l}</label><div class="seq" data-seq="${id}">${a.map((x,i)=>`<span class="node"><input value="${esc(x)}" data-i="${i}"><button type="button" class="del" data-i="${i}">×</button></span>`).join("")}<button type="button" class="btn sm" data-add="1">＋ 加節點</button></div></div>`}
+  const noAI=f.t==="img"||["name","nameEn","nameJa"].indexOf(f.k)>=0;
+  const L=`<label>${f.l}${noAI?"":`<button type="button" class="aib" data-aif="${id}" title="由 AI 產生這一欄的草稿">AI 產生</button>`}</label>`;
+  if(f.t==="ta")return `<div class="${cls}">${L}<textarea data-f="${id}">${esc(v)}</textarea></div>`;
+  if(f.t==="sel")return `<div class="${cls}">${L}<select data-f="${id}">${f.o.map(o=>`<option value="${esc(o)}"${o===v?" selected":""}>${o||"（請選擇）"}</option>`).join("")}</select></div>`;
+  if(f.t==="num")return `<div class="${cls}">${L}<input type="number" step="any" min="0" data-f="${id}" value="${esc(v)}"></div>`;
+  if(f.t==="chips"){const a=Array.isArray(v)?v:[];return `<div class="${cls}">${L}<div class="chips" data-chips="${id}">${f.o.map(o=>`<button type="button" class="chip${a.includes(o)?" on":""}" data-v="${o}">${o}</button>`).join("")}</div></div>`}
+  if(f.t==="seq"){const a=Array.isArray(v)?v:[];return `<div class="${cls}">${L}<div class="seq" data-seq="${id}">${a.map((x,i)=>`<span class="node"><input value="${esc(x)}" data-i="${i}"><button type="button" class="del" data-i="${i}">×</button></span>`).join("")}<button type="button" class="btn sm" data-add="1">＋ 加節點</button></div></div>`}
   if(f.t==="img"){const cr=((cur().cr||{})[f.k]||{}).cr||"";
     return `<div class="${cls}"><label>${f.l}</label><div>
       <div class="imgrow"><input type="file" accept="image/*" data-img="${id}">
@@ -362,11 +400,11 @@ function fieldHtml(s,f,v){
       <div class="srcrow"><label>圖片來源</label><input type="text" data-isrc="${f.k}" value="${esc(cr)}" placeholder="請填網址或出處，輸出圖面會一併印出"></div></div>`:""}
       </div></div>`}
   if(f.t==="good"||f.t==="bad"){const a=Array.isArray(v)?v:[];const bad=f.t==="bad";
-    return `<div class="${cls}"><label>${f.l}</label><div class="rows" data-rows="${id}" data-kind="${f.t}">${a.map((r,i)=>bad
+    return `<div class="${cls}">${L}<div class="rows" data-rows="${id}" data-kind="${f.t}">${a.map((r,i)=>bad
       ?`<div class="row two"><input placeholder="項目" value="${esc(r.item)}" data-i="${i}" data-k="item"><select data-i="${i}" data-k="reason">${BADR.map(o=>`<option${o===r.reason?" selected":""}>${o}</option>`).join("")}</select><button type="button" class="del" data-i="${i}">×</button></div>`
       :`<div class="row"><input placeholder="項目" value="${esc(r.item)}" data-i="${i}" data-k="item"><input placeholder="理由" value="${esc(r.reason)}" data-i="${i}" data-k="reason"><input placeholder="如何轉化到我的設計" value="${esc(r.transfer||"")}" data-i="${i}" data-k="transfer"><button type="button" class="del" data-i="${i}">×</button></div>`).join("")}
       <button type="button" class="btn sm" data-add="1">＋ 新增一項</button></div></div>`}
-  return `<div class="${cls}"><label>${f.l}</label><input data-f="${id}" value="${esc(v)}"></div>`;
+  return `<div class="${cls}">${L}<input data-f="${id}" value="${esc(v)}"></div>`;
 }
 function calcHtml(d){
   const sa=+d.siteArea||0,fa=+d.floorArea||0,ba=+d.bldgArea||0,n=(+d.fAbove||0)+(+d.fBelow||0);
@@ -381,7 +419,8 @@ function render(){
     return `<section class="sec" data-s="${s.k}"><h2><span class="no">${s.no}</span>${s.t}<span class="arw">▾</span></h2>
     <div class="body"><div class="grid">${s.f.map(f=>fieldHtml(s,f,d[f.k])).join("")}${s.k==="basic"?calcHtml(d):""}</div>
     <div class="ev"><span class="lb">證據等級</span>${Object.keys(EVL).map(v=>`<button type="button" class="evb${c.ev[s.k]===v?" on":""}" data-ev="${s.k}" data-v="${v}">${EVL[v]}</button>`).join("")}
-    <button type="button" class="btn sm" data-prompt="${s.k}" style="margin-left:auto">複製 AI 提示詞</button></div></div></section>`;
+    <button type="button" class="btn sm" data-aisec="${s.k}" style="margin-left:auto">AI 產生本面向</button>
+    <button type="button" class="btn sm" data-prompt="${s.k}">複製提示詞</button></div></div></section>`;
   }).join("");
   sel();meter();if(typeof extLinks==='function')extLinks();
 }
@@ -1273,44 +1312,234 @@ document.getElementById("draftShow").onclick=()=>{
   w.style.display=w.style.display==="none"?"block":"none";
   if(w.style.display==="block"){document.getElementById("draftBox").value="";draftMsg("把 AI 的回覆整段貼在下方，再按「填入八個面向」。")}
 };
-document.getElementById("draftApply").onclick=async()=>{
-  const txt=document.getElementById("draftBox").value.trim();
-  if(!txt){draftMsg("請先貼上 AI 的回覆。");return}
+function applyDraft(txt,opt){
+  opt=opt||{};
   const c=cur(),LAB2SEC={};Object.keys(SECLAB).forEach(k=>LAB2SEC[SECLAB[k]]=k);
   const L2K={};SCHEMA.forEach(sc=>{L2K[sc.k]={};sc.f.forEach(f=>{L2K[sc.k][f.l.replace(/（.*?）/g,"").trim()]=f.k})});
+  const has=v=>Array.isArray(v)?v.length>0:!!String(v||"").trim();
   let sec=null,filled=0,touched={},good=[],bad=[];
-  txt.split(/\r?\n/).forEach(line=>{
+  String(txt).split(/\r?\n/).forEach(line=>{
     const h=line.match(/^\s*[\[【]\s*([^\]】]+?)\s*[\]】]\s*$/);
     if(h){sec=LAB2SEC[h[1].trim()]||null;return}
     if(!sec)return;
-    const m=line.match(/^\s*([^：:]{2,14})\s*[：:]\s*(.+)$/);
+    if(opt.only&&sec!==opt.only)return;
+    const m=line.match(/^\s*([^：:]{2,16})\s*[：:]\s*(.+)$/);
     if(!m)return;
     const lab=m[1].trim();let val=m[2].trim();
     if(!val||/^無資料$/.test(val))return;
     if(sec==="lesson"){
       const parts=val.split(/[｜|]/).map(x=>x.trim()).filter(Boolean);
-      if(/^可借鏡/.test(lab)&&parts.length)good.push({item:parts[0],reason:parts[1]||"",transfer:parts[2]||""});
-      else if(/^不可借鏡/.test(lab)&&parts.length)bad.push({item:parts[0],reason:parts[1]||"其他"});
+      if(/可借鏡/.test(lab)&&!/不可/.test(lab)&&parts.length)good.push({item:parts[0],reason:parts[1]||"",transfer:parts[2]||""});
+      else if(/不可借鏡/.test(lab)&&parts.length)bad.push({item:parts[0],reason:BADR.indexOf(parts[1])>=0?parts[1]:"其他"});
       touched.lesson=1;return;
     }
     const key=L2K[sec]&&L2K[sec][lab];
     if(!key)return;
-    if(key==="verbs"){c.d[sec][key]=val.split(/[、,，\s]+/).map(x=>x.trim()).filter(Boolean).slice(0,6)}
-    else if(key==="nodes"){c.d[sec][key]=val.split(/→|->|、|，/).map(x=>x.trim()).filter(Boolean).slice(0,8)}
-    else if(key==="name"||key==="nameEn"||key==="nameJa"){return}
-    else {c.d[sec][key]=val}
+    if(["name","nameEn","nameJa"].indexOf(key)>=0)return;
+    if(!opt.overwrite&&has(c.d[sec][key]))return;
+    if(key==="verbs"){const o=(SCHEMA.find(x=>x.k===sec).f.find(x=>x.k===key).o)||[];
+      const v=val.split(/[、,，\s]+/).map(x=>x.trim()).filter(x=>o.indexOf(x)>=0).slice(0,6);
+      if(!v.length)return; c.d[sec][key]=v}
+    else if(key==="nodes"){const v=val.split(/→|->|、|，/).map(x=>x.trim()).filter(Boolean).slice(0,8);
+      if(!v.length)return; c.d[sec][key]=v}
+    else c.d[sec][key]=val;
     filled++;touched[sec]=1;
   });
-  if(good.length)c.d.lesson.good=good.slice(0,5);
-  if(bad.length)c.d.lesson.bad=bad.slice(0,5);
-  if(!filled&&!good.length&&!bad.length){
-    tell("沒有填入任何欄位","貼上的內容不符合格式。請確認 AI 的回覆保留了 [面向名稱] 的方括號標題，以及「欄位名稱：內容」的冒號格式。\n\n若 AI 自行改寫了格式，請要求它重新依提示詞的輸出格式作答。");
-    return}
+  if(good.length&&(opt.overwrite||!(c.d.lesson.good||[]).filter(r=>r.item).length)){c.d.lesson.good=good.slice(0,5);filled+=good.length}
+  if(bad.length&&(opt.overwrite||!(c.d.lesson.bad||[]).filter(r=>r.item).length)){c.d.lesson.bad=bad.slice(0,5);filled+=bad.length}
   Object.keys(touched).forEach(k=>{if(k!=="basic"&&!c.ev[k])c.ev[k]="C"});
-  save();render();
+  if(filled){save();render()}
+  return filled;
+}
+document.getElementById("draftApply").onclick=async()=>{
+  const txt=document.getElementById("draftBox").value.trim();
+  if(!txt){draftMsg("請先貼上 AI 的回覆。");return}
+  const n=applyDraft(txt,{overwrite:true});
+  if(!n){tell("沒有填入任何欄位","貼上的內容不符合格式。請確認 AI 的回覆保留了 [面向名稱] 的方括號標題，以及「欄位名稱：內容」的冒號格式。\n\n若 AI 自行改寫了格式，請要求它重新依提示詞的輸出格式作答。");return}
   document.getElementById("draftWrap").style.display="none";
-  draftMsg(`已填入 ${filled} 個欄位、可借鏡 ${good.length} 項、不可借鏡 ${bad.length} 項，相關面向已標為 C 個人推測。請逐欄查證後修改並重標證據等級。`);
+  draftMsg(`已填入 ${n} 項，相關面向已標為 C 個人推測。請逐欄查證後修改並重標證據等級。`);
 };
+
+/* ---------------- AI 協助：金鑰設定與呼叫 ---------------- */
+const AIDEF={gemini:"gemini-2.0-flash",openai:"gpt-4o-mini",anthropic:"claude-3-5-haiku-latest",custom:""};
+const aiMsg=t=>msg("aiMsg",t);
+function aiStore(){try{return localStorage.getItem("archAIcfg")?localStorage:sessionStorage}catch(e){return null}}
+function aiLoad(){
+  let raw=null;
+  try{raw=localStorage.getItem("archAIcfg")||sessionStorage.getItem("archAIcfg")}catch(e){}
+  const c=raw?JSON.parse(raw):{prov:"gemini",model:AIDEF.gemini,key:"",base:"",remember:false};
+  document.getElementById("aiProv").value=c.prov||"gemini";
+  document.getElementById("aiModel").value=c.model||AIDEF[c.prov||"gemini"];
+  document.getElementById("aiKey").value=c.key||"";
+  document.getElementById("aiBase").value=c.base||"";
+  document.getElementById("aiRemember").checked=!!c.remember;
+  document.getElementById("aiCustomRow").style.display=(c.prov==="custom")?"flex":"none";
+  aiMsg(c.key?"金鑰已設定。":"尚未設定金鑰。");
+}
+function aiCfg(){return {prov:document.getElementById("aiProv").value,
+  model:document.getElementById("aiModel").value.trim()||AIDEF[document.getElementById("aiProv").value],
+  key:document.getElementById("aiKey").value.trim(),
+  base:document.getElementById("aiBase").value.trim(),
+  remember:document.getElementById("aiRemember").checked}}
+function aiSave(){
+  const c=aiCfg();const raw=JSON.stringify(c);
+  try{if(c.remember){localStorage.setItem("archAIcfg",raw);sessionStorage.removeItem("archAIcfg")}
+      else{sessionStorage.setItem("archAIcfg",raw);localStorage.removeItem("archAIcfg")}}catch(e){}
+}
+["aiProv","aiModel","aiKey","aiBase","aiRemember"].forEach(id=>{
+  document.getElementById(id).addEventListener("change",()=>{
+    if(id==="aiProv"){const pv=document.getElementById("aiProv").value;
+      document.getElementById("aiModel").value=AIDEF[pv]||"";
+      document.getElementById("aiCustomRow").style.display=(pv==="custom")?"flex":"none"}
+    aiSave();aiMsg(aiCfg().key?"已更新設定。":"尚未設定金鑰。")});
+});
+document.getElementById("aiClear").onclick=()=>{
+  document.getElementById("aiKey").value="";
+  try{localStorage.removeItem("archAIcfg");sessionStorage.removeItem("archAIcfg")}catch(e){}
+  aiMsg("金鑰已清除。")};
+async function aiCall(prompt,maxTok){
+  const c=aiCfg();
+  if(!c.key)throw new Error("尚未設定 API 金鑰");
+  const mt=maxTok||1400;
+  if(c.prov==="gemini"){
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(c.model)}:generateContent?key=${encodeURIComponent(c.key)}`,
+      {method:"POST",headers:{"Content-Type":"application/json"},
+       body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.3,maxOutputTokens:mt}})});
+    const j=await r.json();
+    if(!r.ok)throw new Error((j.error&&j.error.message)||("HTTP "+r.status));
+    const cand=(j.candidates||[])[0];
+    return ((((cand||{}).content||{}).parts||[]).map(x=>x.text||"").join("")).trim();
+  }
+  if(c.prov==="anthropic"){
+    const r=await fetch("https://api.anthropic.com/v1/messages",
+      {method:"POST",headers:{"Content-Type":"application/json","x-api-key":c.key,
+        "anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+       body:JSON.stringify({model:c.model,max_tokens:mt,temperature:0.3,messages:[{role:"user",content:prompt}]})});
+    const j=await r.json();
+    if(!r.ok)throw new Error((j.error&&j.error.message)||("HTTP "+r.status));
+    return (j.content||[]).map(x=>x.text||"").join("").trim();
+  }
+  const url=c.prov==="custom"?(c.base||""):"https://api.openai.com/v1/chat/completions";
+  if(!url)throw new Error("請填入自訂端點網址");
+  const r=await fetch(url,{method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+c.key},
+    body:JSON.stringify({model:c.model,temperature:0.3,max_tokens:mt,messages:[{role:"user",content:prompt}]})});
+  const j=await r.json();
+  if(!r.ok)throw new Error((j.error&&j.error.message)||("HTTP "+r.status));
+  return (((j.choices||[])[0]||{}).message||{}).content||"";
+}
+document.getElementById("aiTest").onclick=async()=>{
+  aiSave();aiMsg("測試中…");
+  try{const t=await aiCall("請只回覆兩個字：可用",40);
+    aiMsg("連線成功，模型回覆："+String(t).slice(0,20));
+  }catch(e){aiMsg("連線失敗："+String(e.message).slice(0,110))}
+};
+/* 共用：案例脈絡與維基條文快取 */
+const WKC={};
+async function caseContext(c,limit){
+  const B=c.d.basic;
+  const facts=[["案例名稱",B.name],["英文名稱",B.nameEn],["日文名稱",B.nameJa],["建築師",B.architect],["完成年份",B.year],
+    ["地點",B.location],["建築類型",B.btype],["基地面積",B.siteArea&&B.siteArea+" m²"],["建築面積",B.bldgArea&&B.bldgArea+" m²"],
+    ["樓地板面積",B.floorArea&&B.floorArea+" m²"],["地上樓層",B.fAbove],["地下樓層",B.fBelow],["資料來源",B.source]]
+    .filter(x=>x[1]).map(x=>`${x[0]}：${x[1]}`).join("\n");
+  if(WKC[c.id]===undefined){const wk=await wikiFullText(B);WKC[c.id]=wk?wk.text:""}
+  const wt=WKC[c.id]?WKC[c.id].slice(0,limit||3000):"";
+  return `【已知事實】\n${facts}\n`+(wt?`\n【維基百科條目節錄】\n${wt}\n`:"\n【注意】查無維基百科條目，請僅依你確實知道的資料作答。\n");
+}
+const AIRULES=`【規則】\n1. 以繁體中文、台灣建築用語書寫。\n2. 資料不足就回「無資料」，不要編造數字、材料或年份。\n3. 可依建築常識合理判讀，但判讀而非原文記載者，句末加「（判讀）」。\n4. 不要加開場白或結語。`;
+function markC(c,sec){if(sec!=="basic"&&!c.ev[sec])c.ev[sec]="C"}
+/* 單一欄位 */
+async function aiField(id,btn){
+  const [sec,key]=id.split("__");
+  const sc=SCHEMA.find(x=>x.k===sec),f=sc.f.find(x=>x.k===key);
+  const c=cur();
+  if(!c.d.basic.name){tell("請先填案例名稱","AI 需要知道這是哪一個案例，請先在基本資料填入或查詢案例名稱。");return}
+  btn.disabled=true;const old=btn.textContent;btn.textContent="產生中…";
+  try{
+    const ctx=await caseContext(c,2600);
+    let ask;
+    if(f.t==="chips")ask=`請從以下動詞中選出二至四個最能描述這個案例量體操作的：${(f.o||[]).join("、")}。只回答動詞本身，以頓號分隔，不要解釋。`;
+    else if(f.t==="seq")ask=`請列出由外到內四至六個空間序列節點，只回答節點名稱，以 → 分隔，不要解釋。`;
+    else if(f.t==="sel")ask=`請從以下選項中選一個最適合的：${(f.o||[]).filter(Boolean).join("、")}。只回答選項本身。`;
+    else if(f.t==="good")ask=`請列出三項可借鏡點，每項一行，格式為：做法｜為什麼值得借鏡｜怎麼轉用到台灣的設計。不要編號。`;
+    else if(f.t==="bad")ask=`請列出三項不可借鏡點，每項一行，格式為：做法｜原因。原因只能是：${BADR.filter(Boolean).join("、")} 其中之一。不要編號。`;
+    else ask=`請寫出「${sc.t}」面向中「${f.l.replace(/（.*?）/g,"")}」這一欄的內容，一至三句，直接寫內容本身。`;
+    const out=await aiCall(`你是建築設計課的案例分析助教。\n\n${ctx}\n${AIRULES}\n\n【任務】\n${ask}`,600);
+    const t=String(out).trim();
+    if(!t||/^無資料$/.test(t)){aiMsg("AI 回覆查無資料，此欄保持原狀。");return}
+    if(f.t==="chips")c.d[sec][key]=t.split(/[、,，\s]+/).map(x=>x.trim()).filter(x=>(f.o||[]).indexOf(x)>=0).slice(0,6);
+    else if(f.t==="seq")c.d[sec][key]=t.split(/→|->|、|，/).map(x=>x.trim()).filter(Boolean).slice(0,8);
+    else if(f.t==="good")c.d[sec][key]=t.split(/\r?\n/).map(l=>l.replace(/^\s*\d+[.、)]\s*/,"").split(/[｜|]/).map(x=>x.trim()))
+      .filter(a=>a[0]).map(a=>({item:a[0],reason:a[1]||"",transfer:a[2]||""})).slice(0,5);
+    else if(f.t==="bad")c.d[sec][key]=t.split(/\r?\n/).map(l=>l.replace(/^\s*\d+[.、)]\s*/,"").split(/[｜|]/).map(x=>x.trim()))
+      .filter(a=>a[0]).map(a=>({item:a[0],reason:BADR.indexOf(a[1])>=0?a[1]:"其他"})).slice(0,5);
+    else {
+      let v=t.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)[0]||"";
+      v=v.replace(/^[^：:]{2,16}[：:]\s*/,"").replace(/^[「『]|[」』]$/g,"").trim();
+      if(!v||/^無資料$/.test(v)){aiMsg("AI 回覆查無資料，此欄保持原狀。");return}
+      c.d[sec][key]=v;
+    }
+    markC(c,sec);save();render();
+    aiMsg(`已產生「${f.l.replace(/（.*?）/g,"")}」，請自行查證後修改。`);
+  }catch(e){aiMsg("產生失敗："+String(e.message).slice(0,110))}
+  finally{btn.disabled=false;btn.textContent=old}
+}
+/* 單一面向 */
+async function aiSection(sk,btn){
+  const sc=SCHEMA.find(x=>x.k===sk),c=cur();
+  if(!c.d.basic.name){tell("請先填案例名稱","AI 需要知道這是哪一個案例，請先在基本資料填入或查詢案例名稱。");return}
+  btn.disabled=true;const old=btn.textContent;btn.textContent="產生中…";
+  try{
+    const ctx=await caseContext(c,4000);
+    const spec=(sk==="lesson")
+      ?`可借鏡：做法｜為什麼值得借鏡｜怎麼轉用到台灣的設計\n（三行）\n不可借鏡：做法｜原因（原因限：${BADR.filter(Boolean).join("、")}）\n（三行）`
+      :sc.f.filter(f=>f.t!=="img"&&["name","nameEn","nameJa"].indexOf(f.k)<0).map(f=>{
+         const lab=f.l.replace(/（.*?）/g,"").trim();
+         if(f.t==="chips")return lab+"：從 "+(f.o||[]).join("、")+" 中選二至四個，以頓號分隔";
+         if(f.t==="seq")return lab+"：由外到內四至六個，以 → 分隔";
+         return lab+"：";}).join("\n");
+    const out=await aiCall(`你是建築設計課的案例分析助教。\n\n${ctx}\n${AIRULES}\n\n【任務】\n請完成「${sc.t}」這一個面向，嚴格依下列格式輸出，每欄一行：\n\n${spec}`,1200);
+    const n=applyDraft(`[${SECLAB[sk]}]\n`+out,{only:sk});
+    if(!n){aiMsg("AI 回覆格式不符，未填入任何欄位。請再按一次。");return}
+    aiMsg(`「${sc.t}」已產生 ${n} 項，標為 C 個人推測，請自行查證後修改。`);
+  }catch(e){aiMsg("產生失敗："+String(e.message).slice(0,110))}
+  finally{btn.disabled=false;btn.textContent=old}
+}
+/* 全案 */
+async function aiWhole(overwrite,btn){
+  const c=cur();
+  if(!c.d.basic.name){tell("請先填案例名稱","AI 需要知道這是哪一個案例，請先在基本資料填入或查詢案例名稱。");return}
+  if(overwrite){const ok=await dialog({title:"重新產生全部",message:"這會覆寫八個面向中既有的內容，包含你自己寫的部分。確定嗎？",ok:"確定覆寫",cancel:"取消",danger:1});
+    if(!ok)return}
+  btn.disabled=true;const old=btn.textContent;
+  try{
+    const ctx=await caseContext(c,7000);
+    let total=0;
+    for(const sc of SCHEMA){
+      if(sc.k==="basic")continue;
+      btn.textContent=`產生中…${sc.t}`;
+      const spec=(sc.k==="lesson")
+        ?`可借鏡：做法｜為什麼值得借鏡｜怎麼轉用到台灣的設計\n（三行）\n不可借鏡：做法｜原因（原因限：${BADR.filter(Boolean).join("、")}）\n（三行）`
+        :sc.f.filter(f=>f.t!=="img").map(f=>{
+           const lab=f.l.replace(/（.*?）/g,"").trim();
+           if(f.t==="chips")return lab+"：從 "+(f.o||[]).join("、")+" 中選二至四個，以頓號分隔";
+           if(f.t==="seq")return lab+"：由外到內四至六個，以 → 分隔";
+           return lab+"：";}).join("\n");
+      try{
+        const out=await aiCall(`你是建築設計課的案例分析助教。\n\n${ctx}\n${AIRULES}\n\n【任務】\n請完成「${sc.t}」這一個面向，嚴格依下列格式輸出，每欄一行：\n\n${spec}`,1200);
+        total+=applyDraft(`[${SECLAB[sc.k]}]\n`+out,{only:sc.k,overwrite:overwrite});
+      }catch(e){aiMsg(`${sc.t} 產生失敗：`+String(e.message).slice(0,80))}
+    }
+    aiMsg(`完成，共填入 ${total} 項，相關面向已標為 C 個人推測。接下來請逐欄修改、增減、補充，並重新標示證據等級。`);
+  }finally{btn.disabled=false;btn.textContent=old}
+}
+document.getElementById("aiAll").onclick=function(){aiWhole(false,this)};
+document.getElementById("aiAllOver").onclick=function(){aiWhole(true,this)};
+document.getElementById("form").addEventListener("click",e=>{
+  const a=e.target.closest("[data-aif]");if(a){aiField(a.dataset.aif,a);return}
+  const b=e.target.closest("[data-aisec]");if(b){aiSection(b.dataset.aisec,b);return}
+});
+aiLoad();
 
 load();render();extLinks();
 document.getElementById('caseSel').addEventListener('change',extLinks);
