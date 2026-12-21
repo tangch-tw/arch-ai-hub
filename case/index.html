@@ -1370,7 +1370,7 @@ document.getElementById("draftApply").onclick=async()=>{
 };
 
 /* ---------------- AI 協助：金鑰設定與呼叫 ---------------- */
-const AIDEF={gemini:"gemini-2.0-flash",vertex:"gemini-2.0-flash",openai:"gpt-4o-mini",anthropic:"claude-3-5-haiku-latest",custom:""};
+const AIDEF={gemini:"",vertex:"",openai:"",anthropic:"",custom:""};
 function keyHint(prov,key){
   const k=String(key||"").trim();
   if(!k)return "";
@@ -1405,7 +1405,7 @@ function aiLoad(){
 function aiModelVal(){
   const sel=document.getElementById("aiModel").value;
   if(sel==="__other"||!sel)return document.getElementById("aiModelCustom").value.trim();
-  return sel}
+  return isPlaceholder(sel)?"":sel}
 function aiCfg(){return {prov:document.getElementById("aiProv").value,
   model:aiModelVal()||AIDEF[document.getElementById("aiProv").value],
   key:document.getElementById("aiKey").value.trim(),
@@ -1447,7 +1447,23 @@ async function aiCall(prompt,maxTok){
     const r=await fetch(url,{method:"POST",headers:hdr,
        body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:0.3,maxOutputTokens:mt}})});
     const j=await r.json();
-    if(!r.ok)throw new Error((j.error&&j.error.message)||("HTTP "+r.status));
+    if(!r.ok){
+      const em=String((j.error&&j.error.message)||("HTTP "+r.status));
+      const alt=em.match(/use\s+models\/([A-Za-z0-9._-]+)/);
+      if(alt&&!aiCall._retried){
+        aiCall._retried=true;
+        try{
+          const el=document.getElementById("aiModel");
+          if(![...el.options].some(o=>o.value===alt[1])){
+            const op=document.createElement("option");op.value=op.textContent=alt[1];el.insertBefore(op,el.firstChild);}
+          el.value=alt[1];aiSave();
+          aiMsg(`原模型已停用，已自動改用 ${alt[1]}。`);
+          const out=await aiCall(prompt,maxTok);
+          aiCall._retried=false;return out;
+        }catch(e2){aiCall._retried=false;throw e2}
+      }
+      throw new Error(em);
+    }
     const cand=(j.candidates||[])[0];
     return ((((cand||{}).content||{}).parts||[]).map(x=>x.text||"").join("")).trim();
   }
@@ -1472,7 +1488,7 @@ async function aiCall(prompt,maxTok){
 document.getElementById("aiTest").onclick=async()=>{
   aiSave();const c=aiCfg();
   if(!c.key){aiMsg("請先貼上 API 金鑰。");return}
-  if(!c.model){aiMsg("請先選擇或輸入模型名稱。");return}
+  if(!c.model){aiMsg("請先按「讀取可用模型」，再從下拉選單選一個模型。");return}
   const kh=keyHint(c.prov,c.key);
   if(kh){aiMsg(kh);return}
   aiMsg(`測試中…（${c.prov}／${c.model}）`);
@@ -1483,6 +1499,7 @@ document.getElementById("aiTest").onclick=async()=>{
     const m=String(e.message);
     let hint="";
     if(/API key not valid|invalid x-api-key|Incorrect API key/i.test(m))hint="　→ 金鑰不正確，請重新複製。";
+    else if(/no longer available|deprecated/i.test(m))hint="　→ 這個模型已停用，請按「讀取可用模型」改選。";
     else if(/not found|does not exist|NOT_FOUND|404/i.test(m))hint="　→ 模型名稱不適用這把金鑰，請按「讀取可用模型」。";
     else if(/permission|PERMISSION_DENIED|403/i.test(m))hint="　→ 金鑰可能設了網站限制，或專案未啟用此 API。";
     else if(/quota|RESOURCE_EXHAUSTED|429/i.test(m))hint="　→ 額度或頻率已達上限，請稍後再試。";
@@ -1669,11 +1686,14 @@ document.getElementById("impLinks").addEventListener("click",e=>{
   adOpen(B.nameEn||B.name,B.architect,b,t=>msg("impMsg",t),B.year||"");
 });
 /* ---------------- 模型清單 ---------------- */
+/* 這些只是尚未讀取清單前的暫用項目。各家模型汰換很快，實際可用名稱一律以「讀取可用模型」為準。 */
 const AIMODELS={
-  gemini:["gemini-2.0-flash","gemini-2.0-flash-lite","gemini-2.5-flash","gemini-2.5-pro","gemini-1.5-flash","gemini-1.5-pro"],
-  openai:["gpt-4o-mini","gpt-4o","gpt-4.1-mini","gpt-4.1"],
-  anthropic:["claude-3-5-haiku-latest","claude-3-5-sonnet-latest"],
+  gemini:["（請先按讀取可用模型）"],
+  vertex:["（請自行輸入模型名稱）"],
+  openai:["（請先按讀取可用模型）"],
+  anthropic:["（請先按讀取可用模型）"],
   custom:[]};
+const isPlaceholder=m=>!m||m.charAt(0)==="（";
 function fillModels(list,sel){
   const el=document.getElementById("aiModel");
   const items=(list&&list.length?list:[]).slice(0,60);
@@ -1688,7 +1708,7 @@ document.getElementById("aiModel").addEventListener("change",()=>{
   document.getElementById("aiModelCustom").style.display=
     (document.getElementById("aiModel").value==="__other")?"inline-block":"none";aiSave()});
 document.getElementById("aiModelCustom").addEventListener("change",aiSave);
-document.getElementById("aiModels").onclick=async()=>{
+async function aiFetchModels(silent){
   const c=aiCfg();
   if(c.prov==="custom"||c.prov==="vertex"){aiMsg(c.prov==="vertex"?"Vertex AI 請直接選擇或輸入模型名稱。":"自訂端點無法自動取得清單，請直接輸入模型名稱。");return}
   if(!c.key){aiMsg("請先貼上 API 金鑰，再讀取可用模型。");return}
@@ -1717,9 +1737,18 @@ document.getElementById("aiModels").onclick=async()=>{
     if(!list.length){aiMsg("這把金鑰沒有可用的對話模型。");return}
     fillModels(list,null);aiSave();
     aiMsg(`已讀取 ${list.length} 個可用模型，請從下拉選單選擇。`);
-  }catch(e){aiMsg("讀取失敗："+String(e.message).slice(0,120))}
-};
+  }catch(e){if(!silent)aiMsg("讀取失敗："+String(e.message).slice(0,120))}
+}
+document.getElementById("aiModels").onclick=()=>aiFetchModels(false);
+let aiKeyTimer=null;
+document.getElementById("aiKey").addEventListener("input",()=>{
+  clearTimeout(aiKeyTimer);
+  const k=document.getElementById("aiKey").value.trim();
+  if(k.length<20)return;
+  aiKeyTimer=setTimeout(()=>{aiSave();aiFetchModels(true)},800);
+});
 aiLoad();
+if(aiCfg().key)aiFetchModels(true);
 
 load();render();extLinks();
 document.getElementById('caseSel').addEventListener('change',extLinks);
